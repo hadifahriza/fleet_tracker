@@ -141,6 +141,33 @@ Speed is used instead of displacement because it comes straight from the GPS chi
 | Drive 10 min, **20 min gap**, drive 10 min | 2 | 0 | the gap splits the trip but is not called a stop |
 | Empty or single sample | 0 | 0 | |
 
+## Geofencing (F5)
+
+`lib/features/geofence/domain/usecases/detect_geofence_transitions.dart`
+
+A zone is a `CircleGeofence` (centre + radius) or a `PolygonGeofence` (3+ points, edges may not cross). Containment is computed in a flat projection around the tested point, which is accurate far below GPS error at city scale.
+
+Each (vehicle, zone) pair is a two-state machine. An event fires only when the state flips:
+
+| Rule | Why |
+|---|---|
+| Enter when a sample is strictly inside | The zone edge is what the admin drew |
+| Exit only when a sample is more than **25 m** outside | GPS wanders 5–15 m; without a buffer a vehicle parked on the edge fires enter/exit pairs all day |
+| First sample of a pair sets the state silently | A vehicle already in the depot at start-up, or when a zone is drawn around it, did not "enter" |
+| Samples not newer than the last one for that vehicle are skipped | Duplicates and late WebSocket deliveries cannot fire twice |
+
+```mermaid
+flowchart LR
+  WS[liveFleetProvider<br/>snapshot per batch] --> M[GeofenceMonitor]
+  Z[(geofences table)] -->|watch| M
+  M -->|DetectGeofenceTransitions| E{events?}
+  E -->|yes| DB[(geofence_events)]
+  E -->|yes| S[Snackbar on the map]
+  DB --> T[Zones → Today]
+```
+
+`GeofenceMonitor` listens to the same stream as the live map, so there is no second connection; it runs while the map tab is alive, which is the whole signed-in session. Occupancy is kept in memory, so after a restart each vehicle's first sample re-establishes its state without an event. Events are keyed by (zone, vehicle, time), so saving the same event twice is a no-op, and deleting a zone deletes its events in the same transaction.
+
 ## Performance notes (F1: 500 markers)
 
 - Markers are a `GestureDetector` → `Container` → `Icon`, with no shadows or images.

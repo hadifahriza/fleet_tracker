@@ -679,6 +679,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose between 1 and 500 vehicles.'**
   String get validationVehicleCountOutOfRange;
+
+  /// No description provided for @validationEmptyGeofenceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the zone.'**
+  String get validationEmptyGeofenceName;
+
+  /// No description provided for @validationGeofenceRadiusOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a radius between 10 m and 50 km.'**
+  String get validationGeofenceRadiusOutOfRange;
+
+  /// No description provided for @validationPolygonTooFewVertices.
+  ///
+  /// In en, this message translates to:
+  /// **'A zone needs at least 3 points.'**
+  String get validationPolygonTooFewVertices;
+
+  /// No description provided for @validationPolygonSelfIntersecting.
+  ///
+  /// In en, this message translates to:
+  /// **'The zone\'s edges must not cross each other.'**
+  String get validationPolygonSelfIntersecting;
+
+  /// No description provided for @navZones.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones'**
+  String get navZones;
+
+  /// No description provided for @zonesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones'**
+  String get zonesTitle;
+
+  /// No description provided for @zonesTabList.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones'**
+  String get zonesTabList;
+
+  /// No description provided for @zonesTabActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get zonesTabActivity;
+
+  /// No description provided for @zonesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No zones yet'**
+  String get zonesEmptyTitle;
+
+  /// No description provided for @zonesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a zone to see when vehicles enter or leave it.'**
+  String get zonesEmptyBody;
+
+  /// No description provided for @newZone.
+  ///
+  /// In en, this message translates to:
+  /// **'New zone'**
+  String get newZone;
+
+  /// No description provided for @editZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit zone'**
+  String get editZone;
+
+  /// No description provided for @zoneCircleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle · {radius}'**
+  String zoneCircleSummary(String radius);
+
+  /// No description provided for @zonePolygonSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon · {count} points'**
+  String zonePolygonSummary(int count);
+
+  /// No description provided for @zoneShapeCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get zoneShapeCircle;
+
+  /// No description provided for @zoneShapePolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon'**
+  String get zoneShapePolygon;
+
+  /// No description provided for @zoneNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone name'**
+  String get zoneNameLabel;
+
+  /// No description provided for @zoneRadiusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Radius: {radius}'**
+  String zoneRadiusLabel(String radius);
+
+  /// No description provided for @zoneCircleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to place the centre.'**
+  String get zoneCircleHint;
+
+  /// No description provided for @zonePolygonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to add points ({count} so far).'**
+  String zonePolygonHint(int count);
+
+  /// No description provided for @undoPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last point'**
+  String get undoPoint;
+
+  /// No description provided for @clearPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear points'**
+  String get clearPoints;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @deleteZoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String deleteZoneTitle(String name);
+
+  /// No description provided for @deleteZoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its enter and exit history is deleted too.'**
+  String get deleteZoneBody;
+
+  /// No description provided for @zoneNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This zone no longer exists.'**
+  String get zoneNotFound;
+
+  /// No description provided for @activityEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity today'**
+  String get activityEmptyTitle;
+
+  /// No description provided for @activityEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries and exits appear here as vehicles cross zone edges.'**
+  String get activityEmptyBody;
+
+  /// No description provided for @geofenceEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle} entered {zone}'**
+  String geofenceEntered(String vehicle, String zone);
+
+  /// No description provided for @geofenceExited.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle} left {zone}'**
+  String geofenceExited(String vehicle, String zone);
+
+  /// No description provided for @geofenceMoreEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'{message} (+{count} more)'**
+  String geofenceMoreEvents(String message, int count);
+
+  /// No description provided for @distanceMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'{meters} m'**
+  String distanceMeters(int meters);
+
+  /// No description provided for @distanceKilometers.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKilometers(String km);
 }
 
 class _AppLocalizationsDelegate

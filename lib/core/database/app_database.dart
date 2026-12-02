@@ -29,14 +29,69 @@ class SettingEntries extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
+/// Geofence zones (F5). One table for both shapes: a circle fills the
+/// centre/radius columns, a polygon fills [verticesJson].
+@DataClassName('GeofenceRow')
+class Geofences extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// `circle` or `polygon`.
+  TextColumn get shape => text()();
+  RealColumn get centerLatitude => real().nullable()();
+  RealColumn get centerLongitude => real().nullable()();
+  RealColumn get radiusMeters => real().nullable()();
+
+  /// `[[lat, lng], ...]`. JSON instead of a child table: vertices are always
+  /// read and written together with their zone.
+  TextColumn get verticesJson => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Enter/exit log (F5). Deleted together with its zone.
+@DataClassName('GeofenceEventRow')
+@TableIndex(name: 'geofence_events_recorded_at', columns: {#recordedAt})
+class GeofenceEvents extends Table {
+  TextColumn get geofenceId => text()();
+  TextColumn get vehicleId => text()();
+
+  /// `enter` or `exit`.
+  TextColumn get transition => text()();
+  DateTimeColumn get recordedAt => dateTime()();
+  RealColumn get latitude => real()();
+  RealColumn get longitude => real()();
+
+  /// A vehicle crosses a zone edge at most once per instant, so re-saving an
+  /// event is a no-op (insert-or-ignore).
+  @override
+  Set<Column<Object>> get primaryKey => {geofenceId, vehicleId, recordedAt};
+}
+
 /// The app's single SQLite database (via Drift). See docs/DECISIONS.md
 /// ADR-003 for why Drift over Hive/Isar/shared_preferences.
-@DriftDatabase(tables: [PositionSamples, SettingEntries])
+@DriftDatabase(
+  tables: [PositionSamples, SettingEntries, Geofences, GeofenceEvents],
+)
 class AppDatabase extends _$AppDatabase {
   /// Pass an in-memory executor in tests.
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'fleet_tracker'));
 
+  /// v1: position cache and settings (MVP).
+  /// v2: geofences and geofence events (F5).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(geofences);
+        await m.createTable(geofenceEvents);
+        await m.createIndex(geofenceEventsRecordedAt);
+      }
+    },
+  );
 }

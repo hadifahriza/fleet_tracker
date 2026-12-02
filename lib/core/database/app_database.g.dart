@@ -692,6 +692,929 @@ class SettingEntriesCompanion extends UpdateCompanion<SettingEntry> {
   }
 }
 
+class $GeofencesTable extends Geofences
+    with TableInfo<$GeofencesTable, GeofenceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GeofencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shapeMeta = const VerificationMeta('shape');
+  @override
+  late final GeneratedColumn<String> shape = GeneratedColumn<String>(
+    'shape',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _centerLatitudeMeta = const VerificationMeta(
+    'centerLatitude',
+  );
+  @override
+  late final GeneratedColumn<double> centerLatitude = GeneratedColumn<double>(
+    'center_latitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _centerLongitudeMeta = const VerificationMeta(
+    'centerLongitude',
+  );
+  @override
+  late final GeneratedColumn<double> centerLongitude = GeneratedColumn<double>(
+    'center_longitude',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _radiusMetersMeta = const VerificationMeta(
+    'radiusMeters',
+  );
+  @override
+  late final GeneratedColumn<double> radiusMeters = GeneratedColumn<double>(
+    'radius_meters',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _verticesJsonMeta = const VerificationMeta(
+    'verticesJson',
+  );
+  @override
+  late final GeneratedColumn<String> verticesJson = GeneratedColumn<String>(
+    'vertices_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    shape,
+    centerLatitude,
+    centerLongitude,
+    radiusMeters,
+    verticesJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'geofences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GeofenceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('shape')) {
+      context.handle(
+        _shapeMeta,
+        shape.isAcceptableOrUnknown(data['shape']!, _shapeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shapeMeta);
+    }
+    if (data.containsKey('center_latitude')) {
+      context.handle(
+        _centerLatitudeMeta,
+        centerLatitude.isAcceptableOrUnknown(
+          data['center_latitude']!,
+          _centerLatitudeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('center_longitude')) {
+      context.handle(
+        _centerLongitudeMeta,
+        centerLongitude.isAcceptableOrUnknown(
+          data['center_longitude']!,
+          _centerLongitudeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('radius_meters')) {
+      context.handle(
+        _radiusMetersMeta,
+        radiusMeters.isAcceptableOrUnknown(
+          data['radius_meters']!,
+          _radiusMetersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vertices_json')) {
+      context.handle(
+        _verticesJsonMeta,
+        verticesJson.isAcceptableOrUnknown(
+          data['vertices_json']!,
+          _verticesJsonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GeofenceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GeofenceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      shape: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shape'],
+      )!,
+      centerLatitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}center_latitude'],
+      ),
+      centerLongitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}center_longitude'],
+      ),
+      radiusMeters: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}radius_meters'],
+      ),
+      verticesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vertices_json'],
+      ),
+    );
+  }
+
+  @override
+  $GeofencesTable createAlias(String alias) {
+    return $GeofencesTable(attachedDatabase, alias);
+  }
+}
+
+class GeofenceRow extends DataClass implements Insertable<GeofenceRow> {
+  final String id;
+  final String name;
+
+  /// `circle` or `polygon`.
+  final String shape;
+  final double? centerLatitude;
+  final double? centerLongitude;
+  final double? radiusMeters;
+
+  /// `[[lat, lng], ...]`. JSON instead of a child table: vertices are always
+  /// read and written together with their zone.
+  final String? verticesJson;
+  const GeofenceRow({
+    required this.id,
+    required this.name,
+    required this.shape,
+    this.centerLatitude,
+    this.centerLongitude,
+    this.radiusMeters,
+    this.verticesJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['shape'] = Variable<String>(shape);
+    if (!nullToAbsent || centerLatitude != null) {
+      map['center_latitude'] = Variable<double>(centerLatitude);
+    }
+    if (!nullToAbsent || centerLongitude != null) {
+      map['center_longitude'] = Variable<double>(centerLongitude);
+    }
+    if (!nullToAbsent || radiusMeters != null) {
+      map['radius_meters'] = Variable<double>(radiusMeters);
+    }
+    if (!nullToAbsent || verticesJson != null) {
+      map['vertices_json'] = Variable<String>(verticesJson);
+    }
+    return map;
+  }
+
+  GeofencesCompanion toCompanion(bool nullToAbsent) {
+    return GeofencesCompanion(
+      id: Value(id),
+      name: Value(name),
+      shape: Value(shape),
+      centerLatitude: centerLatitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(centerLatitude),
+      centerLongitude: centerLongitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(centerLongitude),
+      radiusMeters: radiusMeters == null && nullToAbsent
+          ? const Value.absent()
+          : Value(radiusMeters),
+      verticesJson: verticesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(verticesJson),
+    );
+  }
+
+  factory GeofenceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GeofenceRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      shape: serializer.fromJson<String>(json['shape']),
+      centerLatitude: serializer.fromJson<double?>(json['centerLatitude']),
+      centerLongitude: serializer.fromJson<double?>(json['centerLongitude']),
+      radiusMeters: serializer.fromJson<double?>(json['radiusMeters']),
+      verticesJson: serializer.fromJson<String?>(json['verticesJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'shape': serializer.toJson<String>(shape),
+      'centerLatitude': serializer.toJson<double?>(centerLatitude),
+      'centerLongitude': serializer.toJson<double?>(centerLongitude),
+      'radiusMeters': serializer.toJson<double?>(radiusMeters),
+      'verticesJson': serializer.toJson<String?>(verticesJson),
+    };
+  }
+
+  GeofenceRow copyWith({
+    String? id,
+    String? name,
+    String? shape,
+    Value<double?> centerLatitude = const Value.absent(),
+    Value<double?> centerLongitude = const Value.absent(),
+    Value<double?> radiusMeters = const Value.absent(),
+    Value<String?> verticesJson = const Value.absent(),
+  }) => GeofenceRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    shape: shape ?? this.shape,
+    centerLatitude: centerLatitude.present
+        ? centerLatitude.value
+        : this.centerLatitude,
+    centerLongitude: centerLongitude.present
+        ? centerLongitude.value
+        : this.centerLongitude,
+    radiusMeters: radiusMeters.present ? radiusMeters.value : this.radiusMeters,
+    verticesJson: verticesJson.present ? verticesJson.value : this.verticesJson,
+  );
+  GeofenceRow copyWithCompanion(GeofencesCompanion data) {
+    return GeofenceRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      shape: data.shape.present ? data.shape.value : this.shape,
+      centerLatitude: data.centerLatitude.present
+          ? data.centerLatitude.value
+          : this.centerLatitude,
+      centerLongitude: data.centerLongitude.present
+          ? data.centerLongitude.value
+          : this.centerLongitude,
+      radiusMeters: data.radiusMeters.present
+          ? data.radiusMeters.value
+          : this.radiusMeters,
+      verticesJson: data.verticesJson.present
+          ? data.verticesJson.value
+          : this.verticesJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GeofenceRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('shape: $shape, ')
+          ..write('centerLatitude: $centerLatitude, ')
+          ..write('centerLongitude: $centerLongitude, ')
+          ..write('radiusMeters: $radiusMeters, ')
+          ..write('verticesJson: $verticesJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    shape,
+    centerLatitude,
+    centerLongitude,
+    radiusMeters,
+    verticesJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GeofenceRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.shape == this.shape &&
+          other.centerLatitude == this.centerLatitude &&
+          other.centerLongitude == this.centerLongitude &&
+          other.radiusMeters == this.radiusMeters &&
+          other.verticesJson == this.verticesJson);
+}
+
+class GeofencesCompanion extends UpdateCompanion<GeofenceRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> shape;
+  final Value<double?> centerLatitude;
+  final Value<double?> centerLongitude;
+  final Value<double?> radiusMeters;
+  final Value<String?> verticesJson;
+  final Value<int> rowid;
+  const GeofencesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.shape = const Value.absent(),
+    this.centerLatitude = const Value.absent(),
+    this.centerLongitude = const Value.absent(),
+    this.radiusMeters = const Value.absent(),
+    this.verticesJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GeofencesCompanion.insert({
+    required String id,
+    required String name,
+    required String shape,
+    this.centerLatitude = const Value.absent(),
+    this.centerLongitude = const Value.absent(),
+    this.radiusMeters = const Value.absent(),
+    this.verticesJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       shape = Value(shape);
+  static Insertable<GeofenceRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? shape,
+    Expression<double>? centerLatitude,
+    Expression<double>? centerLongitude,
+    Expression<double>? radiusMeters,
+    Expression<String>? verticesJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (shape != null) 'shape': shape,
+      if (centerLatitude != null) 'center_latitude': centerLatitude,
+      if (centerLongitude != null) 'center_longitude': centerLongitude,
+      if (radiusMeters != null) 'radius_meters': radiusMeters,
+      if (verticesJson != null) 'vertices_json': verticesJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GeofencesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? shape,
+    Value<double?>? centerLatitude,
+    Value<double?>? centerLongitude,
+    Value<double?>? radiusMeters,
+    Value<String?>? verticesJson,
+    Value<int>? rowid,
+  }) {
+    return GeofencesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      shape: shape ?? this.shape,
+      centerLatitude: centerLatitude ?? this.centerLatitude,
+      centerLongitude: centerLongitude ?? this.centerLongitude,
+      radiusMeters: radiusMeters ?? this.radiusMeters,
+      verticesJson: verticesJson ?? this.verticesJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (shape.present) {
+      map['shape'] = Variable<String>(shape.value);
+    }
+    if (centerLatitude.present) {
+      map['center_latitude'] = Variable<double>(centerLatitude.value);
+    }
+    if (centerLongitude.present) {
+      map['center_longitude'] = Variable<double>(centerLongitude.value);
+    }
+    if (radiusMeters.present) {
+      map['radius_meters'] = Variable<double>(radiusMeters.value);
+    }
+    if (verticesJson.present) {
+      map['vertices_json'] = Variable<String>(verticesJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GeofencesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('shape: $shape, ')
+          ..write('centerLatitude: $centerLatitude, ')
+          ..write('centerLongitude: $centerLongitude, ')
+          ..write('radiusMeters: $radiusMeters, ')
+          ..write('verticesJson: $verticesJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GeofenceEventsTable extends GeofenceEvents
+    with TableInfo<$GeofenceEventsTable, GeofenceEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GeofenceEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _geofenceIdMeta = const VerificationMeta(
+    'geofenceId',
+  );
+  @override
+  late final GeneratedColumn<String> geofenceId = GeneratedColumn<String>(
+    'geofence_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vehicleIdMeta = const VerificationMeta(
+    'vehicleId',
+  );
+  @override
+  late final GeneratedColumn<String> vehicleId = GeneratedColumn<String>(
+    'vehicle_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _transitionMeta = const VerificationMeta(
+    'transition',
+  );
+  @override
+  late final GeneratedColumn<String> transition = GeneratedColumn<String>(
+    'transition',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordedAtMeta = const VerificationMeta(
+    'recordedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recordedAt = GeneratedColumn<DateTime>(
+    'recorded_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    geofenceId,
+    vehicleId,
+    transition,
+    recordedAt,
+    latitude,
+    longitude,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'geofence_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GeofenceEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('geofence_id')) {
+      context.handle(
+        _geofenceIdMeta,
+        geofenceId.isAcceptableOrUnknown(data['geofence_id']!, _geofenceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_geofenceIdMeta);
+    }
+    if (data.containsKey('vehicle_id')) {
+      context.handle(
+        _vehicleIdMeta,
+        vehicleId.isAcceptableOrUnknown(data['vehicle_id']!, _vehicleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vehicleIdMeta);
+    }
+    if (data.containsKey('transition')) {
+      context.handle(
+        _transitionMeta,
+        transition.isAcceptableOrUnknown(data['transition']!, _transitionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_transitionMeta);
+    }
+    if (data.containsKey('recorded_at')) {
+      context.handle(
+        _recordedAtMeta,
+        recordedAt.isAcceptableOrUnknown(data['recorded_at']!, _recordedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedAtMeta);
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latitudeMeta);
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_longitudeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {geofenceId, vehicleId, recordedAt};
+  @override
+  GeofenceEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GeofenceEventRow(
+      geofenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}geofence_id'],
+      )!,
+      vehicleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vehicle_id'],
+      )!,
+      transition: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transition'],
+      )!,
+      recordedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recorded_at'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      )!,
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      )!,
+    );
+  }
+
+  @override
+  $GeofenceEventsTable createAlias(String alias) {
+    return $GeofenceEventsTable(attachedDatabase, alias);
+  }
+}
+
+class GeofenceEventRow extends DataClass
+    implements Insertable<GeofenceEventRow> {
+  final String geofenceId;
+  final String vehicleId;
+
+  /// `enter` or `exit`.
+  final String transition;
+  final DateTime recordedAt;
+  final double latitude;
+  final double longitude;
+  const GeofenceEventRow({
+    required this.geofenceId,
+    required this.vehicleId,
+    required this.transition,
+    required this.recordedAt,
+    required this.latitude,
+    required this.longitude,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['geofence_id'] = Variable<String>(geofenceId);
+    map['vehicle_id'] = Variable<String>(vehicleId);
+    map['transition'] = Variable<String>(transition);
+    map['recorded_at'] = Variable<DateTime>(recordedAt);
+    map['latitude'] = Variable<double>(latitude);
+    map['longitude'] = Variable<double>(longitude);
+    return map;
+  }
+
+  GeofenceEventsCompanion toCompanion(bool nullToAbsent) {
+    return GeofenceEventsCompanion(
+      geofenceId: Value(geofenceId),
+      vehicleId: Value(vehicleId),
+      transition: Value(transition),
+      recordedAt: Value(recordedAt),
+      latitude: Value(latitude),
+      longitude: Value(longitude),
+    );
+  }
+
+  factory GeofenceEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GeofenceEventRow(
+      geofenceId: serializer.fromJson<String>(json['geofenceId']),
+      vehicleId: serializer.fromJson<String>(json['vehicleId']),
+      transition: serializer.fromJson<String>(json['transition']),
+      recordedAt: serializer.fromJson<DateTime>(json['recordedAt']),
+      latitude: serializer.fromJson<double>(json['latitude']),
+      longitude: serializer.fromJson<double>(json['longitude']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'geofenceId': serializer.toJson<String>(geofenceId),
+      'vehicleId': serializer.toJson<String>(vehicleId),
+      'transition': serializer.toJson<String>(transition),
+      'recordedAt': serializer.toJson<DateTime>(recordedAt),
+      'latitude': serializer.toJson<double>(latitude),
+      'longitude': serializer.toJson<double>(longitude),
+    };
+  }
+
+  GeofenceEventRow copyWith({
+    String? geofenceId,
+    String? vehicleId,
+    String? transition,
+    DateTime? recordedAt,
+    double? latitude,
+    double? longitude,
+  }) => GeofenceEventRow(
+    geofenceId: geofenceId ?? this.geofenceId,
+    vehicleId: vehicleId ?? this.vehicleId,
+    transition: transition ?? this.transition,
+    recordedAt: recordedAt ?? this.recordedAt,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+  );
+  GeofenceEventRow copyWithCompanion(GeofenceEventsCompanion data) {
+    return GeofenceEventRow(
+      geofenceId: data.geofenceId.present
+          ? data.geofenceId.value
+          : this.geofenceId,
+      vehicleId: data.vehicleId.present ? data.vehicleId.value : this.vehicleId,
+      transition: data.transition.present
+          ? data.transition.value
+          : this.transition,
+      recordedAt: data.recordedAt.present
+          ? data.recordedAt.value
+          : this.recordedAt,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GeofenceEventRow(')
+          ..write('geofenceId: $geofenceId, ')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('transition: $transition, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    geofenceId,
+    vehicleId,
+    transition,
+    recordedAt,
+    latitude,
+    longitude,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GeofenceEventRow &&
+          other.geofenceId == this.geofenceId &&
+          other.vehicleId == this.vehicleId &&
+          other.transition == this.transition &&
+          other.recordedAt == this.recordedAt &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude);
+}
+
+class GeofenceEventsCompanion extends UpdateCompanion<GeofenceEventRow> {
+  final Value<String> geofenceId;
+  final Value<String> vehicleId;
+  final Value<String> transition;
+  final Value<DateTime> recordedAt;
+  final Value<double> latitude;
+  final Value<double> longitude;
+  final Value<int> rowid;
+  const GeofenceEventsCompanion({
+    this.geofenceId = const Value.absent(),
+    this.vehicleId = const Value.absent(),
+    this.transition = const Value.absent(),
+    this.recordedAt = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GeofenceEventsCompanion.insert({
+    required String geofenceId,
+    required String vehicleId,
+    required String transition,
+    required DateTime recordedAt,
+    required double latitude,
+    required double longitude,
+    this.rowid = const Value.absent(),
+  }) : geofenceId = Value(geofenceId),
+       vehicleId = Value(vehicleId),
+       transition = Value(transition),
+       recordedAt = Value(recordedAt),
+       latitude = Value(latitude),
+       longitude = Value(longitude);
+  static Insertable<GeofenceEventRow> custom({
+    Expression<String>? geofenceId,
+    Expression<String>? vehicleId,
+    Expression<String>? transition,
+    Expression<DateTime>? recordedAt,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (geofenceId != null) 'geofence_id': geofenceId,
+      if (vehicleId != null) 'vehicle_id': vehicleId,
+      if (transition != null) 'transition': transition,
+      if (recordedAt != null) 'recorded_at': recordedAt,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GeofenceEventsCompanion copyWith({
+    Value<String>? geofenceId,
+    Value<String>? vehicleId,
+    Value<String>? transition,
+    Value<DateTime>? recordedAt,
+    Value<double>? latitude,
+    Value<double>? longitude,
+    Value<int>? rowid,
+  }) {
+    return GeofenceEventsCompanion(
+      geofenceId: geofenceId ?? this.geofenceId,
+      vehicleId: vehicleId ?? this.vehicleId,
+      transition: transition ?? this.transition,
+      recordedAt: recordedAt ?? this.recordedAt,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (geofenceId.present) {
+      map['geofence_id'] = Variable<String>(geofenceId.value);
+    }
+    if (vehicleId.present) {
+      map['vehicle_id'] = Variable<String>(vehicleId.value);
+    }
+    if (transition.present) {
+      map['transition'] = Variable<String>(transition.value);
+    }
+    if (recordedAt.present) {
+      map['recorded_at'] = Variable<DateTime>(recordedAt.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GeofenceEventsCompanion(')
+          ..write('geofenceId: $geofenceId, ')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('transition: $transition, ')
+          ..write('recordedAt: $recordedAt, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -699,9 +1622,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $SettingEntriesTable settingEntries = $SettingEntriesTable(this);
+  late final $GeofencesTable geofences = $GeofencesTable(this);
+  late final $GeofenceEventsTable geofenceEvents = $GeofenceEventsTable(this);
   late final Index positionSamplesRecordedAt = Index(
     'position_samples_recorded_at',
     'CREATE INDEX position_samples_recorded_at ON position_samples (recorded_at)',
+  );
+  late final Index geofenceEventsRecordedAt = Index(
+    'geofence_events_recorded_at',
+    'CREATE INDEX geofence_events_recorded_at ON geofence_events (recorded_at)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -710,7 +1639,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     positionSamples,
     settingEntries,
+    geofences,
+    geofenceEvents,
     positionSamplesRecordedAt,
+    geofenceEventsRecordedAt,
   ];
 }
 
@@ -1106,6 +2038,483 @@ typedef $$SettingEntriesTableProcessedTableManager =
       SettingEntry,
       PrefetchHooks Function()
     >;
+typedef $$GeofencesTableCreateCompanionBuilder =
+    GeofencesCompanion Function({
+      required String id,
+      required String name,
+      required String shape,
+      Value<double?> centerLatitude,
+      Value<double?> centerLongitude,
+      Value<double?> radiusMeters,
+      Value<String?> verticesJson,
+      Value<int> rowid,
+    });
+typedef $$GeofencesTableUpdateCompanionBuilder =
+    GeofencesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> shape,
+      Value<double?> centerLatitude,
+      Value<double?> centerLongitude,
+      Value<double?> radiusMeters,
+      Value<String?> verticesJson,
+      Value<int> rowid,
+    });
+
+class $$GeofencesTableFilterComposer
+    extends Composer<_$AppDatabase, $GeofencesTable> {
+  $$GeofencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shape => $composableBuilder(
+    column: $table.shape,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get centerLatitude => $composableBuilder(
+    column: $table.centerLatitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get centerLongitude => $composableBuilder(
+    column: $table.centerLongitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get radiusMeters => $composableBuilder(
+    column: $table.radiusMeters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verticesJson => $composableBuilder(
+    column: $table.verticesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GeofencesTableOrderingComposer
+    extends Composer<_$AppDatabase, $GeofencesTable> {
+  $$GeofencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shape => $composableBuilder(
+    column: $table.shape,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get centerLatitude => $composableBuilder(
+    column: $table.centerLatitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get centerLongitude => $composableBuilder(
+    column: $table.centerLongitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get radiusMeters => $composableBuilder(
+    column: $table.radiusMeters,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verticesJson => $composableBuilder(
+    column: $table.verticesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GeofencesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GeofencesTable> {
+  $$GeofencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get shape =>
+      $composableBuilder(column: $table.shape, builder: (column) => column);
+
+  GeneratedColumn<double> get centerLatitude => $composableBuilder(
+    column: $table.centerLatitude,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get centerLongitude => $composableBuilder(
+    column: $table.centerLongitude,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get radiusMeters => $composableBuilder(
+    column: $table.radiusMeters,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get verticesJson => $composableBuilder(
+    column: $table.verticesJson,
+    builder: (column) => column,
+  );
+}
+
+class $$GeofencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GeofencesTable,
+          GeofenceRow,
+          $$GeofencesTableFilterComposer,
+          $$GeofencesTableOrderingComposer,
+          $$GeofencesTableAnnotationComposer,
+          $$GeofencesTableCreateCompanionBuilder,
+          $$GeofencesTableUpdateCompanionBuilder,
+          (
+            GeofenceRow,
+            BaseReferences<_$AppDatabase, $GeofencesTable, GeofenceRow>,
+          ),
+          GeofenceRow,
+          PrefetchHooks Function()
+        > {
+  $$GeofencesTableTableManager(_$AppDatabase db, $GeofencesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GeofencesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GeofencesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GeofencesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> shape = const Value.absent(),
+                Value<double?> centerLatitude = const Value.absent(),
+                Value<double?> centerLongitude = const Value.absent(),
+                Value<double?> radiusMeters = const Value.absent(),
+                Value<String?> verticesJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GeofencesCompanion(
+                id: id,
+                name: name,
+                shape: shape,
+                centerLatitude: centerLatitude,
+                centerLongitude: centerLongitude,
+                radiusMeters: radiusMeters,
+                verticesJson: verticesJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String shape,
+                Value<double?> centerLatitude = const Value.absent(),
+                Value<double?> centerLongitude = const Value.absent(),
+                Value<double?> radiusMeters = const Value.absent(),
+                Value<String?> verticesJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GeofencesCompanion.insert(
+                id: id,
+                name: name,
+                shape: shape,
+                centerLatitude: centerLatitude,
+                centerLongitude: centerLongitude,
+                radiusMeters: radiusMeters,
+                verticesJson: verticesJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GeofencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GeofencesTable,
+      GeofenceRow,
+      $$GeofencesTableFilterComposer,
+      $$GeofencesTableOrderingComposer,
+      $$GeofencesTableAnnotationComposer,
+      $$GeofencesTableCreateCompanionBuilder,
+      $$GeofencesTableUpdateCompanionBuilder,
+      (
+        GeofenceRow,
+        BaseReferences<_$AppDatabase, $GeofencesTable, GeofenceRow>,
+      ),
+      GeofenceRow,
+      PrefetchHooks Function()
+    >;
+typedef $$GeofenceEventsTableCreateCompanionBuilder =
+    GeofenceEventsCompanion Function({
+      required String geofenceId,
+      required String vehicleId,
+      required String transition,
+      required DateTime recordedAt,
+      required double latitude,
+      required double longitude,
+      Value<int> rowid,
+    });
+typedef $$GeofenceEventsTableUpdateCompanionBuilder =
+    GeofenceEventsCompanion Function({
+      Value<String> geofenceId,
+      Value<String> vehicleId,
+      Value<String> transition,
+      Value<DateTime> recordedAt,
+      Value<double> latitude,
+      Value<double> longitude,
+      Value<int> rowid,
+    });
+
+class $$GeofenceEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $GeofenceEventsTable> {
+  $$GeofenceEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get geofenceId => $composableBuilder(
+    column: $table.geofenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vehicleId => $composableBuilder(
+    column: $table.vehicleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get transition => $composableBuilder(
+    column: $table.transition,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GeofenceEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GeofenceEventsTable> {
+  $$GeofenceEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get geofenceId => $composableBuilder(
+    column: $table.geofenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vehicleId => $composableBuilder(
+    column: $table.vehicleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get transition => $composableBuilder(
+    column: $table.transition,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GeofenceEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GeofenceEventsTable> {
+  $$GeofenceEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get geofenceId => $composableBuilder(
+    column: $table.geofenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get vehicleId =>
+      $composableBuilder(column: $table.vehicleId, builder: (column) => column);
+
+  GeneratedColumn<String> get transition => $composableBuilder(
+    column: $table.transition,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+}
+
+class $$GeofenceEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GeofenceEventsTable,
+          GeofenceEventRow,
+          $$GeofenceEventsTableFilterComposer,
+          $$GeofenceEventsTableOrderingComposer,
+          $$GeofenceEventsTableAnnotationComposer,
+          $$GeofenceEventsTableCreateCompanionBuilder,
+          $$GeofenceEventsTableUpdateCompanionBuilder,
+          (
+            GeofenceEventRow,
+            BaseReferences<
+              _$AppDatabase,
+              $GeofenceEventsTable,
+              GeofenceEventRow
+            >,
+          ),
+          GeofenceEventRow,
+          PrefetchHooks Function()
+        > {
+  $$GeofenceEventsTableTableManager(
+    _$AppDatabase db,
+    $GeofenceEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GeofenceEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GeofenceEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GeofenceEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> geofenceId = const Value.absent(),
+                Value<String> vehicleId = const Value.absent(),
+                Value<String> transition = const Value.absent(),
+                Value<DateTime> recordedAt = const Value.absent(),
+                Value<double> latitude = const Value.absent(),
+                Value<double> longitude = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GeofenceEventsCompanion(
+                geofenceId: geofenceId,
+                vehicleId: vehicleId,
+                transition: transition,
+                recordedAt: recordedAt,
+                latitude: latitude,
+                longitude: longitude,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String geofenceId,
+                required String vehicleId,
+                required String transition,
+                required DateTime recordedAt,
+                required double latitude,
+                required double longitude,
+                Value<int> rowid = const Value.absent(),
+              }) => GeofenceEventsCompanion.insert(
+                geofenceId: geofenceId,
+                vehicleId: vehicleId,
+                transition: transition,
+                recordedAt: recordedAt,
+                latitude: latitude,
+                longitude: longitude,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GeofenceEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GeofenceEventsTable,
+      GeofenceEventRow,
+      $$GeofenceEventsTableFilterComposer,
+      $$GeofenceEventsTableOrderingComposer,
+      $$GeofenceEventsTableAnnotationComposer,
+      $$GeofenceEventsTableCreateCompanionBuilder,
+      $$GeofenceEventsTableUpdateCompanionBuilder,
+      (
+        GeofenceEventRow,
+        BaseReferences<_$AppDatabase, $GeofenceEventsTable, GeofenceEventRow>,
+      ),
+      GeofenceEventRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1114,4 +2523,8 @@ class $AppDatabaseManager {
       $$PositionSamplesTableTableManager(_db, _db.positionSamples);
   $$SettingEntriesTableTableManager get settingEntries =>
       $$SettingEntriesTableTableManager(_db, _db.settingEntries);
+  $$GeofencesTableTableManager get geofences =>
+      $$GeofencesTableTableManager(_db, _db.geofences);
+  $$GeofenceEventsTableTableManager get geofenceEvents =>
+      $$GeofenceEventsTableTableManager(_db, _db.geofenceEvents);
 }

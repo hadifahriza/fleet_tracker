@@ -9,6 +9,12 @@ import '../../../../core/widgets/base_map.dart';
 import '../../../../core/widgets/status_panel.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../geofence/domain/entities/geofence.dart';
+import '../../../geofence/domain/entities/geofence_event.dart';
+import '../../../geofence/presentation/controllers/geofence_list_controller.dart';
+import '../../../geofence/presentation/controllers/geofence_monitor.dart';
+import '../../../geofence/presentation/geofence_formatters.dart';
+import '../../../geofence/presentation/widgets/geofence_layers.dart';
 import '../../../settings/presentation/controllers/settings_controller.dart';
 import '../../domain/entities/live_vehicle.dart';
 import '../controllers/device_location_controller.dart';
@@ -35,6 +41,35 @@ class _LiveMapPageState extends ConsumerState<LiveMapPage> {
     super.dispose();
   }
 
+  /// One snackbar per batch: the first event, plus a count of the rest.
+  void _announce(List<GeofenceEvent> events) {
+    final l10n = AppLocalizations.of(context);
+    final first = events.first;
+    final vehicle = ref.read(liveVehicleProvider(first.vehicleId));
+    String zoneName = first.geofenceId;
+    for (final z
+        in ref.read(geofenceListProvider).value ?? const <Geofence>[]) {
+      if (z.id == first.geofenceId) zoneName = z.name;
+    }
+    final message = describeGeofenceEvent(
+      l10n,
+      first,
+      vehicleName: vehicle?.vehicle.name ?? first.vehicleId,
+      zoneName: zoneName,
+    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            events.length == 1
+                ? message
+                : l10n.geofenceMoreEvents(message, events.length - 1),
+          ),
+        ),
+      );
+  }
+
   Future<void> _locateMe() async {
     final point = await locateDevice(context, ref);
     if (point != null) _mapController.move(toLatLng(point), 15);
@@ -45,11 +80,16 @@ class _LiveMapPageState extends ConsumerState<LiveMapPage> {
     final l10n = AppLocalizations.of(context);
     final myLocation = ref.watch(deviceLocationControllerProvider);
 
-    ref.listen(liveFleetProvider, (_, next) {
-      if (next.error is SessionExpiredFailure) {
-        ref.read(authControllerProvider.notifier).onSessionExpired();
-      }
-    });
+    ref
+      ..listen(liveFleetProvider, (_, next) {
+        if (next.error is SessionExpiredFailure) {
+          ref.read(authControllerProvider.notifier).onSessionExpired();
+        }
+      })
+      // Listening also keeps geofence detection running with the map.
+      ..listen(geofenceMonitorProvider, (_, events) {
+        if (events.isNotEmpty) _announce(events);
+      });
 
     return Scaffold(
       body: Stack(
@@ -57,6 +97,7 @@ class _LiveMapPageState extends ConsumerState<LiveMapPage> {
           BaseMap(
             controller: _mapController,
             children: [
+              const GeofenceZonesLayer(),
               VehicleMarkersLayer(
                 onVehicleTap: (id) => showVehicleDetailSheet(context, id),
               ),
@@ -84,6 +125,7 @@ class _LiveMapPageState extends ConsumerState<LiveMapPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         tooltip: l10n.myLocation,
         onPressed: _locateMe,
         child: const Icon(Icons.my_location_rounded),

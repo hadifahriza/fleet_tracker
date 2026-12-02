@@ -1,10 +1,12 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/geofence/presentation/pages/geofence_editor_page.dart';
+import '../../features/geofence/presentation/pages/geofence_list_page.dart';
 import '../../features/routes_history/presentation/pages/route_history_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/tracking/presentation/pages/live_map_page.dart';
@@ -28,7 +30,9 @@ GoRouter appRouter(Ref ref) {
     )
     ..onDispose(signedIn.dispose);
 
+  final rootNavigator = GlobalKey<NavigatorState>();
   final router = GoRouter(
+    navigatorKey: rootNavigator,
     initialLocation: AppRoutes.map,
     refreshListenable: signedIn,
     redirect: (context, state) {
@@ -60,6 +64,28 @@ GoRouter appRouter(Ref ref) {
                 builder: (context, state) => RouteHistoryPage(
                   initialVehicleId: state.uri.queryParameters['vehicle'],
                 ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.zones,
+                builder: (context, state) => const GeofenceListPage(),
+                routes: [
+                  // The editor covers the tab bar: drawing needs the space.
+                  GoRoute(
+                    path: 'new',
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const GeofenceEditorPage(),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) =>
+                        GeofenceEditorPage(zoneId: state.pathParameters['id']),
+                  ),
+                ],
               ),
             ],
           ),

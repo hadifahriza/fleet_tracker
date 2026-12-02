@@ -333,4 +333,134 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get validationVehicleCountOutOfRange =>
       'Pilih antara 1 sampai 500 kendaraan.';
+
+  @override
+  String get validationEmptyGeofenceName => 'Masukkan nama zona.';
+
+  @override
+  String get validationGeofenceRadiusOutOfRange =>
+      'Pilih radius antara 10 m dan 50 km.';
+
+  @override
+  String get validationPolygonTooFewVertices =>
+      'Zona membutuhkan minimal 3 titik.';
+
+  @override
+  String get validationPolygonSelfIntersecting =>
+      'Sisi-sisi zona tidak boleh saling bersilangan.';
+
+  @override
+  String get navZones => 'Zona';
+
+  @override
+  String get zonesTitle => 'Zona';
+
+  @override
+  String get zonesTabList => 'Zona';
+
+  @override
+  String get zonesTabActivity => 'Hari ini';
+
+  @override
+  String get zonesEmptyTitle => 'Belum ada zona';
+
+  @override
+  String get zonesEmptyBody =>
+      'Gambar zona untuk melihat kapan kendaraan masuk atau keluar.';
+
+  @override
+  String get newZone => 'Zona baru';
+
+  @override
+  String get editZone => 'Ubah zona';
+
+  @override
+  String zoneCircleSummary(String radius) {
+    return 'Lingkaran · $radius';
+  }
+
+  @override
+  String zonePolygonSummary(int count) {
+    return 'Poligon · $count titik';
+  }
+
+  @override
+  String get zoneShapeCircle => 'Lingkaran';
+
+  @override
+  String get zoneShapePolygon => 'Poligon';
+
+  @override
+  String get zoneNameLabel => 'Nama zona';
+
+  @override
+  String zoneRadiusLabel(String radius) {
+    return 'Radius: $radius';
+  }
+
+  @override
+  String get zoneCircleHint => 'Ketuk peta untuk menentukan titik pusat.';
+
+  @override
+  String zonePolygonHint(int count) {
+    return 'Ketuk peta untuk menambah titik ($count titik).';
+  }
+
+  @override
+  String get undoPoint => 'Batalkan titik terakhir';
+
+  @override
+  String get clearPoints => 'Hapus semua titik';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String deleteZoneTitle(String name) {
+    return 'Hapus \"$name\"?';
+  }
+
+  @override
+  String get deleteZoneBody => 'Riwayat masuk dan keluarnya juga akan dihapus.';
+
+  @override
+  String get zoneNotFound => 'Zona ini sudah tidak ada.';
+
+  @override
+  String get activityEmptyTitle => 'Belum ada aktivitas hari ini';
+
+  @override
+  String get activityEmptyBody =>
+      'Kendaraan yang masuk atau keluar zona akan muncul di sini.';
+
+  @override
+  String geofenceEntered(String vehicle, String zone) {
+    return '$vehicle masuk $zone';
+  }
+
+  @override
+  String geofenceExited(String vehicle, String zone) {
+    return '$vehicle keluar dari $zone';
+  }
+
+  @override
+  String geofenceMoreEvents(String message, int count) {
+    return '$message (+$count lainnya)';
+  }
+
+  @override
+  String distanceMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String distanceKilometers(String km) {
+    return '$km km';
+  }
 }

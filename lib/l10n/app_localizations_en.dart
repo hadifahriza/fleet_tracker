@@ -350,4 +350,134 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get validationVehicleCountOutOfRange =>
       'Choose between 1 and 500 vehicles.';
+
+  @override
+  String get validationEmptyGeofenceName => 'Enter a name for the zone.';
+
+  @override
+  String get validationGeofenceRadiusOutOfRange =>
+      'Choose a radius between 10 m and 50 km.';
+
+  @override
+  String get validationPolygonTooFewVertices =>
+      'A zone needs at least 3 points.';
+
+  @override
+  String get validationPolygonSelfIntersecting =>
+      'The zone\'s edges must not cross each other.';
+
+  @override
+  String get navZones => 'Zones';
+
+  @override
+  String get zonesTitle => 'Zones';
+
+  @override
+  String get zonesTabList => 'Zones';
+
+  @override
+  String get zonesTabActivity => 'Today';
+
+  @override
+  String get zonesEmptyTitle => 'No zones yet';
+
+  @override
+  String get zonesEmptyBody =>
+      'Draw a zone to see when vehicles enter or leave it.';
+
+  @override
+  String get newZone => 'New zone';
+
+  @override
+  String get editZone => 'Edit zone';
+
+  @override
+  String zoneCircleSummary(String radius) {
+    return 'Circle · $radius';
+  }
+
+  @override
+  String zonePolygonSummary(int count) {
+    return 'Polygon · $count points';
+  }
+
+  @override
+  String get zoneShapeCircle => 'Circle';
+
+  @override
+  String get zoneShapePolygon => 'Polygon';
+
+  @override
+  String get zoneNameLabel => 'Zone name';
+
+  @override
+  String zoneRadiusLabel(String radius) {
+    return 'Radius: $radius';
+  }
+
+  @override
+  String get zoneCircleHint => 'Tap the map to place the centre.';
+
+  @override
+  String zonePolygonHint(int count) {
+    return 'Tap the map to add points ($count so far).';
+  }
+
+  @override
+  String get undoPoint => 'Undo last point';
+
+  @override
+  String get clearPoints => 'Clear points';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String deleteZoneTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get deleteZoneBody => 'Its enter and exit history is deleted too.';
+
+  @override
+  String get zoneNotFound => 'This zone no longer exists.';
+
+  @override
+  String get activityEmptyTitle => 'No activity today';
+
+  @override
+  String get activityEmptyBody =>
+      'Entries and exits appear here as vehicles cross zone edges.';
+
+  @override
+  String geofenceEntered(String vehicle, String zone) {
+    return '$vehicle entered $zone';
+  }
+
+  @override
+  String geofenceExited(String vehicle, String zone) {
+    return '$vehicle left $zone';
+  }
+
+  @override
+  String geofenceMoreEvents(String message, int count) {
+    return '$message (+$count more)';
+  }
+
+  @override
+  String distanceMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String distanceKilometers(String km) {
+    return '$km km';
+  }
 }

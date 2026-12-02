@@ -20,22 +20,32 @@ class BaseMap extends ConsumerWidget {
     required this.children,
     this.controller,
     this.initialCenter,
+    this.initialZoom,
+    this.onTap,
     super.key,
   });
 
   final List<Widget> children;
   final MapController? controller;
   final GeoPoint? initialCenter;
+  final double? initialZoom;
+
+  /// Called with the tapped coordinate, e.g. to place a geofence point.
+  final ValueChanged<GeoPoint>? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tileUrl = ref.watch(appConfigProvider.select((c) => c.tileUrl));
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tap = onTap;
     return FlutterMap(
       mapController: controller,
       options: MapOptions(
         initialCenter: toLatLng(initialCenter ?? AppConstants.defaultMapCenter),
-        initialZoom: AppConstants.defaultMapZoom,
+        initialZoom: initialZoom ?? AppConstants.defaultMapZoom,
+        onTap: tap == null
+            ? null
+            : (_, latLng) => tap(GeoPoint(latLng.latitude, latLng.longitude)),
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
