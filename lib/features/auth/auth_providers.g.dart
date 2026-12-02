@@ -57,21 +57,20 @@ final class AuthLocalDataSourceProvider
 String _$authLocalDataSourceHash() =>
     r'dbf52bdb4c8b024267c09dd8e822c28130e33ced';
 
-/// Authenticated REST client, or null when no `API_BASE_URL` is configured.
-/// Lives here because auth owns the token.
+/// Authenticated Dio-based REST client, or null when no `API_BASE_URL` is
+/// configured. Lives here because auth owns the token.
 
 @ProviderFor(apiClient)
 final apiClientProvider = ApiClientProvider._();
 
-/// Authenticated REST client, or null when no `API_BASE_URL` is configured.
-/// Lives here because auth owns the token.
+/// Authenticated Dio-based REST client, or null when no `API_BASE_URL` is
+/// configured. Lives here because auth owns the token.
 
 final class ApiClientProvider
-    extends
-        $FunctionalProvider<HttpJsonClient?, HttpJsonClient?, HttpJsonClient?>
-    with $Provider<HttpJsonClient?> {
-  /// Authenticated REST client, or null when no `API_BASE_URL` is configured.
-  /// Lives here because auth owns the token.
+    extends $FunctionalProvider<ApiClient?, ApiClient?, ApiClient?>
+    with $Provider<ApiClient?> {
+  /// Authenticated Dio-based REST client, or null when no `API_BASE_URL` is
+  /// configured. Lives here because auth owns the token.
   ApiClientProvider._()
     : super(
         from: null,
@@ -88,24 +87,24 @@ final class ApiClientProvider
 
   @$internal
   @override
-  $ProviderElement<HttpJsonClient?> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<ApiClient?> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  HttpJsonClient? create(Ref ref) {
+  ApiClient? create(Ref ref) {
     return apiClient(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(HttpJsonClient? value) {
+  Override overrideWithValue(ApiClient? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<HttpJsonClient?>(value),
+      providerOverride: $SyncValueProvider<ApiClient?>(value),
     );
   }
 }
 
-String _$apiClientHash() => r'6e9f62c248ab6bd6bf495393b88a1eaae7899fe0';
+String _$apiClientHash() => r'9e414a41efa27470be1abdcdd200614ff0482cb5';
 
 @ProviderFor(authRemoteDataSource)
 final authRemoteDataSourceProvider = AuthRemoteDataSourceProvider._();

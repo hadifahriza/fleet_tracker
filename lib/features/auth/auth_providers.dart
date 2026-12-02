@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/core_providers.dart';
-import '../../core/network/http_json_client.dart';
+import '../../core/network/api_client.dart';
 import 'data/datasources/auth_local_data_source.dart';
 import 'data/datasources/auth_remote_data_source.dart';
 import 'data/repositories/auth_repository_impl.dart';
@@ -19,17 +19,18 @@ part 'auth_providers.g.dart';
 AuthLocalDataSource authLocalDataSource(Ref ref) =>
     AuthLocalDataSource(ref.watch(secureStorageProvider));
 
-/// Authenticated REST client, or null when no `API_BASE_URL` is configured.
-/// Lives here because auth owns the token.
+/// Authenticated Dio-based REST client, or null when no `API_BASE_URL` is
+/// configured. Lives here because auth owns the token.
 @Riverpod(keepAlive: true)
-HttpJsonClient? apiClient(Ref ref) {
+ApiClient? apiClient(Ref ref) {
   final config = ref.watch(appConfigProvider);
   if (config.apiBaseUrl.isEmpty) return null;
-  return HttpJsonClient(
-    client: ref.watch(httpClientProvider),
+  final client = ApiClient.create(
     baseUrl: config.apiBaseUrl,
     readToken: ref.watch(authLocalDataSourceProvider).readToken,
   );
+  ref.onDispose(client.close);
+  return client;
 }
 
 @Riverpod(keepAlive: true)
