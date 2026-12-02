@@ -297,6 +297,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get errorCache => 'Gagal membaca data yang tersimpan di perangkat.';
 
   @override
+  String get errorExport => 'Gagal mengekspor laporan di perangkat ini.';
+
+  @override
   String get errorRealtimeNotConfigured =>
       'Belum ada sumber data langsung. Aktifkan simulator, atau isi WS_URL di file env.';
 

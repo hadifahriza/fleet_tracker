@@ -187,6 +187,8 @@ Every dependency and why it is here. Remove a package together with its row.
 | `freezed_annotation`, `json_annotation` | data | Immutable DTOs + JSON |
 | `fpdart` | domain | ADR-006 (`Either`, `Unit`). A pure-Dart utility, allowed in the domain |
 | `intl`, `flutter_localizations` | presentation | Localization and number/date formatting |
+| `share_plus` | data | F7 CSV export: the system share sheet (mail, chat, Drive, Save to Files; the Windows share dialog). Wrapped in `ReportFileSharer` |
+| `path_provider` | data | Temporary directory for the exported CSV. Already in the build through `drift_flutter`; listed because we now import it directly |
 | dev: `build_runner`, `riverpod_generator`, `freezed`, `json_serializable`, `drift_dev` | — | Code generation |
 | dev: `mocktail` | — | Mocks without codegen |
 | dev: `integration_test`, `flutter_test`, `flutter_lints` | — | Testing and lints |

@@ -313,6 +313,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorCache => 'Couldn\'t read data stored on this device.';
 
   @override
+  String get errorExport => 'Couldn\'t export the report on this device.';
+
+  @override
   String get errorRealtimeNotConfigured =>
       'No live data source. Turn on the simulator, or set WS_URL in the env file.';
 

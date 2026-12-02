@@ -614,6 +614,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t read data stored on this device.'**
   String get errorCache;
 
+  /// No description provided for @errorExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the report on this device.'**
+  String get errorExport;
+
   /// No description provided for @errorRealtimeNotConfigured.
   ///
   /// In en, this message translates to:
