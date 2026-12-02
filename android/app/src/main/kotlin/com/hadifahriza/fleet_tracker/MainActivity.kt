@@ -1,4 +1,4 @@
-package com.example.fleet_tracker
+package com.hadifahriza.fleet_tracker
 
 import io.flutter.embedding.android.FlutterActivity
 

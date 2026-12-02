@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.fleet_tracker"
+    namespace = "com.hadifahriza.fleet_tracker"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.fleet_tracker"
+        applicationId = "com.hadifahriza.fleet_tracker"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
