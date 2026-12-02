@@ -102,9 +102,9 @@ flutter run --flavor dev --dart-define-from-file=env/dev.env
 
 | Flavor | Android app ID | iOS bundle ID | App name | Env file | Banner |
 |---|---|---|---|---|---|
-| `dev` | `com.example.fleet_tracker.dev` | `com.example.fleetTracker.dev` | Fleet Tracker Dev | `env/dev.env` (committed, offline defaults) | DEV |
+| `dev` | `com.hadifahriza.fleet_tracker.dev` | `com.hadifahriza.fleetTracker.dev` | Fleet Tracker Dev | `env/dev.env` (committed, offline defaults) | DEV |
 | `staging` | `…fleet_tracker.stg` | `…fleetTracker.stg` | Fleet Tracker Staging | `env/staging.env` (copy from `.example`) | STAGING |
-| `prod` | `com.example.fleet_tracker` | `com.example.fleetTracker` | Fleet Tracker | `env/prod.env` (copy from `.example`) | none |
+| `prod` | `com.hadifahriza.fleet_tracker` | `com.hadifahriza.fleetTracker` | Fleet Tracker | `env/prod.env` (copy from `.example`) | none |
 
 - Flavors install side by side, so dev and prod can sit on the same phone.
 - `default-flavor: dev` in `pubspec.yaml` means a plain `flutter run` also works, as dev.
