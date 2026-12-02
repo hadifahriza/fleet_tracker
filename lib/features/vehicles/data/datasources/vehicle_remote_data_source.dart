@@ -6,8 +6,8 @@ abstract interface class VehicleRemoteDataSource {
 }
 
 /// `GET /vehicles` -> `[VehicleModel, ...]`
-class HttpVehicleRemoteDataSource implements VehicleRemoteDataSource {
-  const HttpVehicleRemoteDataSource(this._client);
+class VehicleRemoteDataSourceImpl implements VehicleRemoteDataSource {
+  const VehicleRemoteDataSourceImpl(this._client);
   final ApiClient _client;
 
   @override

@@ -18,7 +18,7 @@ VehicleRemoteDataSource vehicleRemoteDataSource(Ref ref) {
   final simulator = ref.watch(fleetSimulatorProvider);
   if (simulator != null) return simulator;
   final api = ref.watch(apiClientProvider);
-  if (api != null) return HttpVehicleRemoteDataSource(api);
+  if (api != null) return VehicleRemoteDataSourceImpl(api);
   return const NotConfiguredDataSource();
 }
 
