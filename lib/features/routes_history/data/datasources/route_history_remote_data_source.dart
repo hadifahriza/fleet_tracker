@@ -10,8 +10,8 @@ abstract interface class RouteHistoryRemoteDataSource {
 }
 
 /// `GET /vehicles/{id}/positions?from=ISO&to=ISO` -> `[VehiclePositionModel]`
-class HttpRouteHistoryRemoteDataSource implements RouteHistoryRemoteDataSource {
-  const HttpRouteHistoryRemoteDataSource(this._client);
+class RouteHistoryRemoteDataSourceImpl implements RouteHistoryRemoteDataSource {
+  const RouteHistoryRemoteDataSourceImpl(this._client);
   final ApiClient _client;
 
   @override

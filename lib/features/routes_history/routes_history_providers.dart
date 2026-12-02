@@ -21,7 +21,7 @@ RouteHistoryRemoteDataSource routeHistoryRemoteDataSource(Ref ref) {
   final simulator = ref.watch(fleetSimulatorProvider);
   if (simulator != null) return simulator;
   final api = ref.watch(apiClientProvider);
-  if (api != null) return HttpRouteHistoryRemoteDataSource(api);
+  if (api != null) return RouteHistoryRemoteDataSourceImpl(api);
   return const NotConfiguredDataSource();
 }
 
