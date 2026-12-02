@@ -69,9 +69,10 @@ Open DevTools → Performance and pan the map. Only `VehicleMarkersLayer` should
 Any Flutter target works. To run on Windows desktop (needs Visual Studio with C++):
 
 ```bash
-flutter create --platforms=windows .   # one time; generates windows/
-flutter run -d windows
+flutter run -d windows --dart-define-from-file=env/dev.env
 ```
+
+Windows has no native flavor, so pass only the env file (ADR-011).
 
 ## Regenerating the README screenshots
 
