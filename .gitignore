@@ -48,3 +48,6 @@ app.*.map.json
 .env
 env/staging.env
 env/prod.env
+
+# Source icon pack; the generated icons live in android/, ios/ and windows/
+assets/AppIcons.zip
