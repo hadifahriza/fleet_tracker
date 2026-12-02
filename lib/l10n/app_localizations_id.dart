@@ -1,0 +1,336 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppLocalizationsId extends AppLocalizations {
+  AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get appTitle => 'Fleet Tracker';
+
+  @override
+  String get loginTitle => 'Masuk';
+
+  @override
+  String get loginSubtitle =>
+      'Pantau setiap kendaraan armada Anda secara langsung.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Kata sandi';
+
+  @override
+  String get showPassword => 'Tampilkan kata sandi';
+
+  @override
+  String get hidePassword => 'Sembunyikan kata sandi';
+
+  @override
+  String get signInButton => 'Masuk';
+
+  @override
+  String demoAccountHint(String email, String password) {
+    return 'Akun demo: $email / $password';
+  }
+
+  @override
+  String get useDemoAccount => 'Pakai akun demo';
+
+  @override
+  String get navMap => 'Peta';
+
+  @override
+  String get navHistory => 'Riwayat';
+
+  @override
+  String get navSettings => 'Pengaturan';
+
+  @override
+  String get statusMoving => 'Bergerak';
+
+  @override
+  String get statusIdle => 'Diam';
+
+  @override
+  String get statusOffline => 'Offline';
+
+  @override
+  String statusCount(int count, String status) {
+    return '$count $status';
+  }
+
+  @override
+  String vehicleMarkerLabel(String name, String status) {
+    return '$name, $status';
+  }
+
+  @override
+  String get mapConnecting => 'Menghubungkan ke armada…';
+
+  @override
+  String get mapEmptyTitle => 'Belum ada kendaraan yang melapor';
+
+  @override
+  String get mapEmptyBody =>
+      'Kendaraan muncul di peta begitu mengirim posisi pertamanya.';
+
+  @override
+  String get myLocation => 'Tampilkan lokasi saya';
+
+  @override
+  String get turnOnSimulator => 'Aktifkan simulator';
+
+  @override
+  String get tryAgain => 'Coba lagi';
+
+  @override
+  String get openSettings => 'Buka pengaturan';
+
+  @override
+  String get turnOnLocation => 'Aktifkan lokasi';
+
+  @override
+  String get errorTitle => 'Terjadi masalah';
+
+  @override
+  String get locationRationaleTitle => 'Gunakan lokasi Anda?';
+
+  @override
+  String get locationRationaleBody =>
+      'Fleet Tracker memakai lokasi perangkat ini hanya untuk memusatkan peta ke posisi Anda. Lokasi tidak dikirim ke server dan tidak pernah dibaca di latar belakang.';
+
+  @override
+  String get notNow => 'Nanti saja';
+
+  @override
+  String get continueLabel => 'Lanjutkan';
+
+  @override
+  String get speedLabel => 'Kecepatan';
+
+  @override
+  String get batteryLabel => 'Baterai';
+
+  @override
+  String get lastSeenLabel => 'Terakhir terlihat';
+
+  @override
+  String speedValue(int speed) {
+    return '$speed km/j';
+  }
+
+  @override
+  String batteryValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get notReported => 'Tidak dilaporkan';
+
+  @override
+  String get lastSeenJustNow => 'Baru saja';
+
+  @override
+  String lastSeenMinutes(int minutes) {
+    return '$minutes menit lalu';
+  }
+
+  @override
+  String lastSeenHours(int hours) {
+    return '$hours jam lalu';
+  }
+
+  @override
+  String get viewRouteHistory => 'Lihat riwayat rute';
+
+  @override
+  String get historyTitle => 'Riwayat rute';
+
+  @override
+  String get vehicleLabel => 'Kendaraan';
+
+  @override
+  String get historyPickTitle => 'Pilih kendaraan';
+
+  @override
+  String get historyPickBody =>
+      'Pilih kendaraan dan rentang waktu untuk memutar ulang perjalanannya.';
+
+  @override
+  String get rangeToday => 'Hari ini';
+
+  @override
+  String get rangeLast24h => '24 jam terakhir';
+
+  @override
+  String get rangePickDate => 'Tanggal';
+
+  @override
+  String get historyEmptyTitle => 'Tidak ada rute pada rentang ini';
+
+  @override
+  String get historyEmptyBody =>
+      'Kendaraan ini tidak melaporkan posisi pada periode tersebut.';
+
+  @override
+  String get changeRange => 'Tampilkan 24 jam terakhir';
+
+  @override
+  String get historyLoading => 'Memuat rute…';
+
+  @override
+  String get play => 'Putar';
+
+  @override
+  String get pause => 'Jeda';
+
+  @override
+  String playbackSpeed(int speed) {
+    return 'Kecepatan putar $speed×';
+  }
+
+  @override
+  String get distanceLabel => 'Jarak';
+
+  @override
+  String get tripsLabel => 'Trip';
+
+  @override
+  String get stopsLabel => 'Berhenti';
+
+  @override
+  String distanceValue(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get replaySlider => 'Posisi pemutaran';
+
+  @override
+  String get settingsTitle => 'Pengaturan';
+
+  @override
+  String get sectionDemo => 'Demo';
+
+  @override
+  String get simulatorTitle => 'Simulator kendaraan';
+
+  @override
+  String get simulatorSubtitle =>
+      'Tampilkan kendaraan virtual alih-alih terhubung ke server.';
+
+  @override
+  String get simulatedVehiclesTitle => 'Jumlah kendaraan simulasi';
+
+  @override
+  String get sectionAppearance => 'Tampilan';
+
+  @override
+  String get themeTitle => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
+
+  @override
+  String get sectionPrivacy => 'Privasi';
+
+  @override
+  String get locationTitle => 'Lokasi perangkat';
+
+  @override
+  String get locationAllowed => 'Diizinkan';
+
+  @override
+  String get locationNotAllowed => 'Belum diizinkan — ketuk untuk mengizinkan';
+
+  @override
+  String get locationBlocked => 'Diblokir — buka pengaturan sistem';
+
+  @override
+  String get locationServiceOff => 'Lokasi perangkat sedang mati';
+
+  @override
+  String get retentionTitle => 'Riwayat lokasi disimpan di perangkat';
+
+  @override
+  String retentionValue(int days) {
+    return '$days hari';
+  }
+
+  @override
+  String get sectionAccount => 'Akun';
+
+  @override
+  String signedInAs(String email) {
+    return 'Masuk sebagai $email';
+  }
+
+  @override
+  String get signOut => 'Keluar';
+
+  @override
+  String get errorNetwork =>
+      'Tidak dapat terhubung ke server. Periksa koneksi Anda.';
+
+  @override
+  String get errorServer =>
+      'Server sedang bermasalah. Coba lagi sebentar lagi.';
+
+  @override
+  String get errorInvalidCredentials => 'Email atau kata sandi salah.';
+
+  @override
+  String get errorSessionExpired => 'Sesi Anda berakhir. Silakan masuk lagi.';
+
+  @override
+  String get errorCache => 'Gagal membaca data yang tersimpan di perangkat.';
+
+  @override
+  String get errorRealtimeNotConfigured =>
+      'Belum ada sumber data langsung. Aktifkan simulator, atau isi WS_URL di .env.';
+
+  @override
+  String get errorLocationServiceDisabled => 'Lokasi perangkat sedang mati.';
+
+  @override
+  String get errorLocationPermission =>
+      'Izin lokasi diperlukan untuk menampilkan posisi Anda.';
+
+  @override
+  String get errorLocationPermissionPermanent =>
+      'Izin lokasi diblokir. Izinkan melalui pengaturan sistem.';
+
+  @override
+  String get errorUnexpected => 'Terjadi kesalahan. Silakan coba lagi.';
+
+  @override
+  String get validationEmptyEmail => 'Masukkan email Anda.';
+
+  @override
+  String get validationInvalidEmail => 'Masukkan alamat email yang valid.';
+
+  @override
+  String get validationEmptyPassword => 'Masukkan kata sandi Anda.';
+
+  @override
+  String get validationInvalidTimeRange =>
+      'Akhir rentang harus setelah awal rentang.';
+
+  @override
+  String get validationTimeRangeTooLong => 'Pilih rentang maksimal 7 hari.';
+
+  @override
+  String get validationVehicleCountOutOfRange =>
+      'Pilih antara 1 sampai 500 kendaraan.';
+}
