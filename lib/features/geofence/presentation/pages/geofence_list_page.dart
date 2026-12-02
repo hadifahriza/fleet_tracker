@@ -38,6 +38,7 @@ class GeofenceListPage extends StatelessWidget {
         ),
         body: const TabBarView(children: [_ZoneList(), _ActivityList()]),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: null,
           onPressed: () => context.push(AppRoutes.newZone),
           icon: const Icon(Icons.add_rounded),
           label: Text(l10n.newZone),

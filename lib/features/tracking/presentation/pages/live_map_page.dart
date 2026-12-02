@@ -125,6 +125,7 @@ class _LiveMapPageState extends ConsumerState<LiveMapPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         tooltip: l10n.myLocation,
         onPressed: _locateMe,
         child: const Icon(Icons.my_location_rounded),
