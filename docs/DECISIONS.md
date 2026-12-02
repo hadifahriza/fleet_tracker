@@ -101,6 +101,22 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ---
 
+## ADR-010: HTTP client: Dio
+
+**Context.** Login, the vehicle list and route history go over REST. Every authenticated call needs the bearer token, and every transport error must become a data-layer exception that `guard()` can map.
+
+**Decision.** `dio`, wrapped in `core/network/api_client.dart`:
+- `AuthInterceptor` adds `Authorization: Bearer <token>` to every request, except calls that opt out with `auth: false` (login).
+- `BaseOptions` sets connect, send and receive timeouts (15 s) and JSON as the default.
+- `mapDioException` maps errors: 401 → `UnauthorizedException`, other bad statuses → `ServerException(code)`, and timeouts, connection or certificate errors and cancellations → `NetworkException`.
+- Data sources depend on `ApiClient`, never on `Dio` directly.
+
+**Why not `package:http`?** It has no interceptors, so the auth header and error mapping would be repeated or hand-built around every call. Its timeouts also cover only the whole request. Dio's `HttpClientAdapter` lets tests answer requests without a server (`test/core/api_client_test.dart`).
+
+**Consequences.** Adds one direct dependency (`dio`, plus `dio_web_adapter`, `http_parser` and `mime` transitively). `package:http` is still in the lockfile as a transitive dependency of other packages, but the app code no longer imports it. Retry, logging or refresh-token handling can be added later as interceptors without touching the data sources.
+
+---
+
 ## Package register
 
 Every dependency and why it is here. Remove a package together with its row.
@@ -112,7 +128,7 @@ Every dependency and why it is here. Remove a package together with its row.
 | `flutter_map`, `latlong2` | presentation | ADR-002 |
 | `geolocator` | data | Permission states and current position, wrapped in `GeolocatorLocationSource` |
 | `web_socket_channel` | data | ADR-005 |
-| `http` | data | REST: login, vehicles, history. Wrapped in `HttpJsonClient` |
+| `dio` | data | ADR-010. REST: login, vehicles, history. Wrapped in `ApiClient` |
 | `drift`, `drift_flutter` | data | ADR-003. `drift_flutter` opens the DB on every platform |
 | `flutter_secure_storage` | data | Session token in Keychain / Keystore (security requirement) |
 | `freezed_annotation`, `json_annotation` | data | Immutable DTOs + JSON |

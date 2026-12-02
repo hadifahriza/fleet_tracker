@@ -6,7 +6,7 @@ Fleet Tracker uses Clean Architecture, split by feature first and by layer secon
 
 | Layer | Contains | May import | Must not import |
 |---|---|---|---|
-| **Domain** | Entities, repository interfaces, use cases | Dart SDK, `fpdart`, `core/error/failures.dart`, `core/utils/*`, `core/constants/*`, other features' **domain** | Flutter, Riverpod, `http`, Drift, geolocator, map packages, any `data/` or `presentation/` |
+| **Domain** | Entities, repository interfaces, use cases | Dart SDK, `fpdart`, `core/error/failures.dart`, `core/utils/*`, `core/constants/*`, other features' **domain** | Flutter, Riverpod, `dio`, Drift, geolocator, map packages, any `data/` or `presentation/` |
 | **Data** | DTOs (`freezed`), data sources (REST, WebSocket, Drift, geolocator), repository implementations | Domain, `core/*`, any package | `presentation/` |
 | **Presentation** | Pages, widgets, Riverpod controllers | Domain (use cases and entities), `core/*`, Flutter | Data sources directly |
 
@@ -98,6 +98,8 @@ CacheException           →    CacheFailure              →     "Couldn't read
 (not configured)         →    RealtimeNotConfigured     →     + Turn on simulator
 anything else            →    UnexpectedFailure         →     generic message (never a stack trace)
 ```
+
+For REST calls, `ApiClient` (Dio) turns a `DioException` into the exceptions above before a data source sees it: 401 → `UnauthorizedException`, other bad statuses → `ServerException(code)`, timeouts and connection errors → `NetworkException`. One `AuthInterceptor` adds the bearer token to every request except login.
 
 `Failure` is a `sealed class`, and `failure_message.dart` maps it with an exhaustive `switch`. Adding a new failure type is a compile error until the UI handles it. Riverpod's automatic retry is turned off (`ProviderScope(retry: …)`), so every error shows an explicit **Try again**.
 

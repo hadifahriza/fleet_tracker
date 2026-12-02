@@ -5,7 +5,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.38-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.10-0175C2?logo=dart)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/tests-101%20passing-2DA44E)
+![Tests](https://img.shields.io/badge/tests-109%20passing-2DA44E)
 <!-- After pushing to GitHub, add the live CI badge:
 ![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg) -->
 
@@ -80,7 +80,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Decisions: [docs/DECISI
 | `flutter_map` + `latlong2` | OpenStreetMap tiles, so no API key, billing account or Google Play Services. ([ADR-002](docs/DECISIONS.md#adr-002-maps-flutter_map-with-openstreetmap-tiles)) |
 | `geolocator` | Location permission states and the current position, behind a repository. |
 | `web_socket_channel` | Live position stream. Wrapped in an interface so MQTT can replace it. ([ADR-005](docs/DECISIONS.md#adr-005-realtime-transport-websocket-behind-an-interface)) |
-| `http` | REST calls for login, the vehicle list and route history. |
+| `dio` | REST calls for login, the vehicle list and route history. One interceptor adds the auth token, and errors are mapped in a single place. ([ADR-010](docs/DECISIONS.md#adr-010-http-client-dio)) |
 | `drift` + `drift_flutter` | Typed SQLite for the offline route cache and settings. ([ADR-003](docs/DECISIONS.md#adr-003-local-storage-drift-sqlite)) |
 | `flutter_secure_storage` | Session token in Keychain / Android Keystore, never in SharedPreferences. |
 | `freezed` + `json_serializable` | Immutable DTOs and JSON mapping without hand-written boilerplate. |
@@ -140,13 +140,13 @@ integration_test/    # login → live map flow; screenshot generator
 ## Running tests
 
 ```bash
-flutter test                                   # 101 unit + widget tests
+flutter test                                   # 109 unit + widget tests
 flutter test integration_test -d <device-id>   # end-to-end login → live map
 ```
 
 Coverage of the test suite:
 
-- **Unit:** every use case, the trip-detection algorithm (with sample tracks), replay interpolation, the simulator, DTO parsing and repository error mapping.
+- **Unit:** every use case, the trip-detection algorithm (with sample tracks), replay interpolation, the simulator, DTO parsing, repository error mapping and the Dio API client (auth header, status and timeout mapping).
 - **Widget:** the vehicle detail sheet (contents, swipe to dismiss), the live map (500 markers, tap to open, empty and error states) and the login form.
 - **Architecture:** the domain layer stays free of Flutter, network and database imports.
 
