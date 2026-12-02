@@ -27,6 +27,7 @@ Fleet admins need to know, at a glance, which vehicles are driving, which are pa
 
 Also included:
 
+- **Geofencing (F5):** draw circle or polygon zones in the Zones tab. Vehicles entering or leaving a zone trigger one event per crossing, shown on the map and logged under Today. A 25 m buffer at the edge stops GPS jitter from firing repeated events.
 - **Trip and stop detection (F6):** a pure-Dart algorithm with tests. Its output feeds the replay summary.
 - **Privacy:** location permission is requested only after an in-app explanation. Cached history is deleted after a configurable retention window (30 days by default).
 - **Localization:** English and Bahasa Indonesia, following the device language.
@@ -148,6 +149,7 @@ lib/
 │   ├── vehicles/    # fleet registry, status styling
 │   ├── tracking/    # live map (F1), detail sheet (F2), device location
 │   ├── routes_history/  # replay (F3), trip & stop detection (F6), retention
+│   ├── geofence/    # zones, enter/exit detection and log (F5)
 │   └── settings/    # simulator toggle, theme, privacy
 │       └── <feature>/{data,domain,presentation}/ + <feature>_providers.dart (DI)
 ├── simulator/       # fake backend for demos (F4), never imported by features
@@ -176,7 +178,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs format check, `fl
 ## Roadmap
 
 - [x] **MVP:** live map, detail sheet, route replay, simulator, trip/stop detection
-- [ ] **F5 Geofencing:** circle and polygon zones with enter/exit events, one event per transition
+- [x] **F5 Geofencing:** circle and polygon zones with enter/exit events, one event per transition
 - [ ] **F7 Daily report:** distance, active time, stops and average speed per vehicle, with CSV export (built on F6)
 - [ ] **Driver mode:** send this device's GPS, with an offline queue in Drift and background location ([ADR-004](docs/DECISIONS.md#adr-004-background-location-foreground-only-in-the-mvp))
 - [ ] WebSocket auto-reconnect with backoff

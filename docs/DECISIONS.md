@@ -155,6 +155,21 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ---
 
+## ADR-013: Geofence events are detected on the client
+
+**Context.** F5 needs an enter/exit event each time a vehicle crosses a zone edge, exactly once per crossing. There is no backend yet that could evaluate zones, and the simulator must demo the feature offline.
+
+**Decision.** Zones and events are stored in Drift (schema v2). `DetectGeofenceTransitions`, a pure-Dart use case, runs on every live snapshot inside `GeofenceMonitor`. Leaving needs a sample 25 m past the edge (hysteresis); the first sample of a (vehicle, zone) pair only records its state.
+
+**Why not the alternatives?**
+- *Detect on the server:* the right home once a backend exists (it sees every sample even when no app is open), but there is none today. The use case has no Flutter imports, so it can move to a Dart server unchanged.
+- *Dwell time instead of a distance buffer:* also stops edge flapping, but delays every event, including clean crossings.
+- *Persist occupancy across restarts:* would turn a restart into "no event" only for vehicles that crossed while the app was closed, at the cost of another table. Silent first sight already avoids false events.
+
+**Consequences.** Events are only detected while the app is open and signed in; crossings while it is closed are not logged. Zones live on one device. Both are fine for the admin MVP and are the first things a backend would take over.
+
+---
+
 ## Package register
 
 Every dependency and why it is here. Remove a package together with its row.
@@ -183,8 +198,8 @@ Every dependency and why it is here. Remove a package together with its row.
 Where the brief was unclear, these choices were made and the work continued:
 
 1. **Flutter version.** The brief says ≥ 3.22. The code uses Dart 3.8+ features (null-aware collection elements, wildcard `_` parameters) and current package versions, so the real minimum is **Flutter 3.38 / Dart 3.10**.
-2. **Scope of this iteration.** All Priority 1 features (F1–F4) are built. From Priority 2, only **F6 (trip/stop detection)** is built, because the history summary uses it and its tests were a minimum requirement. **F5 (geofence)** and **F7 (reports)** are on the roadmap. Their folders (`features/geofence`, `features/reports`) and screens are not created yet, to avoid shipping empty placeholders. The geofence-form widget test from the test minimum waits for F5.
-3. **Navigation.** Three tabs (Map, History, Settings), within the four-tab limit. Geofence and Reports will take the fourth tab or a sheet when built.
+2. **Scope.** All Priority 1 features (F1–F4) are built. From Priority 2, **F6 (trip/stop detection)** was built first, because the history summary uses it, then **F5 (geofence)**, including the geofence-form widget test from the test minimum. **F7 (reports)** is on the roadmap; its folder (`features/reports`) is not created yet, to avoid shipping an empty placeholder.
+3. **Navigation.** Four tabs (Map, History, Zones, Settings), the four-tab limit. Reports (F7) will open from History or a sheet rather than add a fifth tab.
 4. **The admin is the primary user** of the MVP. Driver mode (sending GPS) is a separate milestone (ADR-004).
 5. **Vehicle status** is computed on the client with fixed thresholds (3 km/h, 5 min) in `AppConstants`.
 6. **Simulated history** is generated on demand and is deterministic per vehicle and day. It is *not* a recording of what the live simulator showed earlier. It parks vehicles from 22:00 to 05:00 so a 24-hour replay looks like a working day. Vehicles drive in straight lines (no road network).
