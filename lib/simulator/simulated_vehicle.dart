@@ -142,11 +142,25 @@ class SimulatedVehicle {
   void _drive(DateTime t, double seconds) {
     final road = _route[_roadIndex];
     _updateCongestion(seconds);
-    final limit =
+    final cruise =
         road.speedLimitAt(_km) * _driverFactor * trafficFactor(t) * _congestion;
-    // Small jitter so markers do not move in lockstep.
-    speedKmh = (limit + (_random.nextDouble() - 0.5) * 6).clamp(5, 100);
+    if (_redUntil != null && !t.isBefore(_redUntil!)) _redUntil = null;
+    final target = _redUntil != null
+        ? 0.0
+        : min(
+            cruise,
+            max(_crawlKmh, _speedForWhatsAhead(speedKmh * seconds / 3600)),
+          );
+    speedKmh = target > speedKmh
+        ? min(target, speedKmh + _accelKmhPerSecond * seconds)
+        : max(target, speedKmh - _brakeKmhPerSecond * seconds);
     var distance = speedKmh * seconds / 3600;
+    // City streets have traffic lights; toll roads (fast) do not.
+    if (_redUntil == null &&
+        road.speedLimitAt(_km) < 60 &&
+        _random.nextDouble() < _redLightsPerKm * distance) {
+      _redUntil = t.add(Duration(seconds: 15 + _random.nextInt(76)));
+    }
     while (distance > 0) {
       final current = _route[_roadIndex];
       final left = current.lengthKm - _km;
@@ -165,6 +179,76 @@ class SimulatedVehicle {
     final current = _route[_roadIndex];
     position = current.pointAt(_km);
     heading = current.headingAt(_km);
+  }
+
+  // --- Speed changes --------------------------------------------------------
+
+  /// ~1.2 m/s²: a loaded van pulling away.
+  static const _accelKmhPerSecond = 4.3;
+
+  /// ~2.5 m/s²: firm but normal braking.
+  static const _brakeKmhPerSecond = 9.0;
+
+  /// Lowest speed while rolling, so the vehicle always reaches the stop
+  /// it is braking for.
+  static const _crawlKmh = 5.0;
+
+  /// How far ahead the driver looks for corners and the destination.
+  static const _lookaheadKm = 0.15;
+
+  /// Chance of catching a red light per km of city street.
+  static const _redLightsPerKm = 0.8;
+
+  /// Stopped at a red light (or in a jam) until then.
+  DateTime? _redUntil;
+
+  /// Fastest speed that still lets the vehicle brake in time for the
+  /// corners and the destination within [_lookaheadKm]. Distances are
+  /// measured from where this step ([travelKm]) will leave the vehicle, so a
+  /// 1 s step cannot overshoot the braking point.
+  double _speedForWhatsAhead(double travelKm) {
+    var cap = double.infinity;
+    var offset = -_km; // distance from the vehicle to the current road start
+    for (var ri = _roadIndex; ri < _route.length; ri++) {
+      final road = _route[ri];
+      final first = ri == _roadIndex ? road.segmentAt(_km) + 1 : 1;
+      for (var v = first; v < road.points.length; v++) {
+        final ahead = offset + road.kmAtVertex(v);
+        final room = max(0.0, ahead - travelKm);
+        if (ahead > _lookaheadKm) return cap;
+        final double cornerKmh;
+        if (v < road.points.length - 1) {
+          cornerKmh = _cornerSpeed(road.turnAt(v));
+        } else if (ri == _route.length - 1) {
+          cornerKmh = 0; // the destination
+        } else {
+          cornerKmh = _cornerSpeed(
+            headingChange(
+              road.headingAt(road.lengthKm),
+              _route[ri + 1].headingAt(0),
+            ),
+          );
+        }
+        cap = min(cap, _approachSpeed(cornerKmh, room));
+      }
+      offset += road.lengthKm;
+    }
+    return cap;
+  }
+
+  static double _cornerSpeed(double turnDeg) {
+    if (turnDeg < 20) return double.infinity;
+    if (turnDeg < 45) return 35;
+    if (turnDeg < 100) return 20;
+    return 12; // U-turn or hairpin
+  }
+
+  /// Highest speed now that can still slow to [targetKmh] in [distanceKm].
+  static double _approachSpeed(double targetKmh, double distanceKm) {
+    if (targetKmh.isInfinite) return targetKmh;
+    const brakeMs2 = _brakeKmhPerSecond / 3.6;
+    final target = targetKmh / 3.6;
+    return sqrt(target * target + 2 * brakeMs2 * distanceKm * 1000) * 3.6;
   }
 
   // --- Traffic --------------------------------------------------------------
@@ -279,6 +363,7 @@ class SimulatedVehicle {
     _route = const [];
     _parkedAt = placeId;
     _parkedUntil = until;
+    _redUntil = null;
     speedKmh = 0;
     position = network.places[placeId].point;
   }
