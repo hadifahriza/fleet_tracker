@@ -1,4 +1,4 @@
-import '../../../../core/network/http_json_client.dart';
+import '../../../../core/network/api_client.dart';
 import '../models/vehicle_model.dart';
 
 abstract interface class VehicleRemoteDataSource {
@@ -8,7 +8,7 @@ abstract interface class VehicleRemoteDataSource {
 /// `GET /vehicles` -> `[VehicleModel, ...]`
 class HttpVehicleRemoteDataSource implements VehicleRemoteDataSource {
   const HttpVehicleRemoteDataSource(this._client);
-  final HttpJsonClient _client;
+  final ApiClient _client;
 
   @override
   Future<List<VehicleModel>> fetchVehicles() async {

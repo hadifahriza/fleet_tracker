@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import '../../../../core/error/exceptions.dart';
-import '../../../../core/network/http_json_client.dart';
+import '../../../../core/network/api_client.dart';
 import '../models/session_model.dart';
 
 abstract interface class AuthRemoteDataSource {
@@ -12,7 +12,7 @@ abstract interface class AuthRemoteDataSource {
 /// `POST /auth/login {"email","password"}` -> [SessionModel].
 class HttpAuthRemoteDataSource implements AuthRemoteDataSource {
   const HttpAuthRemoteDataSource(this._client);
-  final HttpJsonClient _client;
+  final ApiClient _client;
 
   @override
   Future<SessionModel> signIn(String email, String password) async {
