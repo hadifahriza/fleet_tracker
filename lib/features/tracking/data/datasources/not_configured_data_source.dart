@@ -1,0 +1,32 @@
+import '../../../../core/error/failures.dart';
+import '../../../routes_history/data/datasources/route_history_remote_data_source.dart';
+import '../../../vehicles/data/datasources/vehicle_remote_data_source.dart';
+import '../../../vehicles/data/models/vehicle_model.dart';
+import '../models/vehicle_position_model.dart';
+import 'tracking_remote_data_source.dart';
+
+/// Stand-in used when the simulator is off and no backend URL is set.
+/// Fails with a specific failure so the UI can offer the right fix
+/// ("turn on simulator") instead of a generic network error.
+class NotConfiguredDataSource
+    implements
+        TrackingRemoteDataSource,
+        VehicleRemoteDataSource,
+        RouteHistoryRemoteDataSource {
+  const NotConfiguredDataSource();
+
+  @override
+  Stream<List<VehiclePositionModel>> watchPositions() =>
+      Stream.error(const RealtimeNotConfiguredFailure());
+
+  @override
+  Future<List<VehicleModel>> fetchVehicles() =>
+      Future.error(const RealtimeNotConfiguredFailure());
+
+  @override
+  Future<List<VehiclePositionModel>> fetchRoute(
+    String vehicleId,
+    DateTime from,
+    DateTime to,
+  ) => Future.error(const RealtimeNotConfiguredFailure());
+}
