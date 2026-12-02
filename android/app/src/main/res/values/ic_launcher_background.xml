@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Deep navy from the edge of the icon artwork, so the adaptive mask
+         never shows a seam between foreground and background. -->
+    <color name="ic_launcher_background">#011E58</color>
+</resources>
