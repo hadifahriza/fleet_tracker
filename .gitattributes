@@ -1,0 +1,5 @@
+# Generated code is committed so the app runs without build_runner,
+# but hidden from diffs and language stats.
+*.g.dart linguist-generated=true
+*.freezed.dart linguist-generated=true
+lib/l10n/app_localizations*.dart linguist-generated=true

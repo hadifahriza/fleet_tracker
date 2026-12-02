@@ -43,3 +43,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local environment files (env/dev.env is committed: no secrets)
+.env
+env/staging.env
+env/prod.env
+
+# Source icon pack; the generated icons live in android/, ios/ and windows/
+assets/AppIcons.zip

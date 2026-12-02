@@ -1,0 +1,353 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Fleet Tracker';
+
+  @override
+  String get loginTitle => 'Sign in';
+
+  @override
+  String get loginSubtitle => 'See every vehicle in your fleet, live.';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get signInButton => 'Sign in';
+
+  @override
+  String demoAccountHint(String email, String password) {
+    return 'Demo account: $email / $password';
+  }
+
+  @override
+  String get useDemoAccount => 'Use demo account';
+
+  @override
+  String get navMap => 'Map';
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get statusMoving => 'Moving';
+
+  @override
+  String get statusIdle => 'Idle';
+
+  @override
+  String get statusOffline => 'Offline';
+
+  @override
+  String statusCount(int count, String status) {
+    return '$count $status';
+  }
+
+  @override
+  String vehicleMarkerLabel(String name, String status) {
+    return '$name, $status';
+  }
+
+  @override
+  String get mapConnecting => 'Connecting to your fleet…';
+
+  @override
+  String get mapEmptyTitle => 'No vehicles reporting';
+
+  @override
+  String get mapEmptyBody =>
+      'Vehicles appear on the map as soon as they send their first position.';
+
+  @override
+  String get myLocation => 'Show my location';
+
+  @override
+  String get turnOnSimulator => 'Turn on simulator';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get turnOnLocation => 'Turn on location';
+
+  @override
+  String get errorTitle => 'Something went wrong';
+
+  @override
+  String get locationRationaleTitle => 'Use your location?';
+
+  @override
+  String get locationRationaleBody =>
+      'Fleet Tracker uses this device\'s location only to centre the map on where you are. It is not sent to the server and is never read in the background.';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get speedLabel => 'Speed';
+
+  @override
+  String get batteryLabel => 'Battery';
+
+  @override
+  String get lastSeenLabel => 'Last seen';
+
+  @override
+  String speedValue(int speed) {
+    return '$speed km/h';
+  }
+
+  @override
+  String batteryValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get notReported => 'Not reported';
+
+  @override
+  String get lastSeenJustNow => 'Just now';
+
+  @override
+  String lastSeenMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lastSeenHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewRouteHistory => 'View route history';
+
+  @override
+  String get historyTitle => 'Route history';
+
+  @override
+  String get vehicleLabel => 'Vehicle';
+
+  @override
+  String get historyPickTitle => 'Pick a vehicle';
+
+  @override
+  String get historyPickBody =>
+      'Choose a vehicle and a time range to replay where it went.';
+
+  @override
+  String get rangeToday => 'Today';
+
+  @override
+  String get rangeLast24h => 'Last 24 h';
+
+  @override
+  String get rangePickDate => 'Date';
+
+  @override
+  String get historyEmptyTitle => 'No route in this range';
+
+  @override
+  String get historyEmptyBody =>
+      'This vehicle did not report any position during this period.';
+
+  @override
+  String get changeRange => 'Show last 24 h';
+
+  @override
+  String get historyLoading => 'Loading route…';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get pause => 'Pause';
+
+  @override
+  String playbackSpeed(int speed) {
+    return 'Playback speed $speed×';
+  }
+
+  @override
+  String get distanceLabel => 'Distance';
+
+  @override
+  String get tripsLabel => 'Trips';
+
+  @override
+  String get stopsLabel => 'Stops';
+
+  @override
+  String distanceValue(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get replaySlider => 'Replay position';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get sectionDemo => 'Demo';
+
+  @override
+  String get simulatorTitle => 'Vehicle simulator';
+
+  @override
+  String get simulatorSubtitle =>
+      'Show virtual vehicles instead of connecting to the server.';
+
+  @override
+  String get simulatedVehiclesTitle => 'Simulated vehicles';
+
+  @override
+  String get sectionAppearance => 'Appearance';
+
+  @override
+  String get themeTitle => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get sectionPrivacy => 'Privacy';
+
+  @override
+  String get locationTitle => 'Device location';
+
+  @override
+  String get locationAllowed => 'Allowed';
+
+  @override
+  String get locationNotAllowed => 'Not allowed — tap to allow';
+
+  @override
+  String get locationBlocked => 'Blocked — open system settings';
+
+  @override
+  String get locationServiceOff => 'Location is off on this device';
+
+  @override
+  String get retentionTitle => 'Location history kept on this device';
+
+  @override
+  String retentionValue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sectionAccount => 'Account';
+
+  @override
+  String signedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get errorNetwork => 'Can\'t reach the server. Check your connection.';
+
+  @override
+  String get errorServer => 'The server had a problem. Try again in a moment.';
+
+  @override
+  String get errorInvalidCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get errorSessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get errorCache => 'Couldn\'t read data stored on this device.';
+
+  @override
+  String get errorRealtimeNotConfigured =>
+      'No live data source. Turn on the simulator, or set WS_URL in the env file.';
+
+  @override
+  String get errorLocationServiceDisabled =>
+      'Location is turned off on this device.';
+
+  @override
+  String get errorLocationPermission =>
+      'Location permission is needed to show where you are.';
+
+  @override
+  String get errorLocationPermissionPermanent =>
+      'Location permission is blocked. Allow it in system settings.';
+
+  @override
+  String get errorUnexpected => 'Something went wrong. Please try again.';
+
+  @override
+  String get validationEmptyEmail => 'Enter your email.';
+
+  @override
+  String get validationInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get validationEmptyPassword => 'Enter your password.';
+
+  @override
+  String get validationInvalidTimeRange =>
+      'The end of the range must be after the start.';
+
+  @override
+  String get validationTimeRangeTooLong => 'Choose a range of 7 days or less.';
+
+  @override
+  String get validationVehicleCountOutOfRange =>
+      'Choose between 1 and 500 vehicles.';
+}

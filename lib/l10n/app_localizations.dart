@@ -1,0 +1,716 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_id.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('id'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet Tracker'**
+  String get appTitle;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See every vehicle in your fleet, live.'**
+  String get loginSubtitle;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @signInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInButton;
+
+  /// No description provided for @demoAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo account: {email} / {password}'**
+  String demoAccountHint(String email, String password);
+
+  /// No description provided for @useDemoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use demo account'**
+  String get useDemoAccount;
+
+  /// No description provided for @navMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get navMap;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get navHistory;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @statusMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving'**
+  String get statusMoving;
+
+  /// No description provided for @statusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get statusIdle;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get statusOffline;
+
+  /// No description provided for @statusCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {status}'**
+  String statusCount(int count, String status);
+
+  /// No description provided for @vehicleMarkerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {status}'**
+  String vehicleMarkerLabel(String name, String status);
+
+  /// No description provided for @mapConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to your fleet…'**
+  String get mapConnecting;
+
+  /// No description provided for @mapEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles reporting'**
+  String get mapEmptyTitle;
+
+  /// No description provided for @mapEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles appear on the map as soon as they send their first position.'**
+  String get mapEmptyBody;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my location'**
+  String get myLocation;
+
+  /// No description provided for @turnOnSimulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on simulator'**
+  String get turnOnSimulator;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @turnOnLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location'**
+  String get turnOnLocation;
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorTitle;
+
+  /// No description provided for @locationRationaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your location?'**
+  String get locationRationaleTitle;
+
+  /// No description provided for @locationRationaleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet Tracker uses this device\'s location only to centre the map on where you are. It is not sent to the server and is never read in the background.'**
+  String get locationRationaleBody;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @speedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get speedLabel;
+
+  /// No description provided for @batteryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get batteryLabel;
+
+  /// No description provided for @lastSeenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen'**
+  String get lastSeenLabel;
+
+  /// No description provided for @speedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} km/h'**
+  String speedValue(int speed);
+
+  /// No description provided for @batteryValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String batteryValue(int percent);
+
+  /// No description provided for @notReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get notReported;
+
+  /// No description provided for @lastSeenJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get lastSeenJustNow;
+
+  /// No description provided for @lastSeenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute ago} other{{minutes} minutes ago}}'**
+  String lastSeenMinutes(int minutes);
+
+  /// No description provided for @lastSeenHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour ago} other{{hours} hours ago}}'**
+  String lastSeenHours(int hours);
+
+  /// No description provided for @viewRouteHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'View route history'**
+  String get viewRouteHistory;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Route history'**
+  String get historyTitle;
+
+  /// No description provided for @vehicleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get vehicleLabel;
+
+  /// No description provided for @historyPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a vehicle'**
+  String get historyPickTitle;
+
+  /// No description provided for @historyPickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a vehicle and a time range to replay where it went.'**
+  String get historyPickBody;
+
+  /// No description provided for @rangeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get rangeToday;
+
+  /// No description provided for @rangeLast24h.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 24 h'**
+  String get rangeLast24h;
+
+  /// No description provided for @rangePickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get rangePickDate;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No route in this range'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This vehicle did not report any position during this period.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @changeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Show last 24 h'**
+  String get changeRange;
+
+  /// No description provided for @historyLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading route…'**
+  String get historyLoading;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// No description provided for @playbackSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed {speed}×'**
+  String playbackSpeed(int speed);
+
+  /// No description provided for @distanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get distanceLabel;
+
+  /// No description provided for @tripsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get tripsLabel;
+
+  /// No description provided for @stopsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops'**
+  String get stopsLabel;
+
+  /// No description provided for @distanceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceValue(String km);
+
+  /// No description provided for @replaySlider.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay position'**
+  String get replaySlider;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @sectionDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get sectionDemo;
+
+  /// No description provided for @simulatorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle simulator'**
+  String get simulatorTitle;
+
+  /// No description provided for @simulatorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show virtual vehicles instead of connecting to the server.'**
+  String get simulatorSubtitle;
+
+  /// No description provided for @simulatedVehiclesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated vehicles'**
+  String get simulatedVehiclesTitle;
+
+  /// No description provided for @sectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get sectionAppearance;
+
+  /// No description provided for @themeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeTitle;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @sectionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get sectionPrivacy;
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device location'**
+  String get locationTitle;
+
+  /// No description provided for @locationAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get locationAllowed;
+
+  /// No description provided for @locationNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed — tap to allow'**
+  String get locationNotAllowed;
+
+  /// No description provided for @locationBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked — open system settings'**
+  String get locationBlocked;
+
+  /// No description provided for @locationServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off on this device'**
+  String get locationServiceOff;
+
+  /// No description provided for @retentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location history kept on this device'**
+  String get retentionTitle;
+
+  /// No description provided for @retentionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String retentionValue(int days);
+
+  /// No description provided for @sectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get sectionAccount;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String signedInAs(String email);
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. Try again in a moment.'**
+  String get errorServer;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is incorrect.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read data stored on this device.'**
+  String get errorCache;
+
+  /// No description provided for @errorRealtimeNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No live data source. Turn on the simulator, or set WS_URL in the env file.'**
+  String get errorRealtimeNotConfigured;
+
+  /// No description provided for @errorLocationServiceDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off on this device.'**
+  String get errorLocationServiceDisabled;
+
+  /// No description provided for @errorLocationPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is needed to show where you are.'**
+  String get errorLocationPermission;
+
+  /// No description provided for @errorLocationPermissionPermanent.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is blocked. Allow it in system settings.'**
+  String get errorLocationPermissionPermanent;
+
+  /// No description provided for @errorUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorUnexpected;
+
+  /// No description provided for @validationEmptyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email.'**
+  String get validationEmptyEmail;
+
+  /// No description provided for @validationInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get validationInvalidEmail;
+
+  /// No description provided for @validationEmptyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get validationEmptyPassword;
+
+  /// No description provided for @validationInvalidTimeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The end of the range must be after the start.'**
+  String get validationInvalidTimeRange;
+
+  /// No description provided for @validationTimeRangeTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a range of 7 days or less.'**
+  String get validationTimeRangeTooLong;
+
+  /// No description provided for @validationVehicleCountOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose between 1 and 500 vehicles.'**
+  String get validationVehicleCountOutOfRange;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'id'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'id':
+      return AppLocalizationsId();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

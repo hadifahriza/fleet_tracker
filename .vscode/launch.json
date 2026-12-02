@@ -1,0 +1,80 @@
+{
+  // Run & Debug configurations for VS Code (Dart-Code extension).
+  // Each flavor pairs `--flavor` (Android product flavor / iOS scheme) with
+  // its env file. staging.env and prod.env are git-ignored: copy them from
+  // env/*.env.example first. See docs/DECISIONS.md, ADR-011.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "dev",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": ["--flavor", "dev", "--dart-define-from-file=env/dev.env"]
+    },
+    {
+      "name": "dev (profile)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "toolArgs": ["--flavor", "dev", "--dart-define-from-file=env/dev.env"]
+    },
+    {
+      "name": "staging",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": ["--flavor", "staging", "--dart-define-from-file=env/staging.env"]
+    },
+    {
+      "name": "prod",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": ["--flavor", "prod", "--dart-define-from-file=env/prod.env"]
+    },
+    {
+      "name": "prod (profile)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "toolArgs": ["--flavor", "prod", "--dart-define-from-file=env/prod.env"]
+    },
+    {
+      "name": "prod (release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "toolArgs": ["--flavor", "prod", "--dart-define-from-file=env/prod.env"]
+    },
+    {
+      // Windows, Linux and web do not support --flavor; the pubspec
+      // `default-flavor: dev` still sets the flavor for the Dart code.
+      "name": "dev (desktop / web)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": ["--dart-define-from-file=env/dev.env"]
+    },
+    {
+      "name": "integration test: login → live map",
+      "request": "launch",
+      "type": "dart",
+      "program": "integration_test/app_flow_test.dart",
+      "toolArgs": ["--dart-define-from-file=env/dev.env"]
+    },
+    {
+      "name": "unit + widget tests",
+      "request": "launch",
+      "type": "dart",
+      "program": "test/"
+    }
+  ]
+}
