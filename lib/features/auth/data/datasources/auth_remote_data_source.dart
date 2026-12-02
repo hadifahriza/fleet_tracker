@@ -10,8 +10,8 @@ abstract interface class AuthRemoteDataSource {
 }
 
 /// `POST /auth/login {"email","password"}` -> [SessionModel].
-class HttpAuthRemoteDataSource implements AuthRemoteDataSource {
-  const HttpAuthRemoteDataSource(this._client);
+class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
+  const AuthRemoteDataSourceImpl(this._client);
   final ApiClient _client;
 
   @override

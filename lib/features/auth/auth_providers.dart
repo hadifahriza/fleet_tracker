@@ -37,7 +37,7 @@ ApiClient? apiClient(Ref ref) {
 AuthRemoteDataSource authRemoteDataSource(Ref ref) {
   final config = ref.watch(appConfigProvider);
   final api = ref.watch(apiClientProvider);
-  if (api != null) return HttpAuthRemoteDataSource(api);
+  if (api != null) return AuthRemoteDataSourceImpl(api);
   return DemoAuthRemoteDataSource(
     email: config.demoEmail,
     password: config.demoPassword,
