@@ -95,7 +95,7 @@
   "errorInvalidCredentials": "Email atau kata sandi salah.",
   "errorSessionExpired": "Sesi Anda berakhir. Silakan masuk lagi.",
   "errorCache": "Gagal membaca data yang tersimpan di perangkat.",
-  "errorRealtimeNotConfigured": "Belum ada sumber data langsung. Aktifkan simulator, atau isi WS_URL di .env.",
+  "errorRealtimeNotConfigured": "Belum ada sumber data langsung. Aktifkan simulator, atau isi WS_URL di file env.",
   "errorLocationServiceDisabled": "Lokasi perangkat sedang mati.",
   "errorLocationPermission": "Izin lokasi diperlukan untuk menampilkan posisi Anda.",
   "errorLocationPermissionPermanent": "Izin lokasi diblokir. Izinkan melalui pengaturan sistem.",

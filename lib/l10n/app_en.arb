@@ -106,7 +106,7 @@
   "errorInvalidCredentials": "Email or password is incorrect.",
   "errorSessionExpired": "Your session has expired. Please sign in again.",
   "errorCache": "Couldn't read data stored on this device.",
-  "errorRealtimeNotConfigured": "No live data source. Turn on the simulator, or set WS_URL in .env.",
+  "errorRealtimeNotConfigured": "No live data source. Turn on the simulator, or set WS_URL in the env file.",
   "errorLocationServiceDisabled": "Location is turned off on this device.",
   "errorLocationPermission": "Location permission is needed to show where you are.",
   "errorLocationPermissionPermanent": "Location permission is blocked. Allow it in system settings.",

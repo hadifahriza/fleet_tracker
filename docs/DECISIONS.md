@@ -79,7 +79,7 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ## ADR-007: Configuration via `--dart-define-from-file`
 
-**Decision.** Settings are read with `String.fromEnvironment` and supplied through `flutter run --dart-define-from-file=.env`. No `flutter_dotenv`.
+**Decision.** Settings are read with `String.fromEnvironment` and supplied through `--dart-define-from-file=env/<flavor>.env` (one file per flavor, see ADR-011). No `flutter_dotenv`.
 
 **Why.** Flutter supports `.env` files natively. It's one dependency fewer, the values are compile-time constants, and no file is bundled as an asset. Every key has a default, so a plain `flutter run` works.
 
@@ -114,6 +114,29 @@ Short records of the choices that shape the codebase. Each one gives the context
 **Why not `package:http`?** It has no interceptors, so the auth header and error mapping would be repeated or hand-built around every call. Its timeouts also cover only the whole request. Dio's `HttpClientAdapter` lets tests answer requests without a server (`test/core/api_client_test.dart`).
 
 **Consequences.** Adds one direct dependency (`dio`, plus `dio_web_adapter`, `http_parser` and `mime` transitively). `package:http` is still in the lockfile as a transitive dependency of other packages, but the app code no longer imports it. Retry, logging or refresh-token handling can be added later as interceptors without touching the data sources.
+
+---
+
+## ADR-011: Build flavors (dev, staging, prod)
+
+**Context.** Developers, QA and users need different backends and defaults, and testers must be able to install dev and prod builds side by side without mixing them up.
+
+**Decision.** Three native flavors plus one env file per flavor:
+
+| Layer | Where | What it sets |
+|---|---|---|
+| Android | `productFlavors` in `android/app/build.gradle.kts` | `applicationIdSuffix` (`.dev`, `.stg`), `versionNameSuffix`, launcher name via `resValue` → `@string/app_name` |
+| iOS | Build configurations `Debug/Release/Profile-<flavor>` and shared schemes `dev`, `staging`, `prod` in `Runner.xcodeproj`; `ios/Podfile` maps each configuration | `PRODUCT_BUNDLE_IDENTIFIER` suffix, `FLAVOR_APP_NAME` → `CFBundleDisplayName` |
+| Dart | `AppFlavor.parse(appFlavor)` in `AppConfig` | Which environment this is (the banner) |
+| Values | `env/<flavor>.env` via `--dart-define-from-file` | URLs, simulator defaults, retention |
+
+- **One `main.dart`.** No `main_dev.dart`. The flavor name comes from Flutter's own `appFlavor` constant, which `--flavor` sets. Values come from the env file. This leaves one entry point to maintain.
+- **`default-flavor: dev`** in `pubspec.yaml`, so a bare `flutter run` keeps working on Android and iOS (once product flavors exist, both platforms require a flavor).
+- **Unknown flavor → dev.** A misconfigured build shows the DEV ribbon rather than passing for production.
+- **`env/dev.env` is committed** (no secrets, just offline defaults). `env/staging.env` and `env/prod.env` are git-ignored, with `.example` templates. CI compiles prod against `env/prod.env.example`.
+- **Debugging:** `.vscode/launch.json` pairs each `--flavor` with its env file, for debug, profile and release.
+
+**Consequences.** The flavor and env file are chosen separately, so `--flavor prod --dart-define-from-file=env/dev.env` is possible; the launch configurations and docs always pair them. The iOS project was edited by script on Windows and has not yet been built in Xcode; the first macOS build should confirm the schemes. Windows, Linux and web have no native flavors: run them with only the env file.
 
 ---
 

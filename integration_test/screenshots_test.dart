@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:drift/native.dart';
 import 'package:fleet_tracker/app.dart';
 import 'package:fleet_tracker/core/config/app_config.dart';
+import 'package:fleet_tracker/core/config/app_flavor.dart';
 import 'package:fleet_tracker/core/core_providers.dart';
 import 'package:fleet_tracker/core/database/app_database.dart';
 import 'package:fleet_tracker/features/settings/domain/entities/app_settings.dart';
@@ -61,7 +62,12 @@ void main() {
         key: boundary,
         child: ProviderScope(
           overrides: [
-            ...baseOverrides(config: AppConfig.fromEnvironment()),
+            // Prod flavor: README screenshots without the DEV ribbon.
+            ...baseOverrides(
+              config: AppConfig.fromEnvironment().copyWith(
+                flavor: AppFlavor.prod,
+              ),
+            ),
             appDatabaseProvider.overrideWithValue(
               AppDatabase(NativeDatabase.memory()),
             ),

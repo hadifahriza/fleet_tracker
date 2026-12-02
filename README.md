@@ -5,7 +5,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.38-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.10-0175C2?logo=dart)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/tests-109%20passing-2DA44E)
+![Tests](https://img.shields.io/badge/tests-114%20passing-2DA44E)
 <!-- After pushing to GitHub, add the live CI badge:
 ![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg) -->
 
@@ -95,11 +95,31 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Decisions: [docs/DECISI
 ```bash
 git clone <this repo> && cd fleet_tracker
 flutter pub get
-cp .env.example .env          # optional: every key has a working default
-flutter run --dart-define-from-file=.env
+flutter run --flavor dev --dart-define-from-file=env/dev.env
 ```
 
-Configuration (`.env`, all optional):
+### Flavors
+
+| Flavor | Android app ID | iOS bundle ID | App name | Env file | Banner |
+|---|---|---|---|---|---|
+| `dev` | `com.example.fleet_tracker.dev` | `com.example.fleetTracker.dev` | Fleet Tracker Dev | `env/dev.env` (committed, offline defaults) | DEV |
+| `staging` | `…fleet_tracker.stg` | `…fleetTracker.stg` | Fleet Tracker Staging | `env/staging.env` (copy from `.example`) | STAGING |
+| `prod` | `com.example.fleet_tracker` | `com.example.fleetTracker` | Fleet Tracker | `env/prod.env` (copy from `.example`) | none |
+
+- Flavors install side by side, so dev and prod can sit on the same phone.
+- `default-flavor: dev` in `pubspec.yaml` means a plain `flutter run` also works, as dev.
+- Windows, Linux and web have no native flavors. Pass only `--dart-define-from-file`; the Dart code still sees `dev`.
+- **VS Code:** `.vscode/launch.json` has ready-made Run & Debug entries for every flavor and build mode, the integration test and the unit tests.
+
+```bash
+cp env/staging.env.example env/staging.env   # then fill in the real URLs
+flutter run --flavor staging --dart-define-from-file=env/staging.env
+flutter build apk --release --flavor prod --dart-define-from-file=env/prod.env
+```
+
+### Configuration
+
+Keys in `env/<flavor>.env` (all optional; defaults shown):
 
 | Key | Default | Effect |
 |---|---|---|
@@ -132,6 +152,7 @@ lib/
 │       └── <feature>/{data,domain,presentation}/ + <feature>_providers.dart (DI)
 ├── simulator/       # fake backend for demos (F4), never imported by features
 └── l10n/            # app_en.arb, app_id.arb
+env/                 # dev.env (committed) + staging/prod examples, one per flavor
 docs/                # architecture, ADRs, UI guide, simulator, contributing
 test/                # unit + widget tests, mirrors lib/
 integration_test/    # login → live map flow; screenshot generator
@@ -140,7 +161,7 @@ integration_test/    # login → live map flow; screenshot generator
 ## Running tests
 
 ```bash
-flutter test                                   # 109 unit + widget tests
+flutter test                                   # 114 unit + widget tests
 flutter test integration_test -d <device-id>   # end-to-end login → live map
 ```
 

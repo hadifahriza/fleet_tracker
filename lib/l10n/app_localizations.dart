@@ -617,7 +617,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorRealtimeNotConfigured.
   ///
   /// In en, this message translates to:
-  /// **'No live data source. Turn on the simulator, or set WS_URL in .env.'**
+  /// **'No live data source. Turn on the simulator, or set WS_URL in the env file.'**
   String get errorRealtimeNotConfigured;
 
   /// No description provided for @errorLocationServiceDisabled.

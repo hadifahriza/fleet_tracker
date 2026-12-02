@@ -314,7 +314,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorRealtimeNotConfigured =>
-      'No live data source. Turn on the simulator, or set WS_URL in .env.';
+      'No live data source. Turn on the simulator, or set WS_URL in the env file.';
 
   @override
   String get errorLocationServiceDisabled =>

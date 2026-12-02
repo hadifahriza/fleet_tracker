@@ -26,7 +26,7 @@ class HttpAuthRemoteDataSource implements AuthRemoteDataSource {
 }
 
 /// Offline login used when `API_BASE_URL` is empty, so the project runs with
-/// zero backend setup. Accepts exactly one account from `.env`.
+/// zero backend setup. Accepts exactly one account from `env/<flavor>.env`.
 class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
   DemoAuthRemoteDataSource({
     required this.email,

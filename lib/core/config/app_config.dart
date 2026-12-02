@@ -1,3 +1,7 @@
+import 'package:flutter/services.dart' show appFlavor;
+
+import 'app_flavor.dart';
+
 /// Build-time configuration read from `--dart-define` / `--dart-define-from-file`.
 ///
 /// Values are compile-time constants so nothing secret is ever read from a
@@ -5,6 +9,7 @@
 /// which keeps the project runnable without any backend.
 class AppConfig {
   const AppConfig({
+    required this.flavor,
     required this.apiBaseUrl,
     required this.wsUrl,
     required this.tileUrl,
@@ -15,35 +20,39 @@ class AppConfig {
     required this.locationRetentionDays,
   });
 
-  factory AppConfig.fromEnvironment() => const AppConfig(
-    apiBaseUrl: String.fromEnvironment('API_BASE_URL'),
-    wsUrl: String.fromEnvironment('WS_URL'),
-    tileUrl: String.fromEnvironment(
+  factory AppConfig.fromEnvironment() => AppConfig(
+    // Set by `flutter run/build --flavor` or pubspec `default-flavor`.
+    flavor: AppFlavor.parse(appFlavor),
+    apiBaseUrl: const String.fromEnvironment('API_BASE_URL'),
+    wsUrl: const String.fromEnvironment('WS_URL'),
+    tileUrl: const String.fromEnvironment(
       'TILE_URL',
       defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     ),
-    demoEmail: String.fromEnvironment(
+    demoEmail: const String.fromEnvironment(
       'DEMO_EMAIL',
       defaultValue: 'admin@fleet.test',
     ),
-    demoPassword: String.fromEnvironment(
+    demoPassword: const String.fromEnvironment(
       'DEMO_PASSWORD',
       defaultValue: 'fleet123',
     ),
-    simulatorEnabledByDefault: bool.fromEnvironment(
+    simulatorEnabledByDefault: const bool.fromEnvironment(
       'SIMULATOR_ENABLED',
       defaultValue: true,
     ),
-    simulatorVehicleCount: int.fromEnvironment(
+    simulatorVehicleCount: const int.fromEnvironment(
       'SIMULATOR_VEHICLE_COUNT',
       defaultValue: 50,
     ),
-    locationRetentionDays: int.fromEnvironment(
+    locationRetentionDays: const int.fromEnvironment(
       'LOCATION_RETENTION_DAYS',
       defaultValue: 30,
     ),
   );
 
+  /// Which environment this build targets (dev, staging, prod).
+  final AppFlavor flavor;
   final String apiBaseUrl;
   final String wsUrl;
 
@@ -58,7 +67,12 @@ class AppConfig {
   bool get isDemoAuth => apiBaseUrl.isEmpty;
   bool get hasRealtimeServer => wsUrl.isNotEmpty;
 
-  AppConfig copyWith({String? tileUrl, String? apiBaseUrl}) => AppConfig(
+  AppConfig copyWith({
+    AppFlavor? flavor,
+    String? tileUrl,
+    String? apiBaseUrl,
+  }) => AppConfig(
+    flavor: flavor ?? this.flavor,
     apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
     wsUrl: wsUrl,
     tileUrl: tileUrl ?? this.tileUrl,

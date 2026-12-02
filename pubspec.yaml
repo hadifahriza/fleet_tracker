@@ -43,3 +43,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Used when no --flavor is given, so a plain `flutter run` works on every
+  # platform. See docs/DECISIONS.md, ADR-011.
+  default-flavor: dev

@@ -7,14 +7,14 @@ The simulator (feature F4) lets you demo and develop the app with no backend and
 It is **on by default**. To change it:
 
 - **In the app:** Settings → *Vehicle simulator* (on/off) and *Simulated vehicles* (10 / 50 / 200 / 500). Changes apply immediately and persist.
-- **First-launch defaults:** in `.env`
+- **First-launch defaults:** per flavor in `env/<flavor>.env`. It is on in `dev` and off in the `staging`/`prod` templates.
 
   ```
   SIMULATOR_ENABLED=true
   SIMULATOR_VEHICLE_COUNT=50
   ```
 
-  then `flutter run --dart-define-from-file=.env`.
+  then `flutter run --flavor dev --dart-define-from-file=env/dev.env` (or the **dev** entry in VS Code's Run & Debug).
 
 With the simulator off and no `WS_URL` set, the map explains that no live source is configured and offers a *Turn on simulator* button.
 

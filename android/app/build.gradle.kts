@@ -30,6 +30,29 @@ android {
         versionName = flutter.versionName
     }
 
+    // One flavor per environment. Each installs side by side (own
+    // application ID) and shows its own launcher name. Dart-side settings
+    // come from env/<flavor>.env; see docs/DECISIONS.md, ADR-011.
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "app_name", "Fleet Tracker Dev")
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".stg"
+            versionNameSuffix = "-staging"
+            resValue("string", "app_name", "Fleet Tracker Staging")
+        }
+        create("prod") {
+            dimension = "environment"
+            resValue("string", "app_name", "Fleet Tracker")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

@@ -298,7 +298,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get errorRealtimeNotConfigured =>
-      'Belum ada sumber data langsung. Aktifkan simulator, atau isi WS_URL di .env.';
+      'Belum ada sumber data langsung. Aktifkan simulator, atau isi WS_URL di file env.';
 
   @override
   String get errorLocationServiceDisabled => 'Lokasi perangkat sedang mati.';
