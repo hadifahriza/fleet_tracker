@@ -4,7 +4,11 @@ abstract final class AppRoutes {
   static const map = '/map';
   static const history = '/history';
   static const settings = '/settings';
+  static const zones = '/zones';
+  static const newZone = '/zones/new';
 
   static String historyFor(String vehicleId) =>
       Uri(path: history, queryParameters: {'vehicle': vehicleId}).toString();
+
+  static String zone(String id) => '$zones/${Uri.encodeComponent(id)}';
 }
