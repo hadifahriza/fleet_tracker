@@ -133,13 +133,15 @@ class FleetSimulator
       t = t.add(_historyStep)
     ) {
       if (t != day) vehicle.advance(t, _historyStep);
-      if (t.isBefore(from) || vehicle.mode == SimMode.offline) continue;
+      if (vehicle.mode == SimMode.offline) continue;
       if (lastReport != null &&
           t.difference(lastReport) < historySampleInterval) {
         continue;
       }
+      // Report times follow the day, not the query, so any sub-range is an
+      // exact slice of the full day.
       lastReport = t;
-      into.add(vehicle.snapshot(t));
+      if (!t.isBefore(from)) into.add(vehicle.snapshot(t));
     }
   }
 
