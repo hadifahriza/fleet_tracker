@@ -6,8 +6,8 @@ import '../features/tracking/data/datasources/tracking_remote_data_source.dart';
 import '../features/tracking/data/models/vehicle_position_model.dart';
 import '../features/vehicles/data/datasources/vehicle_remote_data_source.dart';
 import '../features/vehicles/data/models/vehicle_model.dart';
+import 'road_network.dart';
 import 'simulated_vehicle.dart';
-import 'simulation_area.dart';
 
 /// Fake backend for demos (feature F4).
 ///
@@ -26,9 +26,10 @@ class FleetSimulator
     this.seed = 42,
     this.tick = const Duration(seconds: 1),
     this.historySampleInterval = const Duration(seconds: 30),
-    this.area = SimulationArea.jakarta,
+    RoadNetwork? network,
     DateTime Function() clock = DateTime.now,
-  }) : _clock = clock {
+  }) : network = network ?? RoadNetwork.jakarta,
+       _clock = clock {
     final random = Random(seed);
     final now = _clock();
     _registry = List.generate(vehicleCount, (i) => _makeVehicle(i, random));
@@ -38,7 +39,7 @@ class FleetSimulator
           id: v.id,
           random: Random(random.nextInt(1 << 31)),
           startedAt: now,
-          area: area,
+          network: this.network,
           initialMode: _initialMode(random),
         ),
     ];
@@ -49,7 +50,7 @@ class FleetSimulator
   final int seed;
   final Duration tick;
   final Duration historySampleInterval;
-  final SimulationArea area;
+  final RoadNetwork network;
   final DateTime Function() _clock;
 
   late final List<VehicleModel> _registry;
@@ -87,30 +88,59 @@ class FleetSimulator
     return [for (final v in _vehicles) ?v.step(now, dt)];
   }
 
-  /// Replays a deterministic day for [vehicleId]: same vehicle and start
-  /// time always give the same track, so a replay can be compared across
-  /// runs and in tests.
+  /// Replays deterministic working days for [vehicleId]. Each calendar day
+  /// is simulated from midnight with its own seed, so the same vehicle and
+  /// day always give the same track, whatever range is asked for.
   @override
   Future<List<VehiclePositionModel>> fetchRoute(
     String vehicleId,
     DateTime from,
     DateTime to,
   ) async {
-    final dayKey = DateTime(from.year, from.month, from.day);
-    final vehicle = SimulatedVehicle(
-      id: vehicleId,
-      random: Random(Object.hash(seed, vehicleId, dayKey)),
-      startedAt: from,
-      area: area,
-      parkAtNight: true,
-    );
     final samples = <VehiclePositionModel>[];
-    for (var t = from; !t.isAfter(to); t = t.add(historySampleInterval)) {
-      if (vehicle.step(t, historySampleInterval) case final sample?) {
-        samples.add(sample);
-      }
+    for (
+      var day = DateTime(from.year, from.month, from.day);
+      !day.isAfter(to);
+      day = DateTime(day.year, day.month, day.day + 1)
+    ) {
+      _replayDay(vehicleId, day, from, to, samples);
     }
     return samples;
+  }
+
+  /// Physics step for history; the vehicle sub-steps further internally.
+  static const _historyStep = Duration(seconds: 2);
+
+  void _replayDay(
+    String vehicleId,
+    DateTime day,
+    DateTime from,
+    DateTime to,
+    List<VehiclePositionModel> into,
+  ) {
+    final nextDay = DateTime(day.year, day.month, day.day + 1);
+    final vehicle = SimulatedVehicle(
+      id: vehicleId,
+      random: Random(Object.hash(seed, vehicleId, day)),
+      startedAt: day,
+      network: network,
+      workingDay: true,
+    );
+    DateTime? lastReport;
+    for (
+      var t = day;
+      t.isBefore(nextDay) && !t.isAfter(to);
+      t = t.add(_historyStep)
+    ) {
+      if (t != day) vehicle.advance(t, _historyStep);
+      if (t.isBefore(from) || vehicle.mode == SimMode.offline) continue;
+      if (lastReport != null &&
+          t.difference(lastReport) < historySampleInterval) {
+        continue;
+      }
+      lastReport = t;
+      into.add(vehicle.snapshot(t));
+    }
   }
 
   void _start() {

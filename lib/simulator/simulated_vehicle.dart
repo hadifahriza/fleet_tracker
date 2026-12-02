@@ -2,92 +2,114 @@ import 'dart:math';
 
 import '../core/utils/geo.dart';
 import '../features/tracking/data/models/vehicle_position_model.dart';
-import 'simulation_area.dart';
+import 'road_network.dart';
 
 enum SimMode { driving, stopped, offline }
 
-/// Movement model for one virtual vehicle.
+/// Movement model for one virtual delivery vehicle.
 ///
-/// Deliberately simple ("random waypoint"): drive in a straight line to a
-/// random point in the area, sometimes stop there for a few minutes, pick a
-/// new point, repeat. Occasionally the tracker goes silent to exercise the
-/// offline state. There is no road network; see docs/SIMULATOR.md.
+/// Vehicles drive along real Jakarta streets ([RoadNetwork]) between depots
+/// and delivery stops, and wait at each stop. Two profiles:
+///
+/// * **live** (the map): vehicles start mid-trip all over the city and keep
+///   hopping between nearby stops, with short stops so the demo stays lively.
+/// * **working day** (route history): the vehicle starts the day parked at
+///   its home depot, leaves in the morning for one or more delivery rounds of
+///   clustered stops, and is back at the depot by evening.
+///
+/// The tracker occasionally goes silent (tunnels, underpasses, a flaky
+/// modem); the vehicle keeps moving, it just stops reporting.
 class SimulatedVehicle {
   SimulatedVehicle({
     required this.id,
     required Random random,
     required DateTime startedAt,
-    this.area = SimulationArea.jakarta,
-    this.parkAtNight = false,
+    required this.network,
+    this.workingDay = false,
     SimMode initialMode = SimMode.driving,
   }) : _random = random,
-       position = area.randomPoint(random),
+       _home = network.homeDepotFor(id),
        _battery = 55 + random.nextDouble() * 45,
-       _cruiseKmh = 20 + random.nextDouble() * 40,
-       mode = initialMode,
+       _driverFactor = 0.85 + random.nextDouble() * 0.2,
        lastReportAt = startedAt {
-    _target = area.randomPoint(_random);
-    heading = bearingDeg(position, _target);
+    if (workingDay) {
+      _parkAt(_home.id, until: _shiftStart(startedAt));
+      return;
+    }
     switch (initialMode) {
       case SimMode.driving:
-        speedKmh = _cruiseKmh;
+        _startMidRoad(startedAt);
       case SimMode.stopped:
-        _until = startedAt.add(_randomMinutes(1, 8));
+        final place = network.places[_random.nextInt(network.places.length)];
+        _parkAt(place.id, until: startedAt.add(_randomMinutes(1, 8)));
       case SimMode.offline:
+        _startMidRoad(startedAt);
         // Pretend the last report was a while ago so the map shows it grey.
         lastReportAt = startedAt.subtract(_randomMinutes(6, 30));
-        _until = startedAt.add(_randomMinutes(2, 10));
+        _silentUntil = startedAt.add(_randomMinutes(2, 10));
     }
   }
 
   final String id;
-  final SimulationArea area;
+  final RoadNetwork network;
 
-  /// History mode: keep vehicles parked between 22:00 and 05:00 so a
-  /// 24-hour replay looks like a real working day.
-  final bool parkAtNight;
+  /// Route history profile: depot → delivery rounds → depot, parked at night.
+  final bool workingDay;
+
   final Random _random;
+  final SimPlace _home;
+  final double _driverFactor;
+  double _battery;
 
-  GeoPoint position;
+  GeoPoint position = const GeoPoint(0, 0);
   double heading = 0;
   double speedKmh = 0;
-  SimMode mode;
   DateTime lastReportAt;
 
-  late GeoPoint _target;
-  double _battery;
-  final double _cruiseKmh;
-  DateTime? _until;
+  /// Roads still to drive; empty while parked.
+  List<Road> _route = const [];
+  int _roadIndex = 0;
+  double _km = 0;
 
-  /// Chance per second of the tracker dropping out (~once per 4 h).
+  /// Place the vehicle is parked at, and until when.
+  int? _parkedAt;
+  DateTime? _parkedUntil;
+
+  /// Working day: stops left in the current round (the depot comes last).
+  final List<int> _itinerary = [];
+
+  DateTime? _silentUntil;
+
+  bool get _driving => _route.isNotEmpty;
+
+  SimMode get mode => _silentUntil != null
+      ? SimMode.offline
+      : (_driving ? SimMode.driving : SimMode.stopped);
+
+  /// Chance per second of the tracker dropping out while driving
+  /// (~once per 4 h).
   static const _offlinePerSecond = 1 / (4 * 3600);
 
-  /// Advances the vehicle by [dt]. Returns the sample it would report at
-  /// [now], or null while offline.
+  /// Advances the vehicle to [now] and returns the sample it reports, or
+  /// null while the tracker is silent.
   VehiclePositionModel? step(DateTime now, Duration dt) {
-    final seconds = dt.inMilliseconds / 1000;
-    switch (mode) {
-      case SimMode.offline:
-        if (now.isBefore(_until!)) return null;
-        _startDriving();
-      case SimMode.stopped:
-        if (!_isNight(now) && !now.isBefore(_until!)) _startDriving();
-      case SimMode.driving:
-        if (parkAtNight && _isNight(now)) {
-          _stop(now, until: now);
-        } else if (_random.nextDouble() < _offlinePerSecond * seconds) {
-          mode = SimMode.offline;
-          speedKmh = 0;
-          _until = now.add(_randomMinutes(2, 10));
-          return null;
-        } else {
-          _drive(now, seconds);
-        }
-    }
-    _battery -= seconds * (mode == SimMode.driving ? 0.0008 : 0.0002);
-    if (_battery < 15 && mode == SimMode.stopped) _battery = 100;
+    advance(now, dt);
+    if (mode == SimMode.offline) return null;
     lastReportAt = now;
     return snapshot(now);
+  }
+
+  /// Moves the vehicle forward by [dt], ending at [now], in steps of at most
+  /// one second so speed changes and stops are not skipped over.
+  void advance(DateTime now, Duration dt) {
+    var remainingMs = dt.inMilliseconds;
+    var t = now.subtract(dt);
+    while (remainingMs > 0) {
+      final ms = min(1000, remainingMs);
+      t = t.add(Duration(milliseconds: ms));
+      _tick(t, ms / 1000);
+      remainingMs -= ms;
+    }
   }
 
   VehiclePositionModel snapshot(DateTime at) => VehiclePositionModel(
@@ -100,43 +122,160 @@ class SimulatedVehicle {
     batteryPercent: _battery.clamp(0, 100).round(),
   );
 
-  void _drive(DateTime now, double seconds) {
-    // Small speed jitter so markers do not move in lockstep.
-    speedKmh = (_cruiseKmh + (_random.nextDouble() - 0.5) * 10).clamp(5, 90);
-    final stepKm = speedKmh * seconds / 3600;
-    final remaining = haversineKm(position, _target);
-    heading = bearingDeg(position, _target);
-    if (stepKm >= remaining) {
-      position = _target;
-      // History mode stops longer (deliveries, breaks) so a replayed day
-      // has a realistic mileage; live mode keeps stops short for the demo.
-      if (_random.nextDouble() < (parkAtNight ? 0.7 : 0.4)) {
-        final stay = parkAtNight
-            ? _randomMinutes(15, 60)
-            : _randomMinutes(3, 15);
-        _stop(now, until: now.add(stay));
-      } else {
-        _target = area.randomPoint(_random);
+  void _tick(DateTime t, double seconds) {
+    if (_silentUntil != null && !t.isBefore(_silentUntil!)) {
+      _silentUntil = null;
+    }
+    if (_driving) {
+      if (_silentUntil == null &&
+          _random.nextDouble() < _offlinePerSecond * seconds) {
+        _silentUntil = t.add(_randomMinutes(2, 10));
       }
+      _drive(t, seconds);
+    } else if (!t.isBefore(_parkedUntil!)) {
+      _depart(t);
+    }
+    _battery -= seconds * (_driving ? 0.0008 : 0.0002);
+    if (_battery < 15 && !_driving) _battery = 100;
+  }
+
+  void _drive(DateTime t, double seconds) {
+    final road = _route[_roadIndex];
+    final limit = road.speedLimitAt(_km) * _driverFactor;
+    // Small jitter so markers do not move in lockstep.
+    speedKmh = (limit + (_random.nextDouble() - 0.5) * 6).clamp(5, 100);
+    var distance = speedKmh * seconds / 3600;
+    while (distance > 0) {
+      final current = _route[_roadIndex];
+      final left = current.lengthKm - _km;
+      if (distance < left) {
+        _km += distance;
+        break;
+      }
+      distance -= left;
+      if (_roadIndex == _route.length - 1) {
+        _arrive(t, current.to);
+        return;
+      }
+      _roadIndex++;
+      _km = 0;
+    }
+    final current = _route[_roadIndex];
+    position = current.pointAt(_km);
+    heading = current.headingAt(_km);
+  }
+
+  // --- Where to go next -----------------------------------------------------
+
+  void _arrive(DateTime t, int placeId) {
+    final place = network.places[placeId];
+    if (!workingDay) {
+      final stay = place.isDepot
+          ? _randomMinutes(5, 20)
+          : _randomMinutes(2, 10);
+      _parkAt(placeId, until: t.add(stay));
+      return;
+    }
+    if (!place.isDepot) {
+      _parkAt(placeId, until: t.add(_randomMinutes(8, 30)));
+      // Running late: skip the rest of the round and head home.
+      if (t.hour >= 18) _itinerary.removeWhere((p) => p != _home.id);
+      return;
+    }
+    // Back at the depot: reload for another round, or done for the day.
+    if (t.hour < 14) {
+      _parkAt(placeId, until: t.add(_randomMinutes(30, 60)));
     } else {
-      position = offsetKm(position, stepKm, heading);
+      _parkAt(placeId, until: _shiftStart(t.add(const Duration(days: 1))));
     }
   }
 
-  void _stop(DateTime now, {required DateTime until}) {
-    mode = SimMode.stopped;
+  void _depart(DateTime t) {
+    final from = _parkedAt!;
+    final int to;
+    if (workingDay) {
+      if (_itinerary.isEmpty) _planRound(from);
+      to = _itinerary.removeAt(0);
+    } else {
+      to = _nextLiveDestination(from);
+    }
+    _setRoute(network.path(from, to));
+  }
+
+  /// Live: mostly short hops to one of the nearest stops, sometimes home.
+  int _nextLiveDestination(int from) {
+    if (from != _home.id && _random.nextDouble() < 0.15) return _home.id;
+    final here = network.places[from].point;
+    final nearby =
+        [
+          for (final s in network.stops)
+            if (s.id != from) s,
+        ]..sort(
+          (a, b) =>
+              haversineKm(here, a.point).compareTo(haversineKm(here, b.point)),
+        );
+    return nearby[_random.nextInt(min(8, nearby.length))].id;
+  }
+
+  /// Working day: 4–8 stops clustered around a random stop, visited
+  /// nearest-first from the depot, then back to the depot.
+  void _planRound(int depot) {
+    final anchor = network.stops[_random.nextInt(network.stops.length)];
+    final count = 4 + _random.nextInt(5);
+    final cluster = [...network.stops]
+      ..sort(
+        (a, b) => haversineKm(
+          anchor.point,
+          a.point,
+        ).compareTo(haversineKm(anchor.point, b.point)),
+      );
+    final remaining = cluster.take(count).toList();
+    var here = network.places[depot].point;
+    while (remaining.isNotEmpty) {
+      remaining.sort(
+        (a, b) =>
+            haversineKm(here, a.point).compareTo(haversineKm(here, b.point)),
+      );
+      final next = remaining.removeAt(0);
+      _itinerary.add(next.id);
+      here = next.point;
+    }
+    _itinerary.add(depot);
+  }
+
+  // --- State changes ----------------------------------------------------------
+
+  void _parkAt(int placeId, {required DateTime until}) {
+    _route = const [];
+    _parkedAt = placeId;
+    _parkedUntil = until;
     speedKmh = 0;
-    _until = until;
+    position = network.places[placeId].point;
   }
 
-  void _startDriving() {
-    mode = SimMode.driving;
-    _target = area.randomPoint(_random);
-    heading = bearingDeg(position, _target);
-    speedKmh = _cruiseKmh;
+  void _setRoute(List<Road> route) {
+    _parkedAt = null;
+    _route = route;
+    _roadIndex = 0;
+    _km = 0;
+    if (route.isNotEmpty) heading = route.first.headingAt(0);
   }
 
-  bool _isNight(DateTime t) => parkAtNight && (t.hour >= 22 || t.hour < 5);
+  /// Live start: somewhere along a random road, heading to its far end.
+  void _startMidRoad(DateTime t) {
+    final from = network.places[_random.nextInt(network.places.length)];
+    final roads = network.roadsFrom(from.id);
+    final road = roads[_random.nextInt(roads.length)];
+    _setRoute([road]);
+    _km = road.lengthKm * _random.nextDouble();
+    position = road.pointAt(_km);
+    heading = road.headingAt(_km);
+    speedKmh = road.speedLimitAt(_km) * _driverFactor;
+  }
+
+  /// Morning departure on the day of [t]: between 06:00 and 08:00.
+  DateTime _shiftStart(DateTime t) =>
+      DateTime(t.year, t.month, t.day, 6).add(_randomMinutes(0, 120));
 
   Duration _randomMinutes(int min, int max) =>
       Duration(seconds: (min * 60) + _random.nextInt((max - min) * 60 + 1));
