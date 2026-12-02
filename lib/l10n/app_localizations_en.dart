@@ -350,4 +350,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get validationVehicleCountOutOfRange =>
       'Choose between 1 and 500 vehicles.';
+
+  @override
+  String get validationEmptyGeofenceName => 'Enter a name for the zone.';
+
+  @override
+  String get validationGeofenceRadiusOutOfRange =>
+      'Choose a radius between 10 m and 50 km.';
+
+  @override
+  String get validationPolygonTooFewVertices =>
+      'A zone needs at least 3 points.';
+
+  @override
+  String get validationPolygonSelfIntersecting =>
+      'The zone\'s edges must not cross each other.';
 }

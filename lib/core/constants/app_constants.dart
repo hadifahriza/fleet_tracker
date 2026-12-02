@@ -24,4 +24,12 @@ abstract final class AppConstants {
   /// counts as having left. Consumer GPS is typically accurate to 5–15 m, so
   /// 25 m stops edge jitter from firing repeated enter/exit pairs.
   static const double geofenceHysteresisMeters = 25;
+
+  /// Smallest circle zone. Below this, GPS error alone could put a parked
+  /// vehicle outside its own zone.
+  static const double minGeofenceRadiusMeters = 10;
+
+  /// Largest circle zone; roughly the width of greater Jakarta. Bigger zones
+  /// stop being useful as enter/exit triggers.
+  static const double maxGeofenceRadiusMeters = 50000;
 }

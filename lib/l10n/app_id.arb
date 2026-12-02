@@ -105,5 +105,9 @@
   "validationEmptyPassword": "Masukkan kata sandi Anda.",
   "validationInvalidTimeRange": "Akhir rentang harus setelah awal rentang.",
   "validationTimeRangeTooLong": "Pilih rentang maksimal 7 hari.",
-  "validationVehicleCountOutOfRange": "Pilih antara 1 sampai 500 kendaraan."
+  "validationVehicleCountOutOfRange": "Pilih antara 1 sampai 500 kendaraan.",
+  "validationEmptyGeofenceName": "Masukkan nama zona.",
+  "validationGeofenceRadiusOutOfRange": "Pilih radius antara 10 m dan 50 km.",
+  "validationPolygonTooFewVertices": "Zona membutuhkan minimal 3 titik.",
+  "validationPolygonSelfIntersecting": "Sisi-sisi zona tidak boleh saling bersilangan."
 }

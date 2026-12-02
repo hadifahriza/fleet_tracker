@@ -333,4 +333,19 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get validationVehicleCountOutOfRange =>
       'Pilih antara 1 sampai 500 kendaraan.';
+
+  @override
+  String get validationEmptyGeofenceName => 'Masukkan nama zona.';
+
+  @override
+  String get validationGeofenceRadiusOutOfRange =>
+      'Pilih radius antara 10 m dan 50 km.';
+
+  @override
+  String get validationPolygonTooFewVertices =>
+      'Zona membutuhkan minimal 3 titik.';
+
+  @override
+  String get validationPolygonSelfIntersecting =>
+      'Sisi-sisi zona tidak boleh saling bersilangan.';
 }

@@ -64,6 +64,10 @@ enum ValidationIssue {
   invalidTimeRange,
   timeRangeTooLong,
   vehicleCountOutOfRange,
+  emptyGeofenceName,
+  geofenceRadiusOutOfRange,
+  polygonTooFewVertices,
+  polygonSelfIntersecting,
 }
 
 /// Anything we did not anticipate. Logged, then shown as a generic message.

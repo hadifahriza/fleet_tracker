@@ -24,6 +24,13 @@ extension FailureMessage on Failure {
       ValidationIssue.timeRangeTooLong => l10n.validationTimeRangeTooLong,
       ValidationIssue.vehicleCountOutOfRange =>
         l10n.validationVehicleCountOutOfRange,
+      ValidationIssue.emptyGeofenceName => l10n.validationEmptyGeofenceName,
+      ValidationIssue.geofenceRadiusOutOfRange =>
+        l10n.validationGeofenceRadiusOutOfRange,
+      ValidationIssue.polygonTooFewVertices =>
+        l10n.validationPolygonTooFewVertices,
+      ValidationIssue.polygonSelfIntersecting =>
+        l10n.validationPolygonSelfIntersecting,
     },
     UnexpectedFailure() => l10n.errorUnexpected,
   };

@@ -679,6 +679,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose between 1 and 500 vehicles.'**
   String get validationVehicleCountOutOfRange;
+
+  /// No description provided for @validationEmptyGeofenceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name for the zone.'**
+  String get validationEmptyGeofenceName;
+
+  /// No description provided for @validationGeofenceRadiusOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a radius between 10 m and 50 km.'**
+  String get validationGeofenceRadiusOutOfRange;
+
+  /// No description provided for @validationPolygonTooFewVertices.
+  ///
+  /// In en, this message translates to:
+  /// **'A zone needs at least 3 points.'**
+  String get validationPolygonTooFewVertices;
+
+  /// No description provided for @validationPolygonSelfIntersecting.
+  ///
+  /// In en, this message translates to:
+  /// **'The zone\'s edges must not cross each other.'**
+  String get validationPolygonSelfIntersecting;
 }
 
 class _AppLocalizationsDelegate

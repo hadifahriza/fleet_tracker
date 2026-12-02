@@ -116,5 +116,9 @@
   "validationEmptyPassword": "Enter your password.",
   "validationInvalidTimeRange": "The end of the range must be after the start.",
   "validationTimeRangeTooLong": "Choose a range of 7 days or less.",
-  "validationVehicleCountOutOfRange": "Choose between 1 and 500 vehicles."
+  "validationVehicleCountOutOfRange": "Choose between 1 and 500 vehicles.",
+  "validationEmptyGeofenceName": "Enter a name for the zone.",
+  "validationGeofenceRadiusOutOfRange": "Choose a radius between 10 m and 50 km.",
+  "validationPolygonTooFewVertices": "A zone needs at least 3 points.",
+  "validationPolygonSelfIntersecting": "The zone's edges must not cross each other."
 }
