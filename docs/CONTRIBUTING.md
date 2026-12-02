@@ -4,10 +4,25 @@
 
 | Branch | Purpose |
 |---|---|
-| `main` | Always releasable. Protected; changes land only through pull requests |
+| `main` | Released code. Always releasable. Changes land only through a pull request from `dev` (or a hotfix) |
+| `dev` | Integration branch. All work branches start here and merge back here. Kept green by CI |
 | `feat/<short-name>` | New feature, e.g. `feat/geofence-editor` |
 | `fix/<short-name>` | Bug fix |
 | `docs/…`, `chore/…`, `refactor/…`, `test/…` | Everything else |
+
+### Flow
+
+```mermaid
+flowchart LR
+  F["feat/… · fix/… · docs/…"] -->|"PR, squash"| D[dev]
+  D -->|"release PR, merge commit"| M[main]
+  M -.->|"hotfix: merge main back"| D
+```
+
+1. **Start from `dev`:** `git switch dev && git pull`, then `git switch -c feat/<short-name>`.
+2. **Open the PR against `dev`** (not `main`) and squash-merge it once CI is green.
+3. **Release:** open a PR from `dev` to `main` and merge it with a **merge commit**, not a squash. Squashing would give `main` commits that `dev` doesn't have, and the next release PR would show old changes again.
+4. **Hotfix:** branch `fix/<short-name>` from `main`, PR it into `main`, then merge `main` back into `dev` so the fix isn't lost on the next release.
 
 ## Commit messages: Conventional Commits
 
@@ -57,7 +72,7 @@ Add a row to the package register in [DECISIONS.md](DECISIONS.md) explaining why
 
 ## Pull requests
 
-1. Keep PRs focused: one feature or fix.
+1. Target `dev`. Keep PRs focused: one feature or fix.
 2. Fill in **What / Why / How to test**, with screenshots for UI changes (light and dark).
 3. Checklist:
    - [ ] `flutter analyze` clean
@@ -65,4 +80,4 @@ Add a row to the package register in [DECISIONS.md](DECISIONS.md) explaining why
    - [ ] Loading, empty and error states handled for new screens
    - [ ] Strings localized (en + id)
    - [ ] README / docs updated if behaviour or setup changed
-4. CI (analyze, test, APK build) must be green. At least one review before merging. Squash-merge with a Conventional Commit title.
+4. CI (analyze, test, APK build) must be green. At least one review before merging. Squash-merge into `dev` with a Conventional Commit title; release PRs into `main` use a merge commit (see [Flow](#flow)).
