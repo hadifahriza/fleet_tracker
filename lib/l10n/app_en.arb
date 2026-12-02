@@ -121,6 +121,7 @@
   "validationGeofenceRadiusOutOfRange": "Choose a radius between 10 m and 50 km.",
   "validationPolygonTooFewVertices": "A zone needs at least 3 points.",
   "validationPolygonSelfIntersecting": "The zone's edges must not cross each other.",
+  "validationReportDayInFuture": "Choose today or an earlier day.",
 
   "navZones": "Zones",
   "zonesTitle": "Zones",

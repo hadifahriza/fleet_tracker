@@ -68,6 +68,7 @@ enum ValidationIssue {
   geofenceRadiusOutOfRange,
   polygonTooFewVertices,
   polygonSelfIntersecting,
+  reportDayInFuture,
 }
 
 /// Anything we did not anticipate. Logged, then shown as a generic message.

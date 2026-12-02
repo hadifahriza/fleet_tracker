@@ -367,6 +367,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The zone\'s edges must not cross each other.';
 
   @override
+  String get validationReportDayInFuture => 'Choose today or an earlier day.';
+
+  @override
   String get navZones => 'Zones';
 
   @override

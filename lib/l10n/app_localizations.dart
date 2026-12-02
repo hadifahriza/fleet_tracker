@@ -704,6 +704,12 @@ abstract class AppLocalizations {
   /// **'The zone\'s edges must not cross each other.'**
   String get validationPolygonSelfIntersecting;
 
+  /// No description provided for @validationReportDayInFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose today or an earlier day.'**
+  String get validationReportDayInFuture;
+
   /// No description provided for @navZones.
   ///
   /// In en, this message translates to:

@@ -32,4 +32,8 @@ abstract final class AppConstants {
   /// Largest circle zone; roughly the width of greater Jakarta. Bigger zones
   /// stop being useful as enter/exit triggers.
   static const double maxGeofenceRadiusMeters = 50000;
+
+  /// Vehicles whose routes are fetched at the same time for a daily report.
+  /// Enough to load 500 vehicles in seconds, few enough not to flood the API.
+  static const int reportFetchConcurrency = 6;
 }

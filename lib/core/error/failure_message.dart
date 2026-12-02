@@ -31,6 +31,7 @@ extension FailureMessage on Failure {
         l10n.validationPolygonTooFewVertices,
       ValidationIssue.polygonSelfIntersecting =>
         l10n.validationPolygonSelfIntersecting,
+      ValidationIssue.reportDayInFuture => l10n.validationReportDayInFuture,
     },
     UnexpectedFailure() => l10n.errorUnexpected,
   };

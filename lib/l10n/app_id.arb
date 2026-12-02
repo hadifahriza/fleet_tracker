@@ -110,6 +110,7 @@
   "validationGeofenceRadiusOutOfRange": "Pilih radius antara 10 m dan 50 km.",
   "validationPolygonTooFewVertices": "Zona membutuhkan minimal 3 titik.",
   "validationPolygonSelfIntersecting": "Sisi-sisi zona tidak boleh saling bersilangan.",
+  "validationReportDayInFuture": "Pilih hari ini atau hari sebelumnya.",
 
   "navZones": "Zona",
   "zonesTitle": "Zona",

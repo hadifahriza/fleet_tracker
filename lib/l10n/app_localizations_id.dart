@@ -350,6 +350,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Sisi-sisi zona tidak boleh saling bersilangan.';
 
   @override
+  String get validationReportDayInFuture =>
+      'Pilih hari ini atau hari sebelumnya.';
+
+  @override
   String get navZones => 'Zona';
 
   @override
