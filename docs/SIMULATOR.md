@@ -40,8 +40,8 @@ With the simulator off and no `WS_URL` set, the map explains that no live source
 
 ```
 TrackingRemoteDataSource      ← WebSocketTrackingDataSource | FleetSimulator
-VehicleRemoteDataSource       ← HttpVehicleRemoteDataSource | FleetSimulator
-RouteHistoryRemoteDataSource  ← HttpRouteHistoryRemoteDataSource | FleetSimulator
+VehicleRemoteDataSource       ← VehicleRemoteDataSourceImpl | FleetSimulator
+RouteHistoryRemoteDataSource  ← RouteHistoryRemoteDataSourceImpl | FleetSimulator
 ```
 
 The choice is made only in the DI files (`*_providers.dart`) through `fleetSimulatorProvider`, which returns `null` when the toggle is off. Code in `lib/features/` never imports `lib/simulator/`, except the DI files.
