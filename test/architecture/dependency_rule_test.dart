@@ -10,6 +10,7 @@ void main() {
     'package:flutter_riverpod',
     'package:riverpod',
     'package:http',
+    'package:dio',
     'package:drift',
     'package:geolocator',
     'package:flutter_map',
