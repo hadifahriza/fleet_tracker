@@ -19,4 +19,9 @@ abstract final class AppConstants {
 
   /// Upper bound for simulated vehicles (F1 acceptance: 500 markers).
   static const int maxSimulatedVehicles = 500;
+
+  /// A vehicle inside a geofence must be this far outside its edge before it
+  /// counts as having left. Consumer GPS is typically accurate to 5–15 m, so
+  /// 25 m stops edge jitter from firing repeated enter/exit pairs.
+  static const double geofenceHysteresisMeters = 25;
 }
