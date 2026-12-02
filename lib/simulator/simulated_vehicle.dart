@@ -141,7 +141,9 @@ class SimulatedVehicle {
 
   void _drive(DateTime t, double seconds) {
     final road = _route[_roadIndex];
-    final limit = road.speedLimitAt(_km) * _driverFactor;
+    _updateCongestion(seconds);
+    final limit =
+        road.speedLimitAt(_km) * _driverFactor * trafficFactor(t) * _congestion;
     // Small jitter so markers do not move in lockstep.
     speedKmh = (limit + (_random.nextDouble() - 0.5) * 6).clamp(5, 100);
     var distance = speedKmh * seconds / 3600;
@@ -163,6 +165,34 @@ class SimulatedVehicle {
     final current = _route[_roadIndex];
     position = current.pointAt(_km);
     heading = current.headingAt(_km);
+  }
+
+  // --- Traffic --------------------------------------------------------------
+
+  /// Share of free-flow speed that Jakarta traffic allows at [t]: heavy in
+  /// the 07–09 and 16–19 rush hours, lighter at weekends, near free-flow at
+  /// night.
+  static double trafficFactor(DateTime t) {
+    final h = t.hour + t.minute / 60;
+    final weekend =
+        t.weekday == DateTime.saturday || t.weekday == DateTime.sunday;
+    if (h < 5 || h >= 22) return 0.95;
+    if (weekend) return 0.75;
+    if (h < 6.5) return 0.85;
+    if (h < 9.5) return 0.45; // morning rush
+    if (h < 16) return 0.7;
+    if (h < 19.5) return 0.4; // evening rush
+    return 0.7;
+  }
+
+  /// This vehicle's local traffic: drifts between a jam (0.5) and a clear
+  /// stretch (1.2) around 0.9, so vehicles on the same road differ.
+  double _congestion = 0.9;
+
+  void _updateCongestion(double seconds) {
+    final pull = (0.9 - _congestion) * 0.01 * seconds;
+    final kick = (_random.nextDouble() - 0.5) * 0.04 * sqrt(seconds);
+    _congestion = (_congestion + pull + kick).clamp(0.5, 1.2);
   }
 
   // --- Where to go next -----------------------------------------------------
