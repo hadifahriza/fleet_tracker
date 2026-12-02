@@ -1,0 +1,73 @@
+/// Every way a use case can fail, as seen by the domain.
+///
+/// Sealed so the presentation layer is forced (by the compiler) to map each
+/// case to a user-friendly message. Data-layer exceptions never leak past a
+/// repository; they are converted into one of these.
+sealed class Failure implements Exception {
+  const Failure();
+}
+
+/// The device is offline or the server could not be reached.
+final class NetworkFailure extends Failure {
+  const NetworkFailure();
+}
+
+/// The server answered with an unexpected status.
+final class ServerFailure extends Failure {
+  const ServerFailure([this.statusCode]);
+  final int? statusCode;
+}
+
+/// Email/password pair was rejected.
+final class InvalidCredentialsFailure extends Failure {
+  const InvalidCredentialsFailure();
+}
+
+/// The stored session expired or the server rejected the token.
+final class SessionExpiredFailure extends Failure {
+  const SessionExpiredFailure();
+}
+
+/// Reading or writing local storage failed.
+final class CacheFailure extends Failure {
+  const CacheFailure();
+}
+
+/// Live tracking was requested but no realtime server is configured and the
+/// simulator is off.
+final class RealtimeNotConfiguredFailure extends Failure {
+  const RealtimeNotConfiguredFailure();
+}
+
+/// Device location services (GPS) are switched off.
+final class LocationServiceDisabledFailure extends Failure {
+  const LocationServiceDisabledFailure();
+}
+
+/// The user refused location permission. [permanent] means the OS will no
+/// longer show the prompt and the user must go to system settings.
+final class LocationPermissionFailure extends Failure {
+  const LocationPermissionFailure({required this.permanent});
+  final bool permanent;
+}
+
+/// Input rejected by a use case before any I/O happened.
+final class ValidationFailure extends Failure {
+  const ValidationFailure(this.issue);
+  final ValidationIssue issue;
+}
+
+enum ValidationIssue {
+  emptyEmail,
+  invalidEmail,
+  emptyPassword,
+  invalidTimeRange,
+  timeRangeTooLong,
+  vehicleCountOutOfRange,
+}
+
+/// Anything we did not anticipate. Logged, then shown as a generic message.
+final class UnexpectedFailure extends Failure {
+  const UnexpectedFailure([this.cause]);
+  final Object? cause;
+}
