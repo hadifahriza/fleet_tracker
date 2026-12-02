@@ -62,8 +62,8 @@ void main() {
       expect(a, isNotEmpty);
       expect(a, b);
       expect(a, isNot(c));
-      // ~one sample per 30 s, minus offline gaps.
-      expect(a.length, inInclusiveRange(2000, 2881));
+      // ~one sample per 30 s (2880), minus offline gaps, plus corner fixes.
+      expect(a.length, inInclusiveRange(2000, 4000));
     });
 
     test('a sub-range matches the same slice of the whole day', () async {
@@ -75,6 +75,18 @@ void main() {
         for (final s in whole)
           if (!s.recordedAt.isBefore(from) && !s.recordedAt.isAfter(to)) s,
       ]);
+    });
+
+    test('adds fixes at corners between the regular interval', () async {
+      final samples = await sim.fetchRoute('V002', day, dayEnd);
+      var corners = 0;
+      for (var i = 1; i < samples.length; i++) {
+        final gap = samples[i].recordedAt.difference(samples[i - 1].recordedAt);
+        if (gap < const Duration(seconds: 30) && samples[i].speedKmh > 0) {
+          corners++;
+        }
+      }
+      expect(corners, greaterThan(20));
     });
 
     test('parks vehicles at night', () async {

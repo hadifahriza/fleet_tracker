@@ -111,6 +111,9 @@ class FleetSimulator
   /// Physics step for history; the vehicle sub-steps further internally.
   static const _historyStep = Duration(seconds: 2);
 
+  /// Heading change that triggers an extra history fix.
+  static const _cornerReportDeg = 30.0;
+
   void _replayDay(
     String vehicleId,
     DateTime day,
@@ -127,20 +130,31 @@ class FleetSimulator
       workingDay: true,
     );
     DateTime? lastReport;
+    var lastHeading = 0.0;
+    var lastMode = SimMode.stopped;
     for (
       var t = day;
       t.isBefore(nextDay) && !t.isAfter(to);
       t = t.add(_historyStep)
     ) {
       if (t != day) vehicle.advance(t, _historyStep);
-      if (vehicle.mode == SimMode.offline) continue;
-      if (lastReport != null &&
-          t.difference(lastReport) < historySampleInterval) {
-        continue;
-      }
+      final mode = vehicle.mode;
+      if (mode == SimMode.offline) continue;
+      // Like real trackers: a fix every interval, plus one at each corner
+      // and when the vehicle sets off or parks, so the replayed track
+      // follows the street instead of cutting across blocks.
+      final due =
+          lastReport == null ||
+          t.difference(lastReport) >= historySampleInterval ||
+          mode != lastMode ||
+          (mode == SimMode.driving &&
+              headingChange(lastHeading, vehicle.heading) >= _cornerReportDeg);
+      if (!due) continue;
       // Report times follow the day, not the query, so any sub-range is an
       // exact slice of the full day.
       lastReport = t;
+      lastHeading = vehicle.heading;
+      lastMode = mode;
       if (!t.isBefore(from)) into.add(vehicle.snapshot(t));
     }
   }
