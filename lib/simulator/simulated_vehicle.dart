@@ -112,17 +112,54 @@ class SimulatedVehicle {
     }
   }
 
-  VehiclePositionModel snapshot(DateTime at) => VehiclePositionModel(
-    vehicleId: id,
-    lat: position.latitude,
-    lng: position.longitude,
-    headingDeg: heading,
-    speedKmh: speedKmh,
-    recordedAt: at,
-    batteryPercent: _battery.clamp(0, 100).round(),
-  );
+  /// What the tracker reports: the true position plus GPS error, and a
+  /// speed reading that wobbles slightly while moving. Pure (draws no random
+  /// numbers), so reporting more or less often never changes the drive.
+  VehiclePositionModel snapshot(DateTime at) {
+    final reported = offsetKm(
+      offsetKm(position, _noiseNorthM / 1000, 0),
+      _noiseEastM / 1000,
+      90,
+    );
+    return VehiclePositionModel(
+      vehicleId: id,
+      lat: reported.latitude,
+      lng: reported.longitude,
+      headingDeg: heading,
+      speedKmh: speedKmh > 0 ? max(0.0, speedKmh + _speedErrorKmh) : 0,
+      recordedAt: at,
+      batteryPercent: _battery.clamp(0, 100).round(),
+    );
+  }
+
+  // --- GPS error --------------------------------------------------------------
+
+  /// Typical consumer GPS error under open sky, in metres per axis.
+  static const _gpsErrorM = 3.0;
+
+  /// Current GPS error. It drifts slowly rather than jumping each fix, as
+  /// real receivers do, so a parked vehicle wanders a few metres.
+  double _noiseNorthM = 0;
+  double _noiseEastM = 0;
+  double _speedErrorKmh = 0;
+
+  void _updateGpsError(double seconds) {
+    // AR(1) with a ~10 s memory that keeps the spread at [_gpsErrorM].
+    final keep = exp(-seconds / 10);
+    final fresh = _gpsErrorM * sqrt(1 - keep * keep);
+    _noiseNorthM = _noiseNorthM * keep + _gaussian() * fresh;
+    _noiseEastM = _noiseEastM * keep + _gaussian() * fresh;
+    _speedErrorKmh = _gaussian() * 0.7;
+  }
+
+  /// Standard normal sample (Box–Muller).
+  double _gaussian() {
+    final u = 1 - _random.nextDouble();
+    return sqrt(-2 * log(u)) * cos(2 * pi * _random.nextDouble());
+  }
 
   void _tick(DateTime t, double seconds) {
+    _updateGpsError(seconds);
     if (_silentUntil != null && !t.isBefore(_silentUntil!)) {
       _silentUntil = null;
     }

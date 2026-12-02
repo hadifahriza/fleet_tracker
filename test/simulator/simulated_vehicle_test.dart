@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:fleet_tracker/core/utils/geo.dart';
 import 'package:fleet_tracker/simulator/road_network.dart';
 import 'package:fleet_tracker/simulator/simulated_vehicle.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +50,29 @@ void main() {
           .length;
       expect(halts, greaterThan(0));
     });
+  });
+
+  test('a parked vehicle reports a few metres of GPS scatter', () {
+    final midnight = DateTime(2026, 3, 2);
+    final v = SimulatedVehicle(
+      id: 'V001',
+      random: Random(1),
+      startedAt: midnight,
+      network: RoadNetwork.jakarta,
+      workingDay: true, // parked at the depot until morning
+    );
+    final errors = <double>[];
+    for (var s = 1; s <= 600; s++) {
+      final t = midnight.add(Duration(seconds: s));
+      final report = v.step(t, const Duration(seconds: 1))!;
+      expect(report.speedKmh, 0);
+      errors.add(
+        haversineKm(GeoPoint(report.lat, report.lng), v.position) * 1000,
+      );
+    }
+    final mean = errors.reduce((a, b) => a + b) / errors.length;
+    expect(mean, inInclusiveRange(1, 10));
+    expect(errors.reduce(max), lessThan(25));
   });
 
   group('trafficFactor', () {
