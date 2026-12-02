@@ -140,6 +140,21 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ---
 
+## ADR-012: Simulator roads: OSRM routes generated once, shipped as Dart constants
+
+**Context.** The simulator drove in straight lines to random points, so vehicles cut across buildings, rivers and toll-road embankments. A road-following demo needs real street geometry, but the app must still run offline, show 500 vehicles and give the same route history every time.
+
+**Decision.** `tool/generate_sim_roads.dart` picks 6 depots and ~50 delivery stops in Jakarta, snaps them to the nearest street, links each to its 4 nearest neighbours and asks the public OSRM demo server for the driving route along each link, in both directions. The result is written to `lib/simulator/data/jakarta_roads.dart` as encoded polylines plus a typical speed per segment, and committed. At runtime `RoadNetwork` decodes it once and finds trips between any two places with Dijkstra.
+
+**Why not the alternatives?**
+- *Call OSRM while the app runs:* the demo server is limited to one request per second, so 500 vehicles cannot use it, and the demo would need internet.
+- *Ship a road graph and route on the device:* trips could go anywhere, but the data and code would be many times larger for little visible gain.
+- *Load the data as a JSON asset:* needs `rootBundle`, which makes the simulator async and keeps it out of plain unit tests.
+
+**Consequences.** No new package and no network at runtime; the data file is about 0.5 MB of source. Vehicles only drive between the generated places, and road speeds are OSRM's free-flow estimates (time of day is applied on top). Regenerating needs internet and about six minutes. The geometry comes from OpenStreetMap (ODbL), so the data file and the docs carry the attribution.
+
+---
+
 ## Package register
 
 Every dependency and why it is here. Remove a package together with its row.
