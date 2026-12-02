@@ -1,0 +1,159 @@
+# Architecture
+
+Fleet Tracker uses Clean Architecture, split by feature first and by layer second. This document covers the layers, the dependency rule, how a GPS sample travels to a marker on screen, and the algorithms behind replay and trip detection.
+
+## Layers
+
+| Layer | Contains | May import | Must not import |
+|---|---|---|---|
+| **Domain** | Entities, repository interfaces, use cases | Dart SDK, `fpdart`, `core/error/failures.dart`, `core/utils/*`, `core/constants/*`, other features' **domain** | Flutter, Riverpod, `http`, Drift, geolocator, map packages, any `data/` or `presentation/` |
+| **Data** | DTOs (`freezed`), data sources (REST, WebSocket, Drift, geolocator), repository implementations | Domain, `core/*`, any package | `presentation/` |
+| **Presentation** | Pages, widgets, Riverpod controllers | Domain (use cases and entities), `core/*`, Flutter | Data sources directly |
+
+**The dependency rule is enforced, not just documented.** `test/architecture/dependency_rule_test.dart` scans every file under `lib/features/*/domain/` and fails if it imports a forbidden package or another layer.
+
+Each feature has exactly one wiring file, `lib/features/<feature>/<feature>_providers.dart`, where data sources, repositories and use cases are bound. Controllers only ever `ref.read(...UseCaseProvider)`.
+
+```mermaid
+flowchart TB
+  subgraph feature["lib/features/&lt;feature&gt;"]
+    direction TB
+    subgraph presentation
+      pages --> widgets
+      pages --> controllers
+    end
+    subgraph domain
+      usecases --> repoI["repository interfaces"]
+      usecases --> entities
+    end
+    subgraph data
+      repoImpl["repository impls"] --> datasources
+      repoImpl --> models["models (DTO)"]
+    end
+    di["&lt;feature&gt;_providers.dart"]
+  end
+  controllers --> usecases
+  repoImpl -.implements.-> repoI
+  models -.toEntity().-> entities
+  di -.binds.-> repoImpl
+  di -.binds.-> usecases
+```
+
+## Startup
+
+`main.dart` calls `bootstrap()` before `runApp`. It:
+
+1. Opens the Drift database.
+2. Loads persisted settings (`GetSettings`), falling back to defaults on any error.
+3. Restores the session (`GetCurrentSession`), clearing it if expired.
+4. Runs `ApplyRetentionPolicy`, which deletes cached location samples older than `LOCATION_RETENTION_DAYS`.
+
+The results are passed as provider overrides. Because of this, the router knows on the very first frame whether to show login or the map, and the theme never flashes.
+
+## Data flow: from GPS to marker
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Src as Source<br/>(WebSocket or FleetSimulator)
+  participant DS as TrackingRemoteDataSource
+  participant Repo as TrackingRepositoryImpl
+  participant UC as WatchLiveFleet (use case)
+  participant P as liveFleetProvider
+  participant L as VehicleMarkersLayer
+
+  Src->>DS: batch of samples (JSON / simulated)
+  DS->>Repo: List<VehiclePositionModel>
+  Repo->>UC: Right(List<VehiclePosition>) or Left(Failure)
+  Note over UC: keep latest sample per vehicle<br/>(ignore out-of-order)<br/>join with registry<br/>ResolveVehicleStatus(now)
+  UC->>P: Right(List<LiveVehicle>)
+  P->>L: AsyncData(fleet)
+  Note over L: only the marker layer rebuilds.<br/>Tiles and camera are untouched.
+```
+
+- **Batching.** Sources emit one list per tick, not one event per vehicle, so the map redraws once per tick even with 500 vehicles.
+- **Status is derived, never sent.** `ResolveVehicleStatus` sets *offline* when the last sample is older than 5 min, *moving* when speed ≥ 3 km/h, and *idle* otherwise. Every client applies the same rule.
+- **Source selection** happens only in the DI files: simulator if enabled → WebSocket if `WS_URL` is set → `NotConfiguredDataSource`. The last one fails with `RealtimeNotConfiguredFailure`, which the UI turns into a "Turn on simulator" action.
+
+### Wire protocol (real backend)
+
+| Endpoint | Shape |
+|---|---|
+| `POST /auth/login` | `{email, password}` → `{token, user_id, email, display_name, expires_at}` |
+| `GET /vehicles` | `[{id, name, plate_number}]` |
+| `GET /vehicles/{id}/positions?from=ISO&to=ISO` | `[VehiclePosition]` |
+| `WS_URL?token=…` | text frames `{"positions":[VehiclePosition, …]}` |
+
+`VehiclePosition` = `{vehicle_id, lat, lng, heading_deg, speed_kmh, battery_percent?, recorded_at}`. Malformed WebSocket frames are skipped rather than killing the stream.
+
+## Error handling
+
+```
+data source throws            repository (guard())            UI
+───────────────────────       ─────────────────────           ──────────────────────────
+NetworkException         →    NetworkFailure            →     "Can't reach the server…" + Try again
+UnauthorizedException    →    SessionExpiredFailure     →     signs out, back to login
+ServerException(code)    →    ServerFailure(code)       →     "The server had a problem…"
+CacheException           →    CacheFailure              →     "Couldn't read data stored…"
+(not configured)         →    RealtimeNotConfigured     →     + Turn on simulator
+anything else            →    UnexpectedFailure         →     generic message (never a stack trace)
+```
+
+`Failure` is a `sealed class`, and `failure_message.dart` maps it with an exhaustive `switch`. Adding a new failure type is a compile error until the UI handles it. Riverpod's automatic retry is turned off (`ProviderScope(retry: …)`), so every error shows an explicit **Try again**.
+
+## Route history and replay (F3)
+
+1. `GetRouteHistory` validates the range (end after start, at most 7 days) **before any I/O**.
+2. `RouteHistoryRepositoryImpl` is network-first with cache fallback: fetch, write to Drift (best effort), return. When offline it serves the cached samples.
+3. `DetectTripsAndStops` summarises the track.
+4. `ReplayController` is a ~30 fps playback clock driven by a `Stopwatch`, so playback speed stays correct even when frames drop.
+5. `InterpolateReplayFrame` uses a binary search (O(log n)) to find the two samples around the replay time and interpolates position, speed and heading (heading takes the shortest arc, so 350° → 10° passes through 0°).
+
+**Why it stays smooth for 24 h:** the polyline layer watches only the route, and the replay marker layer watches only the replay clock. A 2,880-point polyline is built once, while each frame rebuilds a single marker.
+
+## Trip and stop detection (F6)
+
+`lib/features/routes_history/domain/usecases/detect_trips_and_stops.dart`
+
+| Parameter | Default | Reason |
+|---|---|---|
+| Stationary speed | 3 km/h | GPS jitter on a parked vehicle reads 0–2 km/h |
+| Minimum stop | 3 min | Shorter halts are traffic, not stops |
+| Maximum gap | 10 min | Longer silence means the tracker was off, so we don't guess |
+
+Algorithm:
+
+1. **Segment** the time-sorted samples wherever the gap between two samples exceeds 10 min.
+2. **Classify** samples into runs of moving and stationary. A stationary run lasts until the next moving sample. Runs shorter than 3 min become moving.
+3. **Merge** consecutive moving runs into a `Trip` (distance by haversine, max speed). Each remaining stationary run becomes a `Stop`.
+
+Speed is used instead of displacement because it comes straight from the GPS chip and is much less noisy than the distance between two jittery fixes.
+
+**Results on the sample data** (`test/features/routes_history/detect_trips_and_stops_test.dart`, 30 s sampling):
+
+| Input track | Trips | Stops | Notes |
+|---|---|---|---|
+| Drive 10 min @ 36 km/h, park 5 min, drive 10 min | 2 | 1 | each trip ≈ 6 km; stop lasts exactly 5 min |
+| Drive 5 min, **1 min pause**, drive 5 min | 1 | 0 | the pause is a traffic light, not a stop |
+| Park 10 min, drive 10 min, idle 10 min @ 1 km/h | 1 | 2 | 1 km/h counts as stationary |
+| Drive 10 min, **20 min gap**, drive 10 min | 2 | 0 | the gap splits the trip but is not called a stop |
+| Empty or single sample | 0 | 0 | |
+
+## Performance notes (F1: 500 markers)
+
+- Markers are a `GestureDetector` → `Container` → `Icon`, with no shadows or images.
+- `flutter_map` culls markers outside the viewport.
+- Status counts live in a separate provider (`fleetStatusCountsProvider`), so the summary bar doesn't depend on marker positions.
+- `live_map_page_test.dart` renders 500 markers in a widget test. For an on-device check, set Simulated vehicles to 500 in Settings.
+
+## Security and privacy
+
+| Requirement | Where |
+|---|---|
+| Token never in SharedPreferences | `AuthLocalDataSource` → `flutter_secure_storage` |
+| Location data only after login | router redirect guard, so tracking providers are only created behind it |
+| Explanation before the permission prompt | `location_flow.dart` → `LocationRationaleDialog`, then the OS prompt |
+| No background location in the MVP | Android requests only `ACCESS_FINE/COARSE_LOCATION`; iOS declares only `WhenInUse`. See ADR-004 |
+| Configurable retention | `LOCATION_RETENTION_DAYS` → `ApplyRetentionPolicy` at startup |
+
+> This device's location is never sent anywhere. It only centres the map. Sending driver locations is planned (roadmap), and the same rules will apply to it.

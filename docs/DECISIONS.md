@@ -1,0 +1,139 @@
+# Architecture Decision Records
+
+Short records of the choices that shape the codebase. Each one gives the context, the decision and what it costs. New packages must be justified here before they are added (see [CONTRIBUTING](CONTRIBUTING.md)).
+
+---
+
+## ADR-001: State management: Riverpod with code generation
+
+**Context.** The app needs dependency injection (swapping simulator ↔ WebSocket at runtime), async state (streams, futures) and easy test overrides.
+
+**Decision.** `flutter_riverpod` 3 with `riverpod_generator`. Riverpod providers also serve as the DI container, so no separate `get_it` is needed.
+
+**Why not the alternatives?**
+- *Bloc:* explicit and testable, but a stream-of-positions map needs a lot of event/state boilerplate, and DI would still need another tool.
+- *Provider / get_it:* no compile-time safety for dependencies and no built-in async states.
+
+**Consequences.** One tool for DI and state. `overrideWithValue` makes widget and integration tests simple. In exchange, codegen must be re-run after provider changes, and the team needs to learn Riverpod 3 (for example, `select` lives in `flutter_riverpod`, not in `riverpod_annotation`).
+
+---
+
+## ADR-002: Maps: flutter_map with OpenStreetMap tiles
+
+**Context.** The app needs a map with hundreds of custom markers, polylines and a dark theme, and the project should run for anyone who clones it.
+
+**Decision.** `flutter_map` + `latlong2` with OSM raster tiles. The tile URL is configurable (`TILE_URL`).
+
+**Why not google_maps_flutter?** It needs an API key, a billing account and Play Services. Its markers are bitmaps, so a rotating, status-coloured Flutter-widget marker means rasterising images per state. It also doesn't run in widget tests.
+
+**Consequences.** No keys, markers are plain widgets, and maps work in tests (tiles are disabled there). The public OSM tile servers have a [usage policy](https://operations.osmfoundation.org/policies/tiles/) that is fine for development and demos but not for production traffic. Point `TILE_URL` at a paid or self-hosted provider for production.
+
+---
+
+## ADR-003: Local storage: Drift (SQLite)
+
+**Context.** Route history needs range queries (`vehicle_id = ? AND recorded_at BETWEEN ? AND ?`), bulk inserts and deletes by age.
+
+**Decision.** Drift with a composite primary key `(vehicle_id, recorded_at)` and an index on `recorded_at`. Settings use a small key/value table in the same database.
+
+**Why not Hive / Isar / shared_preferences?** Range queries and bulk deletes are what SQL is for. Drift gives type-safe queries and migrations. Isar's maintenance status is uncertain.
+
+**Consequences.** The schema is versioned (`schemaVersion = 1`). Re-caching the same range is idempotent (insert-or-update on the primary key). A web build needs Drift's WASM assets (not set up yet; see Roadmap).
+
+---
+
+## ADR-004: Background location: foreground only in the MVP
+
+**Context.** The MVP serves fleet admins watching the map. Sending a driver's position in the background brings OS-specific complexity: an Android foreground service and notification, iOS "Always" permission review, and battery cost.
+
+**Decision.** The MVP uses location only in the foreground, to centre the map on the user. It declares only `ACCESS_FINE/COARSE_LOCATION` (Android) and `NSLocationWhenInUseUsageDescription` (iOS). An in-app explanation is always shown **before** the OS prompt.
+
+**Plan for driver mode.**
+1. Explain why location is needed → request *while in use*.
+2. Explain background use separately → request *always* only when the driver starts a shift.
+3. Android: a foreground service with a persistent notification (via geolocator's `AndroidSettings.foregroundNotificationConfig`).
+4. Queue samples in Drift while offline and flush in batches.
+5. Send only while signed in and on shift.
+
+**Consequences.** No store-review risk in the MVP. Driver mode is a separate, explicit milestone.
+
+---
+
+## ADR-005: Realtime transport: WebSocket behind an interface
+
+**Context.** The spec allows WebSocket or MQTT.
+
+**Decision.** `TrackingRemoteDataSource` is the interface. `WebSocketTrackingDataSource` (`web_socket_channel`) is the real implementation, and `FleetSimulator` is the demo one.
+
+**Consequences.** Switching to MQTT means adding one class and one line in `tracking_providers.dart`. Auto-reconnect with backoff is not implemented yet: a dropped connection shows an error with **Try again**.
+
+---
+
+## ADR-006: Errors as values with fpdart's Either
+
+**Decision.** Repositories return `Either<Failure, T>`. `Failure` is a `sealed class` in `core/error`. Every repository wraps its calls in `guard()`, which maps data-layer exceptions to failures in one place.
+
+**Consequences.** Error paths are visible in signatures, and adding a `Failure` subtype forces the UI mapping to be updated (exhaustive switch). Inside Riverpod providers a `Left` is rethrown so it shows up as `AsyncError(failure)`.
+
+---
+
+## ADR-007: Configuration via `--dart-define-from-file`
+
+**Decision.** Settings are read with `String.fromEnvironment` and supplied through `flutter run --dart-define-from-file=.env`. No `flutter_dotenv`.
+
+**Why.** Flutter supports `.env` files natively. It's one dependency fewer, the values are compile-time constants, and no file is bundled as an asset. Every key has a default, so a plain `flutter run` works.
+
+---
+
+## ADR-008: The simulator is a data source, not a mode
+
+**Decision.** `FleetSimulator` implements `TrackingRemoteDataSource`, `VehicleRemoteDataSource` and `RouteHistoryRemoteDataSource`. It lives in `lib/simulator/` and is referenced only from the DI files.
+
+**Consequences.** Domain and presentation code have no `if (simulator)` branches. The demo exercises the real repositories, use cases and UI.
+
+---
+
+## ADR-009: Commit generated code
+
+**Decision.** `*.g.dart`, `*.freezed.dart` and the generated localizations are committed and marked `linguist-generated` in `.gitattributes`.
+
+**Why.** The deliverable must run with one command after setup. With the current toolchain (Flutter 3.38 / build_runner 2.15), build_runner's AOT compile fails on packages with build hooks (`sqlite3`), so the documented command is `dart run build_runner build --force-jit`.
+
+---
+
+## Package register
+
+Every dependency and why it is here. Remove a package together with its row.
+
+| Package | Layer | Reason |
+|---|---|---|
+| `flutter_riverpod`, `riverpod_annotation` | all | ADR-001 |
+| `go_router` | presentation | Declarative routing, redirect-based auth guard, tabs that keep state |
+| `flutter_map`, `latlong2` | presentation | ADR-002 |
+| `geolocator` | data | Permission states and current position, wrapped in `GeolocatorLocationSource` |
+| `web_socket_channel` | data | ADR-005 |
+| `http` | data | REST: login, vehicles, history. Wrapped in `HttpJsonClient` |
+| `drift`, `drift_flutter` | data | ADR-003. `drift_flutter` opens the DB on every platform |
+| `flutter_secure_storage` | data | Session token in Keychain / Keystore (security requirement) |
+| `freezed_annotation`, `json_annotation` | data | Immutable DTOs + JSON |
+| `fpdart` | domain | ADR-006 (`Either`, `Unit`). A pure-Dart utility, allowed in the domain |
+| `intl`, `flutter_localizations` | presentation | Localization and number/date formatting |
+| dev: `build_runner`, `riverpod_generator`, `freezed`, `json_serializable`, `drift_dev` | — | Code generation |
+| dev: `mocktail` | — | Mocks without codegen |
+| dev: `integration_test`, `flutter_test`, `flutter_lints` | — | Testing and lints |
+
+---
+
+## Assumptions
+
+Where the brief was unclear, these choices were made and the work continued:
+
+1. **Flutter version.** The brief says ≥ 3.22. The code uses Dart 3.8+ features (null-aware collection elements, wildcard `_` parameters) and current package versions, so the real minimum is **Flutter 3.38 / Dart 3.10**.
+2. **Scope of this iteration.** All Priority 1 features (F1–F4) are built. From Priority 2, only **F6 (trip/stop detection)** is built, because the history summary uses it and its tests were a minimum requirement. **F5 (geofence)** and **F7 (reports)** are on the roadmap. Their folders (`features/geofence`, `features/reports`) and screens are not created yet, to avoid shipping empty placeholders. The geofence-form widget test from the test minimum waits for F5.
+3. **Navigation.** Three tabs (Map, History, Settings), within the four-tab limit. Geofence and Reports will take the fourth tab or a sheet when built.
+4. **The admin is the primary user** of the MVP. Driver mode (sending GPS) is a separate milestone (ADR-004).
+5. **Vehicle status** is computed on the client with fixed thresholds (3 km/h, 5 min) in `AppConstants`.
+6. **Simulated history** is generated on demand and is deterministic per vehicle and day. It is *not* a recording of what the live simulator showed earlier. It parks vehicles from 22:00 to 05:00 so a 24-hour replay looks like a working day. Vehicles drive in straight lines (no road network).
+7. **Languages.** UI in English and Bahasa Indonesia (follows the device). Docs are in English for a wider portfolio audience.
+8. **`features/settings`** was added as a feature (not in the original folder list) because the Settings screen and simulator toggle need their own domain and data.
+9. **`core/database` and `core/router`** were added under `core` (not in the original list) because the database and router are shared by every feature.
