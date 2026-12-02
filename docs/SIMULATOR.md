@@ -23,16 +23,24 @@ With the simulator off and no `WS_URL` set, the map explains that no live source
 | | Live map | Route history |
 |---|---|---|
 | Source | `FleetSimulator.watchPositions()` | `FleetSimulator.fetchRoute()` |
-| Update rate | 1 batch per second | 1 sample per 30 s |
-| Area | Central Jakarta (−6.30…−6.10, 106.70…106.95) | same |
-| Movement | Straight line to a random waypoint at 20–60 km/h (±5 jitter) | same, plus parked 22:00–05:00 |
-| Stops | 40% chance on arrival, 3–15 min | 70% chance, 15–60 min |
-| Offline | ~once per 4 h per vehicle, for 2–10 min. 10% start offline | same |
+| Update rate | 1 batch per second | 1 fix per 30 s, plus one at each corner (≥30° turn) and when setting off or parking |
+| Roads | Real Jakarta streets between 6 depots and ~50 delivery stops (see [Road data](#road-data)) | same |
+| Trips | Hop to one of the 8 nearest stops (15%: back to the home depot) | Leave the home depot 06:00–08:00 for rounds of 4–8 clustered stops, visited nearest-first. Another round if back before 14:00. Parked at the depot overnight |
+| Stops | 2–10 min at a stop, 5–20 min at a depot | 8–30 min at a stop, 30–60 min reloading at the depot |
+| Offline | Tracker silent ~once per 4 h of driving, for 2–10 min; the vehicle keeps moving. 10% start offline | same |
 | Battery | drains ~3%/h driving, recharges when parked below 15% | same |
+
+**How vehicles drive:**
+
+- **Speed** follows each street's typical free-flow speed from OSRM (toll roads ~80 km/h, side streets ~25), times a per-driver factor (0.85–1.05).
+- **Traffic** by time of day: rush hours (07:00–09:30, 16:00–19:30 on weekdays) cut speed to ~40–45% of free flow, midday ~70%, night ~95%. Each vehicle also drifts between local jams and clear stretches.
+- **Acceleration and braking:** speed changes at most ~1.2 m/s² up and ~2.5 m/s² down. Drivers look 150 m ahead and slow for corners (35 km/h for a bend, 20 for a junction turn, 12 for a U-turn) and to a stop at their destination.
+- **Red lights:** ~0.8 per km of city street (not toll roads), 15–90 s at 0 km/h. These are shorter than the 3-minute minimum stop, so route history keeps them inside the trip.
+- **GPS error:** reported positions carry ~3 m of error that drifts slowly (a parked vehicle wanders a few metres), and reported speed wobbles ±0.7 km/h while moving.
 
 **Initial mix:** 70% driving, 20% parked, 10% offline, so every status colour shows up the moment the map opens. Offline vehicles first appear at a stale position (6–30 min old) and turn grey.
 
-**Deterministic:** the fleet is seeded (`seed: 42`), so names and plates are stable between runs. History is seeded per *vehicle + day*, so replaying the same vehicle and day always draws the same route.
+**Deterministic:** the fleet is seeded (`seed: 42`), so names and plates are stable between runs. History is simulated per *vehicle + day* from midnight, so replaying the same vehicle and day always draws the same route, and any time range is an exact slice of that day.
 
 ## How it plugs in
 
@@ -74,8 +82,28 @@ flutter test integration_test/screenshots_test.dart -d windows \
   --dart-define=SCREENSHOT_DIR=$PWD/docs/screenshots
 ```
 
+## Road data
+
+The streets come from [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), routed with [OSRM](https://project-osrm.org/). They are generated once and committed as Dart constants in `lib/simulator/data/jakarta_roads.dart`, so the app needs no network and no asset loading at runtime (ADR-012).
+
+`tool/generate_sim_roads.dart`:
+
+1. Snaps 6 depots (Pulogadung, Cakung, Sunter, Pluit, Kembangan, Pasar Minggu) and ~50 random points to the nearest street, skipping toll roads and points closer than 600 m to another place.
+2. Links each place to its 4 nearest places, adding links until every place is reachable.
+3. Asks OSRM for the driving route along each link in both directions, so one-way streets are respected.
+4. Writes each route as an encoded polyline plus a smoothed typical speed per segment.
+
+At runtime `RoadNetwork` decodes the file once and finds the fastest trip between any two places with Dijkstra.
+
+To regenerate (needs internet; the public OSRM server allows one request per second, so it takes about six minutes):
+
+```bash
+dart run tool/generate_sim_roads.dart
+```
+
 ## Limitations
 
-- No road network: vehicles cut across blocks in straight lines. Good enough to show tracking, replay and stops, but not realistic routing (an OSRM-based router is on the roadmap).
+- Vehicles only drive between the generated places, along the roads that link them. They never take a street that is not on one of those routes.
+- Road speeds are OSRM's free-flow estimates; traffic is modelled by time of day, not from live data.
 - Simulated history is generated, not recorded: replaying a vehicle does not show what the live simulator did earlier.
 - Simulated vehicles do not trigger the device's own location.
