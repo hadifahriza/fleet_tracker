@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/core_providers.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../vehicles/vehicles_providers.dart';
@@ -38,25 +40,37 @@ class HistoryFilterBar extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownMenu<String>(
-              // Rebuild when the selection changes from outside (e.g. the
-              // detail sheet's "View route history").
-              key: ValueKey(selection.vehicleId),
-              expandedInsets: EdgeInsets.zero,
-              enabled: vehicles.isNotEmpty,
-              enableFilter: true,
-              requestFocusOnTap: true,
-              label: Text(l10n.vehicleLabel),
-              initialSelection: selection.vehicleId,
-              menuHeight: 320,
-              leadingIcon: const Icon(Icons.local_shipping_outlined),
-              dropdownMenuEntries: [
-                for (final v in vehicles)
-                  DropdownMenuEntry(value: v.id, label: v.name),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownMenu<String>(
+                    // Rebuild when the selection changes from outside (e.g.
+                    // the detail sheet's "View route history").
+                    key: ValueKey(selection.vehicleId),
+                    expandedInsets: EdgeInsets.zero,
+                    enabled: vehicles.isNotEmpty,
+                    enableFilter: true,
+                    requestFocusOnTap: true,
+                    label: Text(l10n.vehicleLabel),
+                    initialSelection: selection.vehicleId,
+                    menuHeight: 320,
+                    leadingIcon: const Icon(Icons.local_shipping_outlined),
+                    dropdownMenuEntries: [
+                      for (final v in vehicles)
+                        DropdownMenuEntry(value: v.id, label: v.name),
+                    ],
+                    onSelected: (id) {
+                      if (id != null) controller.selectVehicle(id);
+                    },
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s),
+                IconButton.filledTonal(
+                  tooltip: l10n.dailyReportTitle,
+                  onPressed: () => context.push(AppRoutes.dailyReport),
+                  icon: const Icon(Icons.summarize_outlined),
+                ),
               ],
-              onSelected: (id) {
-                if (id != null) controller.selectVehicle(id);
-              },
             ),
             const SizedBox(height: AppSpacing.s),
             SegmentedButton<RangePreset>(

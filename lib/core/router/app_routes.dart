@@ -6,6 +6,7 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const zones = '/zones';
   static const newZone = '/zones/new';
+  static const dailyReport = '/history/report';
 
   static String historyFor(String vehicleId) =>
       Uri(path: history, queryParameters: {'vehicle': vehicleId}).toString();

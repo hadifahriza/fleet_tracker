@@ -901,6 +901,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{km} km'**
   String distanceKilometers(String km);
+
+  /// No description provided for @dailyReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily report'**
+  String get dailyReportTitle;
+
+  /// No description provided for @reportPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get reportPreviousDay;
+
+  /// No description provided for @reportNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get reportNextDay;
+
+  /// No description provided for @reportLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Building report…'**
+  String get reportLoading;
+
+  /// No description provided for @reportEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles'**
+  String get reportEmptyTitle;
+
+  /// No description provided for @reportEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no vehicles in the fleet yet.'**
+  String get reportEmptyBody;
+
+  /// No description provided for @reportFleetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet total'**
+  String get reportFleetTitle;
+
+  /// No description provided for @reportActiveTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Active time'**
+  String get reportActiveTime;
+
+  /// No description provided for @reportAvgSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg speed'**
+  String get reportAvgSpeed;
+
+  /// No description provided for @reportReporting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} vehicles reported'**
+  String reportReporting(int count, int total);
+
+  /// No description provided for @reportNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for this day'**
+  String get reportNoData;
+
+  /// No description provided for @reportParked.
+  ///
+  /// In en, this message translates to:
+  /// **'Parked all day'**
+  String get reportParked;
+
+  /// No description provided for @reportActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} active'**
+  String reportActive(String duration);
+
+  /// No description provided for @reportTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip} other{{count} trips}}'**
+  String reportTrips(int count);
+
+  /// No description provided for @reportStops.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
+  String reportStops(int count);
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCsv;
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String durationHoursMinutes(int hours, String minutes);
 }
 
 class _AppLocalizationsDelegate

@@ -143,5 +143,24 @@
   "geofenceExited": "{vehicle} keluar dari {zone}",
   "geofenceMoreEvents": "{message} (+{count} lainnya)",
   "distanceMeters": "{meters} m",
-  "distanceKilometers": "{km} km"
+  "distanceKilometers": "{km} km",
+
+  "dailyReportTitle": "Laporan harian",
+  "reportPreviousDay": "Hari sebelumnya",
+  "reportNextDay": "Hari berikutnya",
+  "reportLoading": "Menyusun laporan…",
+  "reportEmptyTitle": "Belum ada kendaraan",
+  "reportEmptyBody": "Armada belum memiliki kendaraan.",
+  "reportFleetTitle": "Total armada",
+  "reportActiveTime": "Waktu aktif",
+  "reportAvgSpeed": "Rata-rata",
+  "reportReporting": "{count} dari {total} kendaraan melapor",
+  "reportNoData": "Tidak ada data pada hari ini",
+  "reportParked": "Parkir sepanjang hari",
+  "reportActive": "{duration} aktif",
+  "reportTrips": "{count} perjalanan",
+  "reportStops": "{count} kali berhenti",
+  "exportCsv": "Ekspor CSV",
+  "durationMinutes": "{minutes} mnt",
+  "durationHoursMinutes": "{hours} j {minutes} mnt"
 }
