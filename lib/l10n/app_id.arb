@@ -95,6 +95,7 @@
   "errorInvalidCredentials": "Email atau kata sandi salah.",
   "errorSessionExpired": "Sesi Anda berakhir. Silakan masuk lagi.",
   "errorCache": "Gagal membaca data yang tersimpan di perangkat.",
+  "errorExport": "Gagal mengekspor laporan di perangkat ini.",
   "errorRealtimeNotConfigured": "Belum ada sumber data langsung. Aktifkan simulator, atau isi WS_URL di file env.",
   "errorLocationServiceDisabled": "Lokasi perangkat sedang mati.",
   "errorLocationPermission": "Izin lokasi diperlukan untuk menampilkan posisi Anda.",
@@ -110,6 +111,7 @@
   "validationGeofenceRadiusOutOfRange": "Pilih radius antara 10 m dan 50 km.",
   "validationPolygonTooFewVertices": "Zona membutuhkan minimal 3 titik.",
   "validationPolygonSelfIntersecting": "Sisi-sisi zona tidak boleh saling bersilangan.",
+  "validationReportDayInFuture": "Pilih hari ini atau hari sebelumnya.",
 
   "navZones": "Zona",
   "zonesTitle": "Zona",
@@ -141,5 +143,24 @@
   "geofenceExited": "{vehicle} keluar dari {zone}",
   "geofenceMoreEvents": "{message} (+{count} lainnya)",
   "distanceMeters": "{meters} m",
-  "distanceKilometers": "{km} km"
+  "distanceKilometers": "{km} km",
+
+  "dailyReportTitle": "Laporan harian",
+  "reportPreviousDay": "Hari sebelumnya",
+  "reportNextDay": "Hari berikutnya",
+  "reportLoading": "Menyusun laporan…",
+  "reportEmptyTitle": "Belum ada kendaraan",
+  "reportEmptyBody": "Armada belum memiliki kendaraan.",
+  "reportFleetTitle": "Total armada",
+  "reportActiveTime": "Waktu aktif",
+  "reportAvgSpeed": "Rata-rata",
+  "reportReporting": "{count} dari {total} kendaraan melapor",
+  "reportNoData": "Tidak ada data pada hari ini",
+  "reportParked": "Parkir sepanjang hari",
+  "reportActive": "{duration} aktif",
+  "reportTrips": "{count} perjalanan",
+  "reportStops": "{count} kali berhenti",
+  "exportCsv": "Ekspor CSV",
+  "durationMinutes": "{minutes} mnt",
+  "durationHoursMinutes": "{hours} j {minutes} mnt"
 }

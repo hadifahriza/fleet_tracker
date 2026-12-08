@@ -168,6 +168,40 @@ flowchart LR
 
 `GeofenceMonitor` listens to the same stream as the live map, so there is no second connection; it runs while the map tab is alive, which is the whole signed-in session. Occupancy is kept in memory, so after a restart each vehicle's first sample re-establishes its state without an event. Events are keyed by (zone, vehicle, time), so saving the same event twice is a no-op, and deleting a zone deletes its events in the same transaction.
 
+## Daily report (F7)
+
+`lib/features/reports/domain/usecases/build_daily_report.dart`
+
+The report has no storage or data source of its own. `BuildDailyReport` reads the vehicle list and each vehicle's route for the day from the existing repositories, then runs every track through `DetectTripsAndStops` (F6). The report and the replay summary therefore always agree, and the simulator, the REST backend and the offline cache all work without extra code.
+
+```mermaid
+flowchart LR
+  V[VehicleRepository] --> B[BuildDailyReport]
+  R[RouteHistoryRepository<br/>network first, cache fallback] -->|6 vehicles at a time| B
+  B -->|per vehicle| D[DetectTripsAndStops]
+  D --> Rep[DailyReport]
+  Rep --> P[Report screen]
+  Rep --> C[DailyReportCsv] --> S[share sheet]
+```
+
+| Rule | Why |
+|---|---|
+| Today is reported from midnight up to now; a future day is rejected before any I/O | Same up-front validation as replay |
+| Routes are fetched 6 vehicles at a time | 500 vehicles load in seconds without sending 500 requests at once |
+| One vehicle that fails to load fails the whole report | A row of zeros would look like a vehicle that did not drive; an explicit **Try again** is more honest |
+| Average speed = distance ÷ active (trip) time | A truck that drove 1 h at 60 km/h should not show 2.5 km/h for the day. The fleet average weighs vehicles by their active time |
+| No samples = "no data", not "parked" | A silent tracker and a parked vehicle mean different things to an admin |
+
+**CSV export** (ADR-014). `DailyReportCsv` writes RFC 4180 with locale-independent values: English headers, ISO dates, `.` decimals, whole minutes, and an empty average speed for vehicles that never moved. Names that a spreadsheet would run as a formula (`=`, `+`, `-`, `@`) get a leading `'`. `ReportFileSharer` writes the file with a UTF-8 BOM (for Excel) to the temporary directory and opens the share sheet. Closing the sheet is not an error; any write or share error becomes `ExportFailure`.
+
+Example (`fleet-report-2026-03-02.csv`):
+
+```
+date,vehicle_id,vehicle_name,plate_number,distance_km,active_minutes,trips,stops,stopped_minutes,avg_speed_kmh,gps_samples
+2026-03-02,V001,Truk 001,B 1234 ABC,61.23,90,1,1,45,40.8,240
+2026-03-02,V002,Van 002,B 5678 DEF,0.00,0,0,0,0,,0
+```
+
 ## Performance notes (F1: 500 markers)
 
 - Markers are a `GestureDetector` → `Container` → `Icon`, with no shadows or images.

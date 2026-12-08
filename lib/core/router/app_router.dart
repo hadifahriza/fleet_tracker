@@ -7,6 +7,7 @@ import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/geofence/presentation/pages/geofence_editor_page.dart';
 import '../../features/geofence/presentation/pages/geofence_list_page.dart';
+import '../../features/reports/presentation/pages/daily_report_page.dart';
 import '../../features/routes_history/presentation/pages/route_history_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/tracking/presentation/pages/live_map_page.dart';
@@ -64,6 +65,14 @@ GoRouter appRouter(Ref ref) {
                 builder: (context, state) => RouteHistoryPage(
                   initialVehicleId: state.uri.queryParameters['vehicle'],
                 ),
+                routes: [
+                  // Full screen: the report is a list, not a map overlay.
+                  GoRoute(
+                    path: 'report',
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => const DailyReportPage(),
+                  ),
+                ],
               ),
             ],
           ),

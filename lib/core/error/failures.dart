@@ -51,6 +51,13 @@ final class LocationPermissionFailure extends Failure {
   final bool permanent;
 }
 
+/// A file could not be written or handed to the system share sheet (for
+/// example, a platform without file sharing).
+final class ExportFailure extends Failure {
+  const ExportFailure([this.cause]);
+  final Object? cause;
+}
+
 /// Input rejected by a use case before any I/O happened.
 final class ValidationFailure extends Failure {
   const ValidationFailure(this.issue);
@@ -68,6 +75,7 @@ enum ValidationIssue {
   geofenceRadiusOutOfRange,
   polygonTooFewVertices,
   polygonSelfIntersecting,
+  reportDayInFuture,
 }
 
 /// Anything we did not anticipate. Logged, then shown as a generic message.

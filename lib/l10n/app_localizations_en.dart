@@ -313,6 +313,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorCache => 'Couldn\'t read data stored on this device.';
 
   @override
+  String get errorExport => 'Couldn\'t export the report on this device.';
+
+  @override
   String get errorRealtimeNotConfigured =>
       'No live data source. Turn on the simulator, or set WS_URL in the env file.';
 
@@ -365,6 +368,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get validationPolygonSelfIntersecting =>
       'The zone\'s edges must not cross each other.';
+
+  @override
+  String get validationReportDayInFuture => 'Choose today or an earlier day.';
 
   @override
   String get navZones => 'Zones';
@@ -479,5 +485,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String distanceKilometers(String km) {
     return '$km km';
+  }
+
+  @override
+  String get dailyReportTitle => 'Daily report';
+
+  @override
+  String get reportPreviousDay => 'Previous day';
+
+  @override
+  String get reportNextDay => 'Next day';
+
+  @override
+  String get reportLoading => 'Building report…';
+
+  @override
+  String get reportEmptyTitle => 'No vehicles';
+
+  @override
+  String get reportEmptyBody => 'There are no vehicles in the fleet yet.';
+
+  @override
+  String get reportFleetTitle => 'Fleet total';
+
+  @override
+  String get reportActiveTime => 'Active time';
+
+  @override
+  String get reportAvgSpeed => 'Avg speed';
+
+  @override
+  String reportReporting(int count, int total) {
+    return '$count of $total vehicles reported';
+  }
+
+  @override
+  String get reportNoData => 'No data for this day';
+
+  @override
+  String get reportParked => 'Parked all day';
+
+  @override
+  String reportActive(String duration) {
+    return '$duration active';
+  }
+
+  @override
+  String reportTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '1 trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reportStops(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, String minutes) {
+    return '$hours h $minutes min';
   }
 }

@@ -5,7 +5,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.38-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.10-0175C2?logo=dart)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/tests-114%20passing-2DA44E)
+![Tests](https://img.shields.io/badge/tests-234%20passing-2DA44E)
 <!-- After pushing to GitHub, add the live CI badge:
 ![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg) -->
 
@@ -28,7 +28,8 @@ Fleet admins need to know, at a glance, which vehicles are driving, which are pa
 Also included:
 
 - **Geofencing (F5):** draw circle or polygon zones in the Zones tab. Vehicles entering or leaving a zone trigger one event per crossing, shown on the map and logged under Today. A 25 m buffer at the edge stops GPS jitter from firing repeated events.
-- **Trip and stop detection (F6):** a pure-Dart algorithm with tests. Its output feeds the replay summary.
+- **Trip and stop detection (F6):** a pure-Dart algorithm with tests. Its output feeds the replay summary and the daily report.
+- **Daily report (F7):** distance, active time, trips, stops and average speed for every vehicle on any of the last 90 days, with fleet totals. Tap a vehicle to replay its day, or export the report as CSV through the share sheet. Opens from the History tab.
 - **Privacy:** location permission is requested only after an in-app explanation. Cached history is deleted after a configurable retention window (30 days by default).
 - **Localization:** English and Bahasa Indonesia, following the device language.
 
@@ -150,6 +151,7 @@ lib/
 │   ├── tracking/    # live map (F1), detail sheet (F2), device location
 │   ├── routes_history/  # replay (F3), trip & stop detection (F6), retention
 │   ├── geofence/    # zones, enter/exit detection and log (F5)
+│   ├── reports/     # daily report and CSV export (F7)
 │   └── settings/    # simulator toggle, theme, privacy
 │       └── <feature>/{data,domain,presentation}/ + <feature>_providers.dart (DI)
 ├── simulator/       # fake backend for demos (F4), never imported by features
@@ -163,14 +165,15 @@ integration_test/    # login → live map flow; screenshot generator
 ## Running tests
 
 ```bash
-flutter test                                   # 114 unit + widget tests
+flutter test                                   # 234 unit + widget tests
 flutter test integration_test -d <device-id>   # end-to-end login → live map
 ```
 
 Coverage of the test suite:
 
-- **Unit:** every use case, the trip-detection algorithm (with sample tracks), replay interpolation, the simulator, DTO parsing, repository error mapping and the Dio API client (auth header, status and timeout mapping).
-- **Widget:** the vehicle detail sheet (contents, swipe to dismiss), the live map (500 markers, tap to open, empty and error states) and the login form.
+- **Unit:** every use case, the trip-detection algorithm (with sample tracks), replay interpolation, geofence containment and enter/exit detection, the daily report totals, CSV encoding (quoting, formula injection), the simulator, DTO parsing, repository error mapping and the Dio API client (auth header, status and timeout mapping).
+- **Database:** Drift storage for zones and events on in-memory SQLite, including the v1 → v2 migration.
+- **Widget:** the vehicle detail sheet (contents, swipe to dismiss), the live map (500 markers, tap to open, empty and error states), the login form, the geofence form and Zones tab, and the daily report screen (day navigation, error and empty states, export, tap to replay).
 - **Architecture:** the domain layer stays free of Flutter, network and database imports.
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs format check, `flutter analyze`, tests and a release APK build on every pull request.
@@ -179,7 +182,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs format check, `fl
 
 - [x] **MVP:** live map, detail sheet, route replay, simulator, trip/stop detection
 - [x] **F5 Geofencing:** circle and polygon zones with enter/exit events, one event per transition
-- [ ] **F7 Daily report:** distance, active time, stops and average speed per vehicle, with CSV export (built on F6)
+- [x] **F7 Daily report:** distance, active time, stops and average speed per vehicle, with CSV export (built on F6)
 - [ ] **Driver mode:** send this device's GPS, with an offline queue in Drift and background location ([ADR-004](docs/DECISIONS.md#adr-004-background-location-foreground-only-in-the-mvp))
 - [ ] WebSocket auto-reconnect with backoff
 - [ ] Optional: GPX/GeoJSON export, time-limited share links, ETA via OSRM

@@ -170,6 +170,22 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ---
 
+## ADR-014: Daily report built on the client, exported as CSV through the share sheet
+
+**Context.** F7 asks for distance, active time, stops and average speed per vehicle per day, with CSV export. The backend contract (see ARCHITECTURE) has no report endpoint, and the simulator must demo the feature offline. The export has to work on Android, iOS and the Windows desktop build used for local runs.
+
+**Decision.** `BuildDailyReport` computes the report on the device from the existing route history, using the same trip detection (F6) as replay. The CSV is written to the temporary directory and handed to the system share sheet with `share_plus`. The CSV values do not follow the device language (English headers, ISO dates, `.` decimals).
+
+**Why not the alternatives?**
+- *A report endpoint on the server:* the right home for large fleets or long periods, but there is no backend yet. The use case is pure Dart, so it can move to a Dart server unchanged.
+- *Save to a folder the user picks (`file_selector`):* works on desktop, but on Android and iOS sending the file is what admins do next anyway. The share sheet covers mail, chat, Drive and "Save to Files" with one package.
+- *Localized CSV (`,` decimals in Indonesian):* matches an Indonesian-locale Excel, but a file that changes with the phone's language breaks spreadsheets built on earlier exports. Machine-readable values are the safer default.
+- *Excel (`.xlsx`):* nicer formatting, but needs a heavy package; CSV opens in every spreadsheet.
+
+**Consequences.** A report reads one route per vehicle, about 2,880 samples each on a 30 s interval, so 500 vehicles is roughly 1.4 M samples processed on the device. That is seconds, not minutes, but it is the first thing to move to a server. Linux has no file share target, so export shows an error there (there is no Linux release). Indonesian Excel users may need "Data → From Text" to read the decimals.
+
+---
+
 ## Package register
 
 Every dependency and why it is here. Remove a package together with its row.
@@ -187,6 +203,8 @@ Every dependency and why it is here. Remove a package together with its row.
 | `freezed_annotation`, `json_annotation` | data | Immutable DTOs + JSON |
 | `fpdart` | domain | ADR-006 (`Either`, `Unit`). A pure-Dart utility, allowed in the domain |
 | `intl`, `flutter_localizations` | presentation | Localization and number/date formatting |
+| `share_plus` | data | F7 CSV export: the system share sheet (mail, chat, Drive, Save to Files; the Windows share dialog). Wrapped in `ReportFileSharer` |
+| `path_provider` | data | Temporary directory for the exported CSV. Already in the build through `drift_flutter`; listed because we now import it directly |
 | dev: `build_runner`, `riverpod_generator`, `freezed`, `json_serializable`, `drift_dev` | — | Code generation |
 | dev: `mocktail` | — | Mocks without codegen |
 | dev: `integration_test`, `flutter_test`, `flutter_lints` | — | Testing and lints |
@@ -198,11 +216,11 @@ Every dependency and why it is here. Remove a package together with its row.
 Where the brief was unclear, these choices were made and the work continued:
 
 1. **Flutter version.** The brief says ≥ 3.22. The code uses Dart 3.8+ features (null-aware collection elements, wildcard `_` parameters) and current package versions, so the real minimum is **Flutter 3.38 / Dart 3.10**.
-2. **Scope.** All Priority 1 features (F1–F4) are built. From Priority 2, **F6 (trip/stop detection)** was built first, because the history summary uses it, then **F5 (geofence)**, including the geofence-form widget test from the test minimum. **F7 (reports)** is on the roadmap; its folder (`features/reports`) is not created yet, to avoid shipping an empty placeholder.
-3. **Navigation.** Four tabs (Map, History, Zones, Settings), the four-tab limit. Reports (F7) will open from History or a sheet rather than add a fifth tab.
+2. **Scope.** All Priority 1 features (F1–F4) are built. From Priority 2, **F6 (trip/stop detection)** was built first, because the history summary uses it, then **F5 (geofence)**, including the geofence-form widget test from the test minimum, then **F7 (daily report)**, which builds on F6 (ADR-014).
+3. **Navigation.** Four tabs (Map, History, Zones, Settings), the four-tab limit. The daily report (F7) opens full screen from a button on the History tab rather than adding a fifth tab.
 4. **The admin is the primary user** of the MVP. Driver mode (sending GPS) is a separate milestone (ADR-004).
 5. **Vehicle status** is computed on the client with fixed thresholds (3 km/h, 5 min) in `AppConstants`.
-6. **Simulated history** is generated on demand and is deterministic per vehicle and day. It is *not* a recording of what the live simulator showed earlier. It parks vehicles from 22:00 to 05:00 so a 24-hour replay looks like a working day. Vehicles drive in straight lines (no road network).
+6. **Simulated history** is generated on demand and is deterministic per vehicle and day. It is *not* a recording of what the live simulator showed earlier. It parks vehicles from 22:00 to 05:00 so a 24-hour replay looks like a working day. Vehicles follow real Jakarta roads (ADR-012).
 7. **Languages.** UI in English and Bahasa Indonesia (follows the device). Docs are in English for a wider portfolio audience.
 8. **`features/settings`** was added as a feature (not in the original folder list) because the Settings screen and simulator toggle need their own domain and data.
 9. **`core/database` and `core/router`** were added under `core` (not in the original list) because the database and router are shared by every feature.

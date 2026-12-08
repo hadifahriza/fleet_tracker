@@ -10,6 +10,7 @@ extension FailureMessage on Failure {
     InvalidCredentialsFailure() => l10n.errorInvalidCredentials,
     SessionExpiredFailure() => l10n.errorSessionExpired,
     CacheFailure() => l10n.errorCache,
+    ExportFailure() => l10n.errorExport,
     RealtimeNotConfiguredFailure() => l10n.errorRealtimeNotConfigured,
     LocationServiceDisabledFailure() => l10n.errorLocationServiceDisabled,
     LocationPermissionFailure(:final permanent) =>
@@ -31,6 +32,7 @@ extension FailureMessage on Failure {
         l10n.validationPolygonTooFewVertices,
       ValidationIssue.polygonSelfIntersecting =>
         l10n.validationPolygonSelfIntersecting,
+      ValidationIssue.reportDayInFuture => l10n.validationReportDayInFuture,
     },
     UnexpectedFailure() => l10n.errorUnexpected,
   };

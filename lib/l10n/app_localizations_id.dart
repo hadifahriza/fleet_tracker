@@ -297,6 +297,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get errorCache => 'Gagal membaca data yang tersimpan di perangkat.';
 
   @override
+  String get errorExport => 'Gagal mengekspor laporan di perangkat ini.';
+
+  @override
   String get errorRealtimeNotConfigured =>
       'Belum ada sumber data langsung. Aktifkan simulator, atau isi WS_URL di file env.';
 
@@ -348,6 +351,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get validationPolygonSelfIntersecting =>
       'Sisi-sisi zona tidak boleh saling bersilangan.';
+
+  @override
+  String get validationReportDayInFuture =>
+      'Pilih hari ini atau hari sebelumnya.';
 
   @override
   String get navZones => 'Zona';
@@ -462,5 +469,71 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String distanceKilometers(String km) {
     return '$km km';
+  }
+
+  @override
+  String get dailyReportTitle => 'Laporan harian';
+
+  @override
+  String get reportPreviousDay => 'Hari sebelumnya';
+
+  @override
+  String get reportNextDay => 'Hari berikutnya';
+
+  @override
+  String get reportLoading => 'Menyusun laporan…';
+
+  @override
+  String get reportEmptyTitle => 'Belum ada kendaraan';
+
+  @override
+  String get reportEmptyBody => 'Armada belum memiliki kendaraan.';
+
+  @override
+  String get reportFleetTitle => 'Total armada';
+
+  @override
+  String get reportActiveTime => 'Waktu aktif';
+
+  @override
+  String get reportAvgSpeed => 'Rata-rata';
+
+  @override
+  String reportReporting(int count, int total) {
+    return '$count dari $total kendaraan melapor';
+  }
+
+  @override
+  String get reportNoData => 'Tidak ada data pada hari ini';
+
+  @override
+  String get reportParked => 'Parkir sepanjang hari';
+
+  @override
+  String reportActive(String duration) {
+    return '$duration aktif';
+  }
+
+  @override
+  String reportTrips(int count) {
+    return '$count perjalanan';
+  }
+
+  @override
+  String reportStops(int count) {
+    return '$count kali berhenti';
+  }
+
+  @override
+  String get exportCsv => 'Ekspor CSV';
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes mnt';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, String minutes) {
+    return '$hours j $minutes mnt';
   }
 }
