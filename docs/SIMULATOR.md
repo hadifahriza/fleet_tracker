@@ -44,16 +44,19 @@ With the simulator off and no `WS_URL` set, the map explains that no live source
 
 ## How it plugs in
 
-`FleetSimulator` implements the same four interfaces as the real backend clients:
+`FleetSimulator` implements the same five interfaces as the real backend clients:
 
 ```
 TrackingRemoteDataSource      ← WebSocketTrackingDataSource | FleetSimulator
 VehicleRemoteDataSource       ← VehicleRemoteDataSourceImpl | FleetSimulator
 RouteHistoryRemoteDataSource  ← RouteHistoryRemoteDataSourceImpl | FleetSimulator
 PositionUploadRemoteDataSource ← PositionUploadRemoteDataSourceImpl | FleetSimulator
+StopsRemoteDataSource         ← StopsRemoteDataSourceImpl | FleetSimulator
 ```
 
 **Driver mode takeover.** When a phone in driver mode uploads positions for a vehicle, the simulator stops moving that vehicle. The live map shows its last uploaded sample, and route history shows the simulated track until the first upload, then the uploaded samples.
+
+**Driver stops.** `fetchStops` gives each vehicle a delivery round for the day: 5–8 stops clustered around one area, visited nearest-first from its home depot, then back to the depot. Like history, it is seeded by vehicle and day, so the same driver sees the same round all day.
 
 The choice is made only in the DI files (`*_providers.dart`) through `fleetSimulatorProvider`, which returns `null` when the toggle is off. Code in `lib/features/` never imports `lib/simulator/`, except the DI files.
 

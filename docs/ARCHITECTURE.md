@@ -83,6 +83,8 @@ sequenceDiagram
 | `GET /vehicles` | `[{id, name, plate_number}]` |
 | `GET /vehicles/{id}/positions?from=ISO&to=ISO` | `[VehiclePosition]` |
 | `POST /vehicles/{id}/positions` (driver mode) | `{"positions":[VehiclePosition, …]}`, times in UTC. Must be idempotent per vehicle and `recorded_at`, because a batch whose response was lost is sent again |
+| `GET /vehicles/{id}/stops?date=YYYY-MM-DD` (driver mode) | `[{id, name, lat, lng}]`: the vehicle's assigned stops for the day, in visiting order |
+| `ROUTING_URL/route/v1/driving/{lng},{lat};{lng},{lat}` | OSRM, not the fleet backend: `?overview=full&geometries=geojson`, no auth header |
 | `WS_URL?token=…` | text frames `{"positions":[VehiclePosition, …]}` |
 
 `VehiclePosition` = `{vehicle_id, lat, lng, heading_deg, speed_kmh, battery_percent?, recorded_at}`. Malformed WebSocket frames are skipped rather than killing the stream.
@@ -273,6 +275,31 @@ Fixes recorded before the shift started are skipped. Unknown speed becomes 0 and
 
 **Simulator.** `FleetSimulator` also implements `PositionUploadRemoteDataSource`. Once a vehicle receives uploads, the simulator stops moving it: the live map shows the last uploaded sample, and route history shows the simulated track until the takeover, then the uploaded one. Driver mode can therefore be demonstrated without a backend. With neither the simulator nor an API configured, uploads fail with `RealtimeNotConfiguredFailure` and the samples stay queued.
 
+### Destinations and route
+
+`DriverItinerary` (controller), `ItineraryRules` and `PlanRoute` (domain), `itinerary_stops` (Drift, schema v4), ADR-016.
+
+```mermaid
+flowchart LR
+  S[GET /vehicles/id/stops<br/>or simulator round] -->|refresh| T[(itinerary_stops)]
+  O[Add stop<br/>on a map] --> T
+  T --> C[DriverItinerary]
+  P[DriverMode position] --> C
+  C -->|within 75 m| A[mark arrived]
+  C -->|next stop| R[PlanRoute] --> OSRM[OSRM server]
+  R -.->|off or unreachable| L[straight line + estimate]
+```
+
+| Rule | Why |
+|---|---|
+| The list is stored on the phone; refreshing replaces only the assigned stops and keeps their arrival times | The list works offline, and a refresh never undoes the driver's progress or deletes their own stops |
+| Assigned stops first in server order, then own stops in the order added | The fleet plans the round; the driver's additions do not reorder it |
+| Next = the first stop not reached | One obvious target; Arrived also skips a stop |
+| Arrival = any open stop within 75 m of a recorded fix (the closest) | Wider than accepted GPS error (50 m) plus a car park; out-of-order visits still count |
+| Plan again when the next stop changes, or the driver is 250 m from where the route started, at most every 30 s | Follows detours without asking the server on every fix |
+| No routing server, or it fails: a dashed straight line, time at 25 km/h, retried on the next plan | The driver always gets a direction and a distance |
+| Ending the shift clears the list | Destinations belong to one shift |
+
 ## Performance notes (F1: 500 markers)
 
 - Markers are a `GestureDetector` → `Container` → `Icon`, with no shadows or images.
@@ -290,6 +317,7 @@ Fixes recorded before the shift started are skipped. Unknown speed becomes 0 and
 | Background location only while on shift | `driver_flow.dart` explains background use, then asks, only when a driver starts a shift. Android shows a foreground-service notification, iOS the blue indicator. See ADR-004 |
 | Driver locations sent only while a driver is signed in and on shift | `appGateProvider` runs `DriverMode` for drivers only; a driver's sign out ends the shift |
 | Each role sees only its own screens | The role comes from the server; `SignIn` refuses the other role's accounts and `redirectFor` keeps admins and drivers on their own routes |
+| Routing sends as little as possible | Only the start and end coordinates of a route go to `ROUTING_URL`, without a token or vehicle id. Empty `ROUTING_URL` sends nothing (straight lines). Production should self-host OSRM (ADR-016) |
 | Configurable retention | `LOCATION_RETENTION_DAYS` → `ApplyRetentionPolicy` at startup |
 
 > Outside driver mode, this device's location is never sent anywhere; it only centres the map. In driver mode it is sent as the chosen vehicle's position, from the start of the shift until its end.

@@ -209,6 +209,22 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ---
 
+## ADR-016: Driver routes from an OSRM server
+
+**Context.** On shift, the driver needs the way to the next destination: a line on the map, the distance and the time. Real road routing needs a routing engine. The app has no backend of its own, and the demo must still work with none.
+
+**Decision.** `PlanRoute` asks an OSRM server (`/route/v1/driving`) at `ROUTING_URL`. Dev uses the public demo server (`router.project-osrm.org`); staging and production are meant to self-host OSRM, or leave `ROUTING_URL` empty. Without a server, or when it fails, the route is a dashed straight line with a time estimated at 25 km/h, and the road route is tried again on the next plan. A route is planned again only when the next stop changes or the driver is 250 m from where it started, at most every 30 s.
+
+**Why not the alternatives?**
+- *Routing on the fleet backend:* the cleanest place (one key, server-side caching), but there is no backend yet. The `RoutingRepository` interface lets a backend endpoint replace OSRM without touching the domain or UI.
+- *Google Directions / Mapbox:* better traffic data, but they need API keys and billing in a public portfolio repo, and their terms tie the route to their own map tiles.
+- *Hand off to Google or Apple Maps:* turn-by-turn for free, but the driver leaves the app, and the fleet app no longer shows the plan next to the stop list.
+- *The simulator's own road graph:* only covers the demo places, not where a real phone is.
+
+**Consequences.** Each plan sends the start and end coordinates to the routing server, without a token or vehicle id. Pointing dev at the public demo server is acceptable for development but not for real drivers: its usage policy forbids heavy use, and it would learn their positions. Production must self-host or switch routing off (security table in ARCHITECTURE). Without traffic data, OSRM times are free-flow times and run short at rush hour.
+
+---
+
 ## Package register
 
 Every dependency and why it is here. Remove a package together with its row.
