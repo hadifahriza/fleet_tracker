@@ -60,6 +60,28 @@ void main() {
     );
   });
 
+  test('put sends the body and query with the token', () async {
+    final adapter = FakeAdapter((_) => json(const <Object>[]));
+    await client(adapter).put(
+      '/vehicles/V1/stops',
+      body: const [
+        {'name': 'Depot'},
+      ],
+      query: {'date': '2026-03-02'},
+    );
+
+    final sent = adapter.last!;
+    expect(sent.method, 'PUT');
+    expect(
+      sent.uri.toString(),
+      'https://api.fleet.test/v1/vehicles/V1/stops?date=2026-03-02',
+    );
+    expect(sent.data, [
+      {'name': 'Depot'},
+    ]);
+    expect(sent.headers['Authorization'], 'Bearer tok');
+  });
+
   test('adds the bearer token to authenticated requests', () async {
     final adapter = FakeAdapter((_) => json({}));
     await client(adapter).get('/vehicles');

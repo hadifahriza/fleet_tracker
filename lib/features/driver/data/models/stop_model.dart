@@ -35,3 +35,26 @@ class StopModel {
   AssignedStop toEntity() =>
       AssignedStop(id: id, name: name, point: GeoPoint(lat, lng));
 }
+
+/// One item of `PUT /vehicles/{id}/stops`: `{id?, name, lat, lng}`. No id
+/// means a new stop; the server gives it one.
+class StopDraftModel {
+  const StopDraftModel({
+    required this.name,
+    required this.lat,
+    required this.lng,
+    this.id,
+  });
+
+  final String? id;
+  final String name;
+  final double lat;
+  final double lng;
+
+  Map<String, Object> toJson() => {
+    'id': ?id,
+    'name': name,
+    'lat': lat,
+    'lng': lng,
+  };
+}
