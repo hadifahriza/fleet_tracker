@@ -8,6 +8,8 @@ extension FailureMessage on Failure {
     NetworkFailure() => l10n.errorNetwork,
     ServerFailure() => l10n.errorServer,
     InvalidCredentialsFailure() => l10n.errorInvalidCredentials,
+    WrongAccountTypeFailure(isDriverAccount: true) => l10n.errorDriverAccount,
+    WrongAccountTypeFailure(isDriverAccount: false) => l10n.errorAdminAccount,
     SessionExpiredFailure() => l10n.errorSessionExpired,
     CacheFailure() => l10n.errorCache,
     ExportFailure() => l10n.errorExport,
@@ -33,6 +35,7 @@ extension FailureMessage on Failure {
       ValidationIssue.polygonSelfIntersecting =>
         l10n.validationPolygonSelfIntersecting,
       ValidationIssue.reportDayInFuture => l10n.validationReportDayInFuture,
+      ValidationIssue.emptyStopName => l10n.validationEmptyStopName,
     },
     UnexpectedFailure() => l10n.errorUnexpected,
   };

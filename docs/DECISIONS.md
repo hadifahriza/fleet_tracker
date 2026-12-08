@@ -194,6 +194,37 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ---
 
+## ADR-015: Admin and driver roles in one app
+
+**Context.** Driver mode first lived in Settings, open to any signed-in user. But admins and drivers do different jobs: an admin watches the whole fleet, a driver reports one vehicle. A driver should not browse every vehicle's history, and an admin's phone should never send its location as a truck.
+
+**Decision.** One app, two roles. The login response carries `role` (`admin` or `driver`). The admin sign in stays the main page, with a **Sign in as driver** button. The driver sign in takes credentials, then the vehicle from a searchable list, which starts the shift. An account used on the wrong sign in is signed out again with a message pointing to the right one. `appGateProvider` maps the session and shift to what the router may show, so each role reaches only its own screens.
+
+**Why not the alternatives?**
+- *Two separate apps:* the cleanest split for a real product, but twice the build, store listing and release work for a portfolio app. Roles in one codebase can still become two entry points later.
+- *Let the user pick the role on the sign in:* the client would decide what an account may do. The server must decide.
+- *Vehicle on the same form as the credentials:* the vehicle list belongs to the fleet and needs a token, so it loads after step 1. In the demo it would load either way, but the real API would refuse it.
+
+**Consequences.** The backend must return `role` (sessions without it read as admin, for sessions stored before roles existed; unknown values are errors). There is no per-driver vehicle assignment yet: any driver can pick any vehicle. A server-side assignment would only filter the list in step 2. A driver's sign out ends the shift, so a phone shared between drivers does not carry one driver's shift into the next.
+
+---
+
+## ADR-016: Driver routes from an OSRM server
+
+**Context.** On shift, the driver needs the way to the next destination: a line on the map, the distance and the time. Real road routing needs a routing engine. The app has no backend of its own, and the demo must still work with none.
+
+**Decision.** `PlanRoute` asks an OSRM server (`/route/v1/driving`) at `ROUTING_URL`. Dev uses the public demo server (`router.project-osrm.org`); staging and production are meant to self-host OSRM, or leave `ROUTING_URL` empty. Without a server, or when it fails, the route is a dashed straight line with a time estimated at 25 km/h, and the road route is tried again on the next plan. A route is planned again only when the next stop changes or the driver is 250 m from where it started, at most every 30 s.
+
+**Why not the alternatives?**
+- *Routing on the fleet backend:* the cleanest place (one key, server-side caching), but there is no backend yet. The `RoutingRepository` interface lets a backend endpoint replace OSRM without touching the domain or UI.
+- *Google Directions / Mapbox:* better traffic data, but they need API keys and billing in a public portfolio repo, and their terms tie the route to their own map tiles.
+- *Hand off to Google or Apple Maps:* turn-by-turn for free, but the driver leaves the app, and the fleet app no longer shows the plan next to the stop list.
+- *The simulator's own road graph:* only covers the demo places, not where a real phone is.
+
+**Consequences.** Each plan sends the start and end coordinates to the routing server, without a token or vehicle id. Pointing dev at the public demo server is acceptable for development but not for real drivers: its usage policy forbids heavy use, and it would learn their positions. Production must self-host or switch routing off (security table in ARCHITECTURE). Without traffic data, OSRM times are free-flow times and run short at rush hour.
+
+---
+
 ## Package register
 
 Every dependency and why it is here. Remove a package together with its row.
@@ -226,7 +257,7 @@ Where the brief was unclear, these choices were made and the work continued:
 1. **Flutter version.** The brief says ≥ 3.22. The code uses Dart 3.8+ features (null-aware collection elements, wildcard `_` parameters) and current package versions, so the real minimum is **Flutter 3.38 / Dart 3.10**.
 2. **Scope.** All Priority 1 features (F1–F4) are built. From Priority 2, **F6 (trip/stop detection)** was built first, because the history summary uses it, then **F5 (geofence)**, including the geofence-form widget test from the test minimum, then **F7 (daily report)**, which builds on F6 (ADR-014).
 3. **Navigation.** Four tabs (Map, History, Zones, Settings), the four-tab limit. The daily report (F7) opens full screen from a button on the History tab rather than adding a fifth tab.
-4. **The admin is the primary user.** Driver mode (sending GPS) was built afterwards as a separate milestone (ADR-004) inside the same app: any signed-in user can start a shift from Settings, with no separate driver role or login. The backend is assumed to accept `POST /vehicles/{id}/positions` idempotently per vehicle and time; with the simulator on, the phone takes over the chosen simulated vehicle instead.
+4. **Admins and drivers.** The admin is the primary user of the MVP. Driver mode (sending GPS) was added afterwards (ADR-004), with its own role, sign in and screens in the same app (ADR-015). The login response is assumed to carry the role. The backend is assumed to accept `POST /vehicles/{id}/positions` idempotently per vehicle and time; with the simulator on, the phone takes over the chosen simulated vehicle instead.
 5. **Vehicle status** is computed on the client with fixed thresholds (3 km/h, 5 min) in `AppConstants`.
 6. **Simulated history** is generated on demand and is deterministic per vehicle and day. It is *not* a recording of what the live simulator showed earlier. It parks vehicles from 22:00 to 05:00 so a 24-hour replay looks like a working day. Vehicles follow real Jakarta roads (ADR-012).
 7. **Languages.** UI in English and Bahasa Indonesia (follows the device). Docs are in English for a wider portfolio audience.

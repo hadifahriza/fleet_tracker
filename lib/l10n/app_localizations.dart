@@ -1022,18 +1022,6 @@ abstract class AppLocalizations {
   /// **'Sending this vehicle\'s location to the fleet.'**
   String get driverNotificationText;
 
-  /// No description provided for @sectionDriver.
-  ///
-  /// In en, this message translates to:
-  /// **'Driver mode'**
-  String get sectionDriver;
-
-  /// No description provided for @driverIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Send this phone\'s location as one of the fleet\'s vehicles.'**
-  String get driverIntro;
-
   /// No description provided for @driverStart.
   ///
   /// In en, this message translates to:
@@ -1117,6 +1105,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only while open'**
   String get driverOnlyWhileOpen;
+
+  /// No description provided for @errorDriverAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a driver account. Use Sign in as driver below.'**
+  String get errorDriverAccount;
+
+  /// No description provided for @errorAdminAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an admin account. Go back to the admin sign in.'**
+  String get errorAdminAccount;
+
+  /// No description provided for @loginDriverPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving a vehicle today?'**
+  String get loginDriverPrompt;
+
+  /// No description provided for @loginAsDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as driver'**
+  String get loginAsDriver;
+
+  /// No description provided for @loginAsAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet admin? Sign in here'**
+  String get loginAsAdmin;
+
+  /// No description provided for @driverLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver sign in'**
+  String get driverLoginTitle;
+
+  /// No description provided for @driverLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, then choose the vehicle you are driving.'**
+  String get driverLoginSubtitle;
+
+  /// No description provided for @driverGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}'**
+  String driverGreeting(String name);
+
+  /// No description provided for @driverChooseVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which vehicle are you driving? This phone sends its location until you end the shift.'**
+  String get driverChooseVehicle;
+
+  /// No description provided for @driverSearchVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or plate'**
+  String get driverSearchVehicle;
+
+  /// No description provided for @driveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On shift'**
+  String get driveTitle;
+
+  /// No description provided for @driverEndConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End shift?'**
+  String get driverEndConfirmTitle;
+
+  /// No description provided for @driverEndConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The vehicle stops showing your location. Anything not sent yet is sent now.'**
+  String get driverEndConfirmBody;
+
+  /// No description provided for @signOutEndsShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Also ends your shift'**
+  String get signOutEndsShift;
+
+  /// No description provided for @validationEmptyStopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the stop a name.'**
+  String get validationEmptyStopName;
+
+  /// No description provided for @driverDestinations.
+  ///
+  /// In en, this message translates to:
+  /// **'Destinations'**
+  String get driverDestinations;
+
+  /// No description provided for @driverDestinationsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String driverDestinationsDone(int done, int total);
+
+  /// No description provided for @driverNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name}'**
+  String driverNext(String name);
+
+  /// No description provided for @driverNoDestinations.
+  ///
+  /// In en, this message translates to:
+  /// **'No destinations for this shift yet. Add your own with Add stop.'**
+  String get driverNoDestinations;
+
+  /// No description provided for @driverAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All destinations reached.'**
+  String get driverAllDone;
+
+  /// No description provided for @driverWaitingForGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for GPS to plan the route.'**
+  String get driverWaitingForGps;
+
+  /// No description provided for @driverPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning the route…'**
+  String get driverPlanning;
+
+  /// No description provided for @driverRouteRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} by road, about {duration}'**
+  String driverRouteRoad(String distance, String duration);
+
+  /// No description provided for @driverRouteStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} in a straight line, about {duration}. Road route unavailable.'**
+  String driverRouteStraight(String distance, String duration);
+
+  /// No description provided for @driverArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get driverArrived;
+
+  /// No description provided for @driverArrivedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived at {time}'**
+  String driverArrivedAt(String time);
+
+  /// No description provided for @driverReroute.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan again'**
+  String get driverReroute;
+
+  /// No description provided for @driverShowRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the route'**
+  String get driverShowRoute;
+
+  /// No description provided for @driverAddStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stop'**
+  String get driverAddStop;
+
+  /// No description provided for @driverOwnStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stop'**
+  String get driverOwnStop;
+
+  /// No description provided for @driverRemoveStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove stop'**
+  String get driverRemoveStop;
+
+  /// No description provided for @driverStopsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the destinations. Showing the saved list.'**
+  String get driverStopsOffline;
+
+  /// No description provided for @addStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a stop'**
+  String get addStopTitle;
+
+  /// No description provided for @addStopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map until the pin is on the place.'**
+  String get addStopHint;
+
+  /// No description provided for @stopNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop name'**
+  String get stopNameLabel;
 }
 
 class _AppLocalizationsDelegate

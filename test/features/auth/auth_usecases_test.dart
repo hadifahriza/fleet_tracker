@@ -17,6 +17,7 @@ void main() {
     userId: 'u1',
     email: 'admin@fleet.test',
     displayName: 'Admin',
+    role: UserRole.admin,
     expiresAt: now.add(const Duration(hours: 1)),
   );
 
@@ -24,7 +25,7 @@ void main() {
 
   group('SignIn', () {
     Future<Either<Failure, UserSession>> signIn(String email, String pw) =>
-        SignIn(repo)(email: email, password: pw);
+        SignIn(repo)(email: email, password: pw, as: UserRole.admin);
 
     test('rejects empty email without calling the repository', () async {
       final r = await signIn('  ', 'secret');
@@ -69,6 +70,44 @@ void main() {
       ).thenAnswer((_) async => const Left(InvalidCredentialsFailure()));
       final r = await signIn('admin@fleet.test', 'wrong');
       expect(r.getLeft().toNullable(), isA<InvalidCredentialsFailure>());
+    });
+
+    test('signs a driver account out again on the admin sign in', () async {
+      final driver = UserSession(
+        userId: 'd1',
+        email: 'driver@fleet.test',
+        displayName: 'Driver',
+        role: UserRole.driver,
+        expiresAt: session.expiresAt,
+      );
+      when(
+        () => repo.signIn(email: 'driver@fleet.test', password: 'pw'),
+      ).thenAnswer((_) async => Right(driver));
+      when(() => repo.signOut()).thenAnswer((_) async => const Right(unit));
+
+      final r = await signIn('driver@fleet.test', 'pw');
+
+      final failure = r.getLeft().toNullable();
+      expect(failure, isA<WrongAccountTypeFailure>());
+      expect((failure! as WrongAccountTypeFailure).isDriverAccount, isTrue);
+      verify(() => repo.signOut()).called(1);
+    });
+
+    test('signs an admin account out again on the driver sign in', () async {
+      when(
+        () => repo.signIn(email: 'admin@fleet.test', password: 'pw'),
+      ).thenAnswer((_) async => Right(session));
+      when(() => repo.signOut()).thenAnswer((_) async => const Right(unit));
+
+      final r = await SignIn(repo)(
+        email: 'admin@fleet.test',
+        password: 'pw',
+        as: UserRole.driver,
+      );
+
+      final failure = r.getLeft().toNullable()! as WrongAccountTypeFailure;
+      expect(failure.isDriverAccount, isFalse);
+      verify(() => repo.signOut()).called(1);
     });
   });
 

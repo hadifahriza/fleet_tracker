@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../core/utils/geo.dart';
 import '../features/driver/data/datasources/position_upload_remote_data_source.dart';
+import '../features/driver/data/datasources/stops_remote_data_source.dart';
+import '../features/driver/data/models/stop_model.dart';
 import '../features/routes_history/data/datasources/route_history_remote_data_source.dart';
 import '../features/tracking/data/datasources/tracking_remote_data_source.dart';
 import '../features/tracking/data/models/vehicle_position_model.dart';
@@ -21,13 +24,15 @@ import 'simulated_vehicle.dart';
 /// It also accepts driver-mode uploads: a phone reporting as one of the
 /// simulated vehicles takes that vehicle over on the live map and in its
 /// history from the first upload on, so driver mode can be demoed without
-/// a backend.
+/// a backend. It also hands out each vehicle's stops for the day, so a
+/// driver has a round to follow.
 class FleetSimulator
     implements
         TrackingRemoteDataSource,
         VehicleRemoteDataSource,
         RouteHistoryRemoteDataSource,
-        PositionUploadRemoteDataSource {
+        PositionUploadRemoteDataSource,
+        StopsRemoteDataSource {
   FleetSimulator({
     required this.vehicleCount,
     this.seed = 42,
@@ -125,6 +130,48 @@ class FleetSimulator
       ..addAll(fresh)
       ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
     if (!_ticks.isClosed) _ticks.add(fresh);
+  }
+
+  /// A delivery round for [vehicleId] on [day]: 5–8 stops clustered around
+  /// one area, visited nearest-first from the vehicle's home depot, then
+  /// back to the depot. The same vehicle and day always get the same round.
+  @override
+  Future<List<StopModel>> fetchStops(String vehicleId, DateTime day) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final random = Random(
+      Object.hash(seed, vehicleId, day.year, day.month, day.day, 'stops'),
+    );
+    final depot = network.homeDepotFor(vehicleId);
+    final anchor = network.stops[random.nextInt(network.stops.length)];
+    final remaining =
+        ([...network.stops]..sort(
+              (a, b) => haversineKm(
+                anchor.point,
+                a.point,
+              ).compareTo(haversineKm(anchor.point, b.point)),
+            ))
+            .take(5 + random.nextInt(4))
+            .toList();
+    final round = <SimPlace>[];
+    var here = depot.point;
+    while (remaining.isNotEmpty) {
+      remaining.sort(
+        (a, b) =>
+            haversineKm(here, a.point).compareTo(haversineKm(here, b.point)),
+      );
+      final next = remaining.removeAt(0);
+      round.add(next);
+      here = next.point;
+    }
+    return [
+      for (final p in [...round, depot])
+        StopModel(
+          id: 'place-${p.id}',
+          name: p.name,
+          lat: p.point.latitude,
+          lng: p.point.longitude,
+        ),
+    ];
   }
 
   /// Replays deterministic working days for [vehicleId]. Each calendar day

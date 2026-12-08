@@ -14,6 +14,10 @@ abstract class SessionModel with _$SessionModel {
     required String email,
     required String displayName,
     required DateTime expiresAt,
+
+    /// `admin` or `driver`. Sessions stored before roles existed have none
+    /// and were admins.
+    @Default('admin') String role,
   }) = _SessionModel;
 
   const SessionModel._();
@@ -21,10 +25,17 @@ abstract class SessionModel with _$SessionModel {
   factory SessionModel.fromJson(Map<String, dynamic> json) =>
       _$SessionModelFromJson(json);
 
+  /// Throws [FormatException] for a role this app does not know, rather
+  /// than guessing (an unknown role must not become an admin).
   UserSession toEntity() => UserSession(
     userId: userId,
     email: email,
     displayName: displayName,
+    role: switch (role) {
+      'admin' => UserRole.admin,
+      'driver' => UserRole.driver,
+      _ => throw FormatException('Unknown role', role),
+    },
     expiresAt: expiresAt.toLocal(),
   );
 }

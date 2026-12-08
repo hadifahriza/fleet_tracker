@@ -8,18 +8,18 @@ part of 'auth_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Owns the signed-in state. The router listens to [AuthState.isSignedIn]
-/// to move between login and the app.
+/// Owns the signed-in state. The router listens to it to move between the
+/// sign in pages and the admin or driver app.
 
 @ProviderFor(AuthController)
 final authControllerProvider = AuthControllerProvider._();
 
-/// Owns the signed-in state. The router listens to [AuthState.isSignedIn]
-/// to move between login and the app.
+/// Owns the signed-in state. The router listens to it to move between the
+/// sign in pages and the admin or driver app.
 final class AuthControllerProvider
     extends $NotifierProvider<AuthController, AuthState> {
-  /// Owns the signed-in state. The router listens to [AuthState.isSignedIn]
-  /// to move between login and the app.
+  /// Owns the signed-in state. The router listens to it to move between the
+  /// sign in pages and the admin or driver app.
   AuthControllerProvider._()
     : super(
         from: null,
@@ -47,10 +47,10 @@ final class AuthControllerProvider
   }
 }
 
-String _$authControllerHash() => r'd4ccd2ddd1fdf10fd4c1315cb0bd4b34d5e916d5';
+String _$authControllerHash() => r'd6d6d077a838c278fee4e09018d6cc7105a99102';
 
-/// Owns the signed-in state. The router listens to [AuthState.isSignedIn]
-/// to move between login and the app.
+/// Owns the signed-in state. The router listens to it to move between the
+/// sign in pages and the admin or driver app.
 
 abstract class _$AuthController extends $Notifier<AuthState> {
   AuthState build();

@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/core_providers.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/utils/geo.dart';
 import '../../domain/entities/device_fix.dart';
 import '../../domain/entities/driver_shift.dart';
 import '../../driver_providers.dart';
@@ -21,6 +22,7 @@ class DriverModeState {
     this.lastUploadAt,
     this.locationFailure,
     this.uploadFailure,
+    this.position,
   });
 
   /// True until the saved shift and queue size have been read at startup.
@@ -37,6 +39,10 @@ class DriverModeState {
   /// Last upload problem, cleared by the next successful upload.
   final Failure? uploadFailure;
 
+  /// Where the phone was at the last recorded fix. Null until the first
+  /// fix of the shift.
+  final GeoPoint? position;
+
   bool get onShift => shift != null;
 
   DriverModeState copyWith({
@@ -46,6 +52,7 @@ class DriverModeState {
     DateTime? lastUploadAt,
     Failure? Function()? locationFailure,
     Failure? Function()? uploadFailure,
+    GeoPoint? Function()? position,
   }) => DriverModeState(
     restoring: restoring ?? this.restoring,
     shift: shift != null ? shift() : this.shift,
@@ -55,15 +62,18 @@ class DriverModeState {
         ? locationFailure()
         : this.locationFailure,
     uploadFailure: uploadFailure != null ? uploadFailure() : this.uploadFailure,
+    position: position != null ? position() : this.position,
   );
 }
 
 /// Runs driver mode: records GPS while on shift and sends the queue.
 ///
-/// Watched by the signed-in shell, so it runs exactly while someone is
-/// signed in, whichever tab is open. Signing out disposes it: GPS and
-/// uploads stop, but the shift stays saved and resumes at the next sign-in
-/// (ADR-004: "send only while signed in and on shift").
+/// Watched by `appGateProvider` only while a driver is signed in, so it
+/// runs exactly then, whichever screen is open, and never for an admin.
+/// Signing out disposes it: GPS and uploads stop (ADR-004: "send only while
+/// signed in and on shift"). A driver's sign out ends the shift first
+/// (`signOutDriver`); if the session expires instead, the shift stays saved
+/// and resumes at the next driver sign in.
 ///
 /// - Fixes are recorded one at a time, in arrival order.
 /// - Every [AppConstants.driverFlushInterval] the queue is sent if it has
@@ -122,7 +132,14 @@ class DriverMode extends _$DriverMode {
         return value;
       case Right(:final value):
         _stopGps();
-        state = state.copyWith(shift: () => value, locationFailure: () => null);
+        // A new shift starts with a new list of destinations.
+        await ref.read(clearItineraryUseCaseProvider)();
+        if (!ref.mounted) return null;
+        state = state.copyWith(
+          shift: () => value,
+          locationFailure: () => null,
+          position: () => null,
+        );
         _startGps(value);
         return null;
     }
@@ -134,7 +151,13 @@ class DriverMode extends _$DriverMode {
     if (!ref.mounted) return null;
     if (result case Left(:final value)) return value;
     _stopGps();
-    state = state.copyWith(shift: () => null, locationFailure: () => null);
+    state = state.copyWith(
+      shift: () => null,
+      locationFailure: () => null,
+      position: () => null,
+    );
+    // The destinations belonged to this shift.
+    await ref.read(clearItineraryUseCaseProvider)();
     await sendNow();
     return null;
   }
@@ -180,6 +203,7 @@ class DriverMode extends _$DriverMode {
         state = state.copyWith(
           queued: state.queued + 1,
           locationFailure: () => null,
+          position: () => fix.point,
         );
       case Right():
         if (state.locationFailure != null) {

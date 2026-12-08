@@ -27,13 +27,20 @@ Future<GeoPoint?> locateDevice(BuildContext context, WidgetRef ref) async {
       .locate();
   if (!context.mounted) return null;
   return result.match((failure) {
-    showLocationFailure(context, ref, failure);
+    showLocationFailure(context, failure);
     return null;
   }, (point) => point);
 }
 
-void showLocationFailure(BuildContext context, WidgetRef ref, Failure failure) {
+/// Shows [failure] in a snack bar, with a shortcut to the setting that fixes
+/// it when there is one.
+///
+/// The action uses the [ProviderContainer], not a `WidgetRef`: the snack bar
+/// outlives the page that showed it (for example when starting a shift
+/// moves the driver to the drive screen), and a disposed widget's ref throws.
+void showLocationFailure(BuildContext context, Failure failure) {
   final l10n = AppLocalizations.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
   final fixable =
       failure is LocationServiceDisabledFailure ||
       (failure is LocationPermissionFailure && failure.permanent);
@@ -47,7 +54,7 @@ void showLocationFailure(BuildContext context, WidgetRef ref, Failure failure) {
                 label: failure is LocationServiceDisabledFailure
                     ? l10n.turnOnLocation
                     : l10n.openSettings,
-                onPressed: () => ref
+                onPressed: () => container
                     .read(deviceLocationControllerProvider.notifier)
                     .openSettingsFor(failure),
               )

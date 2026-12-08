@@ -72,4 +72,19 @@ abstract final class AppConstants {
   /// would keep the radio awake; 15 s keeps the live map fresh (a vehicle
   /// shows as offline only after 5 min) at a fraction of the battery.
   static const Duration driverFlushInterval = Duration(seconds: 15);
+
+  /// A driver within this distance of a destination has reached it. Wider
+  /// than GPS error (accepted fixes are within 50 m) plus a car park.
+  static const double driverArrivalRadiusMeters = 75;
+
+  /// The route to the next destination is planned again once the driver is
+  /// this far from where it was planned...
+  static const double driverRerouteDistanceMeters = 250;
+
+  /// ...but not more often than this, to spare the routing server.
+  static const Duration driverRerouteMinInterval = Duration(seconds: 30);
+
+  /// Speed used to estimate the time of a straight-line route when road
+  /// routing is unavailable: a typical Jakarta average including traffic.
+  static const double straightLineSpeedKmh = 25;
 }

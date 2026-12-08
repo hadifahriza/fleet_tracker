@@ -14,7 +14,13 @@ Future<LocationAccess> locationAccess(Ref ref) =>
     ref.watch(checkLocationAccessUseCaseProvider)();
 
 /// This device's last located position (the blue dot), null until located.
-@riverpod
+///
+/// Kept alive: its actions wait on the user (the OS prompt, the system
+/// settings) and then refresh [locationAccessProvider]. Screens such as the
+/// driver's Settings only read it without listening, so an auto-disposed
+/// controller was gone by the time the user came back, and using its ref
+/// threw. It holds one point, so staying alive costs nothing.
+@Riverpod(keepAlive: true)
 class DeviceLocationController extends _$DeviceLocationController {
   @override
   GeoPoint? build() => null;

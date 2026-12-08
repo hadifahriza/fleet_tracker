@@ -23,6 +23,16 @@ final class InvalidCredentialsFailure extends Failure {
   const InvalidCredentialsFailure();
 }
 
+/// The credentials were right, but for the other kind of account: a driver
+/// on the admin sign in, or an admin on the driver sign in.
+final class WrongAccountTypeFailure extends Failure {
+  const WrongAccountTypeFailure({required this.isDriverAccount});
+
+  /// True when the account belongs to a driver (so the admin sign in
+  /// refused it).
+  final bool isDriverAccount;
+}
+
 /// The stored session expired or the server rejected the token.
 final class SessionExpiredFailure extends Failure {
   const SessionExpiredFailure();
@@ -76,6 +86,7 @@ enum ValidationIssue {
   polygonTooFewVertices,
   polygonSelfIntersecting,
   reportDayInFuture,
+  emptyStopName,
 }
 
 /// Anything we did not anticipate. Logged, then shown as a generic message.

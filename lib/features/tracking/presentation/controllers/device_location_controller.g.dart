@@ -53,21 +53,39 @@ final class LocationAccessProvider
 String _$locationAccessHash() => r'4234f68e267302bf4ad2a55cdd3ae2e70865ce11';
 
 /// This device's last located position (the blue dot), null until located.
+///
+/// Kept alive: its actions wait on the user (the OS prompt, the system
+/// settings) and then refresh [locationAccessProvider]. Screens such as the
+/// driver's Settings only read it without listening, so an auto-disposed
+/// controller was gone by the time the user came back, and using its ref
+/// threw. It holds one point, so staying alive costs nothing.
 
 @ProviderFor(DeviceLocationController)
 final deviceLocationControllerProvider = DeviceLocationControllerProvider._();
 
 /// This device's last located position (the blue dot), null until located.
+///
+/// Kept alive: its actions wait on the user (the OS prompt, the system
+/// settings) and then refresh [locationAccessProvider]. Screens such as the
+/// driver's Settings only read it without listening, so an auto-disposed
+/// controller was gone by the time the user came back, and using its ref
+/// threw. It holds one point, so staying alive costs nothing.
 final class DeviceLocationControllerProvider
     extends $NotifierProvider<DeviceLocationController, GeoPoint?> {
   /// This device's last located position (the blue dot), null until located.
+  ///
+  /// Kept alive: its actions wait on the user (the OS prompt, the system
+  /// settings) and then refresh [locationAccessProvider]. Screens such as the
+  /// driver's Settings only read it without listening, so an auto-disposed
+  /// controller was gone by the time the user came back, and using its ref
+  /// threw. It holds one point, so staying alive costs nothing.
   DeviceLocationControllerProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'deviceLocationControllerProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -89,9 +107,15 @@ final class DeviceLocationControllerProvider
 }
 
 String _$deviceLocationControllerHash() =>
-    r'd9e7e92d44f46123118edc967e11c604d77f233b';
+    r'e38f3e02f9d6cc36ab315365ad1d64d2f2e4ce9f';
 
 /// This device's last located position (the blue dot), null until located.
+///
+/// Kept alive: its actions wait on the user (the OS prompt, the system
+/// settings) and then refresh [locationAccessProvider]. Screens such as the
+/// driver's Settings only read it without listening, so an auto-disposed
+/// controller was gone by the time the user came back, and using its ref
+/// threw. It holds one point, so staying alive costs nothing.
 
 abstract class _$DeviceLocationController extends $Notifier<GeoPoint?> {
   GeoPoint? build();

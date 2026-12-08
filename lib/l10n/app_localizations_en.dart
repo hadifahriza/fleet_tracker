@@ -573,13 +573,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sending this vehicle\'s location to the fleet.';
 
   @override
-  String get sectionDriver => 'Driver mode';
-
-  @override
-  String get driverIntro =>
-      'Send this phone\'s location as one of the fleet\'s vehicles.';
-
-  @override
   String get driverStart => 'Start shift';
 
   @override
@@ -637,4 +630,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverOnlyWhileOpen => 'Only while open';
+
+  @override
+  String get errorDriverAccount =>
+      'This is a driver account. Use Sign in as driver below.';
+
+  @override
+  String get errorAdminAccount =>
+      'This is an admin account. Go back to the admin sign in.';
+
+  @override
+  String get loginDriverPrompt => 'Driving a vehicle today?';
+
+  @override
+  String get loginAsDriver => 'Sign in as driver';
+
+  @override
+  String get loginAsAdmin => 'Fleet admin? Sign in here';
+
+  @override
+  String get driverLoginTitle => 'Driver sign in';
+
+  @override
+  String get driverLoginSubtitle =>
+      'Sign in, then choose the vehicle you are driving.';
+
+  @override
+  String driverGreeting(String name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get driverChooseVehicle =>
+      'Which vehicle are you driving? This phone sends its location until you end the shift.';
+
+  @override
+  String get driverSearchVehicle => 'Search by name or plate';
+
+  @override
+  String get driveTitle => 'On shift';
+
+  @override
+  String get driverEndConfirmTitle => 'End shift?';
+
+  @override
+  String get driverEndConfirmBody =>
+      'The vehicle stops showing your location. Anything not sent yet is sent now.';
+
+  @override
+  String get signOutEndsShift => 'Also ends your shift';
+
+  @override
+  String get validationEmptyStopName => 'Give the stop a name.';
+
+  @override
+  String get driverDestinations => 'Destinations';
+
+  @override
+  String driverDestinationsDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String driverNext(String name) {
+    return 'Next: $name';
+  }
+
+  @override
+  String get driverNoDestinations =>
+      'No destinations for this shift yet. Add your own with Add stop.';
+
+  @override
+  String get driverAllDone => 'All destinations reached.';
+
+  @override
+  String get driverWaitingForGps => 'Waiting for GPS to plan the route.';
+
+  @override
+  String get driverPlanning => 'Planning the route…';
+
+  @override
+  String driverRouteRoad(String distance, String duration) {
+    return '$distance by road, about $duration';
+  }
+
+  @override
+  String driverRouteStraight(String distance, String duration) {
+    return '$distance in a straight line, about $duration. Road route unavailable.';
+  }
+
+  @override
+  String get driverArrived => 'Arrived';
+
+  @override
+  String driverArrivedAt(String time) {
+    return 'Arrived at $time';
+  }
+
+  @override
+  String get driverReroute => 'Plan again';
+
+  @override
+  String get driverShowRoute => 'Show the route';
+
+  @override
+  String get driverAddStop => 'Add stop';
+
+  @override
+  String get driverOwnStop => 'Your stop';
+
+  @override
+  String get driverRemoveStop => 'Remove stop';
+
+  @override
+  String get driverStopsOffline =>
+      'Couldn\'t update the destinations. Showing the saved list.';
+
+  @override
+  String get addStopTitle => 'Add a stop';
+
+  @override
+  String get addStopHint => 'Move the map until the pin is on the place.';
+
+  @override
+  String get stopNameLabel => 'Stop name';
 }

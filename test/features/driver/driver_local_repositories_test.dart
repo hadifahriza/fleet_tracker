@@ -126,50 +126,53 @@ void main() {
     });
   });
 
-  test('upgrading a v2 database adds the queue and keeps zones', () async {
-    final v2 = AppDatabase(
-      NativeDatabase.memory(
-        setup: (raw) {
-          raw.execute(
-            'CREATE TABLE position_samples (vehicle_id TEXT NOT NULL, '
-            'latitude REAL NOT NULL, longitude REAL NOT NULL, '
-            'heading_deg REAL NOT NULL, speed_kmh REAL NOT NULL, '
-            'battery_percent INTEGER, recorded_at INTEGER NOT NULL, '
-            'PRIMARY KEY (vehicle_id, recorded_at))',
-          );
-          raw.execute(
-            'CREATE TABLE setting_entries (key TEXT NOT NULL, '
-            'value TEXT NOT NULL, PRIMARY KEY (key))',
-          );
-          raw.execute(
-            'CREATE TABLE geofences (id TEXT NOT NULL, name TEXT NOT NULL, '
-            'shape TEXT NOT NULL, center_latitude REAL, '
-            'center_longitude REAL, radius_meters REAL, vertices_json TEXT, '
-            'PRIMARY KEY (id))',
-          );
-          raw.execute(
-            "INSERT INTO geofences VALUES ('c1', 'Depot', 'circle', "
-            '-6.2, 106.8, 500, NULL)',
-          );
-          raw.execute(
-            'CREATE TABLE geofence_events (geofence_id TEXT NOT NULL, '
-            'vehicle_id TEXT NOT NULL, transition TEXT NOT NULL, '
-            'recorded_at INTEGER NOT NULL, latitude REAL NOT NULL, '
-            'longitude REAL NOT NULL, '
-            'PRIMARY KEY (geofence_id, vehicle_id, recorded_at))',
-          );
-          raw.execute('PRAGMA user_version = 2');
-        },
-      ),
-    );
-    addTearDown(v2.close);
-    final upgraded = PositionQueueRepositoryImpl(DriverLocalDataSource(v2));
+  test(
+    'upgrading a v2 database adds the newer tables and keeps zones',
+    () async {
+      final v2 = AppDatabase(
+        NativeDatabase.memory(
+          setup: (raw) {
+            raw.execute(
+              'CREATE TABLE position_samples (vehicle_id TEXT NOT NULL, '
+              'latitude REAL NOT NULL, longitude REAL NOT NULL, '
+              'heading_deg REAL NOT NULL, speed_kmh REAL NOT NULL, '
+              'battery_percent INTEGER, recorded_at INTEGER NOT NULL, '
+              'PRIMARY KEY (vehicle_id, recorded_at))',
+            );
+            raw.execute(
+              'CREATE TABLE setting_entries (key TEXT NOT NULL, '
+              'value TEXT NOT NULL, PRIMARY KEY (key))',
+            );
+            raw.execute(
+              'CREATE TABLE geofences (id TEXT NOT NULL, name TEXT NOT NULL, '
+              'shape TEXT NOT NULL, center_latitude REAL, '
+              'center_longitude REAL, radius_meters REAL, vertices_json TEXT, '
+              'PRIMARY KEY (id))',
+            );
+            raw.execute(
+              "INSERT INTO geofences VALUES ('c1', 'Depot', 'circle', "
+              '-6.2, 106.8, 500, NULL)',
+            );
+            raw.execute(
+              'CREATE TABLE geofence_events (geofence_id TEXT NOT NULL, '
+              'vehicle_id TEXT NOT NULL, transition TEXT NOT NULL, '
+              'recorded_at INTEGER NOT NULL, latitude REAL NOT NULL, '
+              'longitude REAL NOT NULL, '
+              'PRIMARY KEY (geofence_id, vehicle_id, recorded_at))',
+            );
+            raw.execute('PRAGMA user_version = 2');
+          },
+        ),
+      );
+      addTearDown(v2.close);
+      final upgraded = PositionQueueRepositoryImpl(DriverLocalDataSource(v2));
 
-    await upgraded.enqueue(pos());
-    expect((await upgraded.count()).getOrElse((f) => -1), 1);
-    final zones = await v2.select(v2.geofences).get();
-    expect(zones.single.name, 'Depot');
-    final version = await v2.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 3);
-  });
+      await upgraded.enqueue(pos());
+      expect((await upgraded.count()).getOrElse((f) => -1), 1);
+      final zones = await v2.select(v2.geofences).get();
+      expect(zones.single.name, 'Depot');
+      final version = await v2.customSelect('PRAGMA user_version').getSingle();
+      expect(version.data.values.single, 4);
+    },
+  );
 }

@@ -6,15 +6,18 @@ import '../../../../core/error/failure_message.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/domain/entities/user_session.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
-import '../../../driver/presentation/widgets/driver_mode_section.dart';
+import '../../../driver/presentation/driver_flow.dart';
 import '../../../tracking/domain/entities/location_access.dart';
 import '../../../tracking/presentation/controllers/device_location_controller.dart';
 import '../../../tracking/presentation/location_flow.dart';
 import '../../domain/entities/app_settings.dart';
 import '../controllers/settings_controller.dart';
 
-/// Simulator toggle, theme, privacy and account.
+/// Settings for the signed-in role. Admins: simulator, theme, privacy and
+/// account. Drivers: theme, location permission and account, where signing
+/// out ends the shift.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
@@ -25,6 +28,7 @@ class SettingsPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsControllerProvider);
     final session = ref.watch(authControllerProvider).session;
+    final isDriver = session?.role == UserRole.driver;
     final retentionDays = ref.watch(
       appConfigProvider.select((c) => c.locationRetentionDays),
     );
@@ -45,40 +49,43 @@ class SettingsPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.l),
         children: [
-          _SectionHeader(l10n.sectionDemo),
-          SwitchListTile(
-            secondary: const Icon(Icons.science_outlined),
-            title: Text(l10n.simulatorTitle),
-            subtitle: Text(l10n.simulatorSubtitle),
-            value: settings.simulatorEnabled,
-            onChanged: (on) => update(settings.copyWith(simulatorEnabled: on)),
-          ),
-          ListTile(
-            leading: const Icon(Icons.local_shipping_outlined),
-            title: Text(l10n.simulatedVehiclesTitle),
-            enabled: settings.simulatorEnabled,
-            trailing: DropdownButton<int>(
-              value:
-                  vehicleCountOptions.contains(settings.simulatedVehicleCount)
-                  ? settings.simulatedVehicleCount
-                  : null,
-              hint: Text('${settings.simulatedVehicleCount}'),
-              underline: const SizedBox.shrink(),
-              onChanged: settings.simulatorEnabled
-                  ? (n) {
-                      if (n != null) {
-                        update(settings.copyWith(simulatedVehicleCount: n));
-                      }
-                    }
-                  : null,
-              items: [
-                for (final n in vehicleCountOptions)
-                  DropdownMenuItem(value: n, child: Text('$n')),
-              ],
+          // The simulator and retention are about the fleet's data, which
+          // only admins see.
+          if (!isDriver) ...[
+            _SectionHeader(l10n.sectionDemo),
+            SwitchListTile(
+              secondary: const Icon(Icons.science_outlined),
+              title: Text(l10n.simulatorTitle),
+              subtitle: Text(l10n.simulatorSubtitle),
+              value: settings.simulatorEnabled,
+              onChanged: (on) =>
+                  update(settings.copyWith(simulatorEnabled: on)),
             ),
-          ),
-          _SectionHeader(l10n.sectionDriver),
-          const DriverModeSection(),
+            ListTile(
+              leading: const Icon(Icons.local_shipping_outlined),
+              title: Text(l10n.simulatedVehiclesTitle),
+              enabled: settings.simulatorEnabled,
+              trailing: DropdownButton<int>(
+                value:
+                    vehicleCountOptions.contains(settings.simulatedVehicleCount)
+                    ? settings.simulatedVehicleCount
+                    : null,
+                hint: Text('${settings.simulatedVehicleCount}'),
+                underline: const SizedBox.shrink(),
+                onChanged: settings.simulatorEnabled
+                    ? (n) {
+                        if (n != null) {
+                          update(settings.copyWith(simulatedVehicleCount: n));
+                        }
+                      }
+                    : null,
+                items: [
+                  for (final n in vehicleCountOptions)
+                    DropdownMenuItem(value: n, child: Text('$n')),
+                ],
+              ),
+            ),
+          ],
           _SectionHeader(l10n.sectionAppearance),
           Padding(
             padding: const EdgeInsets.symmetric(
@@ -111,11 +118,12 @@ class SettingsPage extends ConsumerWidget {
           ),
           _SectionHeader(l10n.sectionPrivacy),
           const _LocationTile(),
-          ListTile(
-            leading: const Icon(Icons.history_toggle_off_rounded),
-            title: Text(l10n.retentionTitle),
-            subtitle: Text(l10n.retentionValue(retentionDays)),
-          ),
+          if (!isDriver)
+            ListTile(
+              leading: const Icon(Icons.history_toggle_off_rounded),
+              title: Text(l10n.retentionTitle),
+              subtitle: Text(l10n.retentionValue(retentionDays)),
+            ),
           _SectionHeader(l10n.sectionAccount),
           if (session != null)
             ListTile(
@@ -124,9 +132,13 @@ class SettingsPage extends ConsumerWidget {
               subtitle: Text(l10n.signedInAs(session.email)),
             ),
           ListTile(
+            key: const Key('settings-sign-out'),
             leading: const Icon(Icons.logout_rounded),
             title: Text(l10n.signOut),
-            onTap: () => ref.read(authControllerProvider.notifier).signOut(),
+            subtitle: isDriver ? Text(l10n.signOutEndsShift) : null,
+            onTap: () => isDriver
+                ? signOutDriver(ref)
+                : ref.read(authControllerProvider.notifier).signOut(),
           ),
         ],
       ),

@@ -13,6 +13,7 @@ _SessionModel _$SessionModelFromJson(Map<String, dynamic> json) =>
       email: json['email'] as String,
       displayName: json['display_name'] as String,
       expiresAt: DateTime.parse(json['expires_at'] as String),
+      role: json['role'] as String? ?? 'admin',
     );
 
 Map<String, dynamic> _$SessionModelToJson(_SessionModel instance) =>
@@ -22,4 +23,5 @@ Map<String, dynamic> _$SessionModelToJson(_SessionModel instance) =>
       'email': instance.email,
       'display_name': instance.displayName,
       'expires_at': instance.expiresAt.toIso8601String(),
+      'role': instance.role,
     };
