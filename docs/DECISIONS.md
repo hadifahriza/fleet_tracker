@@ -73,7 +73,7 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 **Decision.** `TrackingRemoteDataSource` is the interface. `WebSocketTrackingDataSource` (`web_socket_channel`) is the real implementation, and `FleetSimulator` is the demo one.
 
-**Consequences.** Switching to MQTT means adding one class and one line in `tracking_providers.dart`. Auto-reconnect with backoff is not implemented yet: a dropped connection shows an error with **Try again**.
+**Consequences.** Switching to MQTT means adding one class and one line in `tracking_providers.dart`. Each `watchPositions()` call is one connection; a drop ends it with `NetworkException`. `TrackingRepositoryImpl` owns the reconnect policy, so it works the same for any transport: it emits one `NetworkFailure`, waits 1 s, 2 s, 4 s … up to 30 s (±20% jitter) and connects again, reading the token afresh. The backoff resets once a connection delivers data. A close code of 1008, 4001 or 4401 means the token was refused and ends the stream as an expired session. While reconnecting, the map keeps the last positions and shows a **Reconnecting…** banner instead of the error panel.
 
 ---
 

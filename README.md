@@ -197,7 +197,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs format check, `fl
 - [x] **F7 Daily report:** distance, active time, stops and average speed per vehicle, with CSV export (built on F6)
 - [x] **Driver mode:** send this device's GPS, with an offline queue in Drift and background location ([ADR-004](docs/DECISIONS.md#adr-004-background-location-foreground-only-in-the-mvp))
 - [x] **Driver destinations:** assigned and own stops, arrival detection, road route to the next stop (OSRM, [ADR-016](docs/DECISIONS.md#adr-016-driver-routes-from-an-osrm-server))
-- [ ] WebSocket auto-reconnect with backoff
+- [x] **Live reconnect:** a dropped WebSocket reconnects with exponential backoff while the map keeps the last positions ([ADR-005](docs/DECISIONS.md#adr-005-realtime-transport-websocket-behind-an-interface))
 - [ ] Admin screen to assign stops to vehicles (drivers read them today; the fleet API or the simulator supplies them)
 - [ ] Optional: GPX/GeoJSON export, time-limited share links
 - [ ] Web build (needs Drift's WASM assets)
