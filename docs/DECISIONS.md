@@ -203,7 +203,7 @@ Every dependency and why it is here. Remove a package together with its row.
 | `flutter_riverpod`, `riverpod_annotation` | all | ADR-001 |
 | `go_router` | presentation | Declarative routing, redirect-based auth guard, tabs that keep state |
 | `flutter_map`, `latlong2` | presentation | ADR-002 |
-| `geolocator` | data | Permission states and current position, wrapped in `GeolocatorLocationSource` |
+| `geolocator` | data | Permission states, current position, and driver mode's background position stream (Android foreground service, iOS background updates), wrapped in `GeolocatorLocationSource` |
 | `web_socket_channel` | data | ADR-005 |
 | `dio` | data | ADR-010. REST: login, vehicles, history. Wrapped in `ApiClient` |
 | `drift`, `drift_flutter` | data | ADR-003. `drift_flutter` opens the DB on every platform |
@@ -226,7 +226,7 @@ Where the brief was unclear, these choices were made and the work continued:
 1. **Flutter version.** The brief says ≥ 3.22. The code uses Dart 3.8+ features (null-aware collection elements, wildcard `_` parameters) and current package versions, so the real minimum is **Flutter 3.38 / Dart 3.10**.
 2. **Scope.** All Priority 1 features (F1–F4) are built. From Priority 2, **F6 (trip/stop detection)** was built first, because the history summary uses it, then **F5 (geofence)**, including the geofence-form widget test from the test minimum, then **F7 (daily report)**, which builds on F6 (ADR-014).
 3. **Navigation.** Four tabs (Map, History, Zones, Settings), the four-tab limit. The daily report (F7) opens full screen from a button on the History tab rather than adding a fifth tab.
-4. **The admin is the primary user** of the MVP. Driver mode (sending GPS) is a separate milestone (ADR-004).
+4. **The admin is the primary user.** Driver mode (sending GPS) was built afterwards as a separate milestone (ADR-004) inside the same app: any signed-in user can start a shift from Settings, with no separate driver role or login. The backend is assumed to accept `POST /vehicles/{id}/positions` idempotently per vehicle and time; with the simulator on, the phone takes over the chosen simulated vehicle instead.
 5. **Vehicle status** is computed on the client with fixed thresholds (3 km/h, 5 min) in `AppConstants`.
 6. **Simulated history** is generated on demand and is deterministic per vehicle and day. It is *not* a recording of what the live simulator showed earlier. It parks vehicles from 22:00 to 05:00 so a 24-hour replay looks like a working day. Vehicles follow real Jakarta roads (ADR-012).
 7. **Languages.** UI in English and Bahasa Indonesia (follows the device). Docs are in English for a wider portfolio audience.
