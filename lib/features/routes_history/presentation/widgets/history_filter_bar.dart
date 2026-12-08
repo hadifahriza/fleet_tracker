@@ -9,6 +9,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../vehicles/vehicles_providers.dart';
 import '../controllers/route_history_controller.dart';
+import 'track_share_menu.dart';
 
 /// Vehicle picker and time range presets.
 class HistoryFilterBar extends ConsumerWidget {
@@ -70,6 +71,8 @@ class HistoryFilterBar extends ConsumerWidget {
                   onPressed: () => context.push(AppRoutes.dailyReport),
                   icon: const Icon(Icons.summarize_outlined),
                 ),
+                const SizedBox(width: AppSpacing.xs),
+                const TrackShareMenu(),
               ],
             ),
             const SizedBox(height: AppSpacing.s),

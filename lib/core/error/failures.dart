@@ -89,6 +89,7 @@ enum ValidationIssue {
   emptyStopName,
   assignDayInPast,
   tooManyStops,
+  emptyTrack,
 }
 
 /// Anything we did not anticipate. Logged, then shown as a generic message.
