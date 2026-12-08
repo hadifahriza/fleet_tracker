@@ -35,6 +35,7 @@ extension FailureMessage on Failure {
       ValidationIssue.polygonSelfIntersecting =>
         l10n.validationPolygonSelfIntersecting,
       ValidationIssue.reportDayInFuture => l10n.validationReportDayInFuture,
+      ValidationIssue.emptyStopName => l10n.validationEmptyStopName,
     },
     UnexpectedFailure() => l10n.errorUnexpected,
   };

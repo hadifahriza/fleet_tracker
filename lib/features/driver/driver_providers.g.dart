@@ -610,3 +610,451 @@ final class UploadBackoffProvider
 }
 
 String _$uploadBackoffHash() => r'2499e8bebe1a3f4ba450f4edda57b09b29987b05';
+
+@ProviderFor(stopsRemoteDataSource)
+final stopsRemoteDataSourceProvider = StopsRemoteDataSourceProvider._();
+
+final class StopsRemoteDataSourceProvider
+    extends
+        $FunctionalProvider<
+          StopsRemoteDataSource,
+          StopsRemoteDataSource,
+          StopsRemoteDataSource
+        >
+    with $Provider<StopsRemoteDataSource> {
+  StopsRemoteDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'stopsRemoteDataSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$stopsRemoteDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<StopsRemoteDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  StopsRemoteDataSource create(Ref ref) {
+    return stopsRemoteDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StopsRemoteDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StopsRemoteDataSource>(value),
+    );
+  }
+}
+
+String _$stopsRemoteDataSourceHash() =>
+    r'26a41a4a3e062a6e624d6b1d5cb4880a1d48d575';
+
+@ProviderFor(itineraryRepository)
+final itineraryRepositoryProvider = ItineraryRepositoryProvider._();
+
+final class ItineraryRepositoryProvider
+    extends
+        $FunctionalProvider<
+          ItineraryRepository,
+          ItineraryRepository,
+          ItineraryRepository
+        >
+    with $Provider<ItineraryRepository> {
+  ItineraryRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'itineraryRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$itineraryRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<ItineraryRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ItineraryRepository create(Ref ref) {
+    return itineraryRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ItineraryRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ItineraryRepository>(value),
+    );
+  }
+}
+
+String _$itineraryRepositoryHash() =>
+    r'e52fbd549fff32aedf28d10fc000270952f17055';
+
+/// Road routing, or null when `ROUTING_URL` is empty (straight lines only).
+/// No auth header: the routing server is not the fleet backend.
+
+@ProviderFor(routingRepository)
+final routingRepositoryProvider = RoutingRepositoryProvider._();
+
+/// Road routing, or null when `ROUTING_URL` is empty (straight lines only).
+/// No auth header: the routing server is not the fleet backend.
+
+final class RoutingRepositoryProvider
+    extends
+        $FunctionalProvider<
+          RoutingRepository?,
+          RoutingRepository?,
+          RoutingRepository?
+        >
+    with $Provider<RoutingRepository?> {
+  /// Road routing, or null when `ROUTING_URL` is empty (straight lines only).
+  /// No auth header: the routing server is not the fleet backend.
+  RoutingRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'routingRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$routingRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<RoutingRepository?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  RoutingRepository? create(Ref ref) {
+    return routingRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RoutingRepository? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RoutingRepository?>(value),
+    );
+  }
+}
+
+String _$routingRepositoryHash() => r'7b635be149d37fa84a25e4e9809873cf3e39350e';
+
+@ProviderFor(getItineraryUseCase)
+final getItineraryUseCaseProvider = GetItineraryUseCaseProvider._();
+
+final class GetItineraryUseCaseProvider
+    extends $FunctionalProvider<GetItinerary, GetItinerary, GetItinerary>
+    with $Provider<GetItinerary> {
+  GetItineraryUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'getItineraryUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$getItineraryUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<GetItinerary> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  GetItinerary create(Ref ref) {
+    return getItineraryUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GetItinerary value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GetItinerary>(value),
+    );
+  }
+}
+
+String _$getItineraryUseCaseHash() =>
+    r'cd113478ccbf39e07d3433a3ea76ef1e91dc0f0c';
+
+@ProviderFor(refreshItineraryUseCase)
+final refreshItineraryUseCaseProvider = RefreshItineraryUseCaseProvider._();
+
+final class RefreshItineraryUseCaseProvider
+    extends
+        $FunctionalProvider<
+          RefreshItinerary,
+          RefreshItinerary,
+          RefreshItinerary
+        >
+    with $Provider<RefreshItinerary> {
+  RefreshItineraryUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'refreshItineraryUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$refreshItineraryUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<RefreshItinerary> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RefreshItinerary create(Ref ref) {
+    return refreshItineraryUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RefreshItinerary value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RefreshItinerary>(value),
+    );
+  }
+}
+
+String _$refreshItineraryUseCaseHash() =>
+    r'a003176dd4191c91e9bca97f4dbd3b3b0207c1f6';
+
+@ProviderFor(addOwnStopUseCase)
+final addOwnStopUseCaseProvider = AddOwnStopUseCaseProvider._();
+
+final class AddOwnStopUseCaseProvider
+    extends $FunctionalProvider<AddOwnStop, AddOwnStop, AddOwnStop>
+    with $Provider<AddOwnStop> {
+  AddOwnStopUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'addOwnStopUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$addOwnStopUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<AddOwnStop> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AddOwnStop create(Ref ref) {
+    return addOwnStopUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AddOwnStop value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AddOwnStop>(value),
+    );
+  }
+}
+
+String _$addOwnStopUseCaseHash() => r'a1dd34ddc52f821f41ad87fc9083954934b2cdc5';
+
+@ProviderFor(removeOwnStopUseCase)
+final removeOwnStopUseCaseProvider = RemoveOwnStopUseCaseProvider._();
+
+final class RemoveOwnStopUseCaseProvider
+    extends $FunctionalProvider<RemoveOwnStop, RemoveOwnStop, RemoveOwnStop>
+    with $Provider<RemoveOwnStop> {
+  RemoveOwnStopUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'removeOwnStopUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$removeOwnStopUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<RemoveOwnStop> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  RemoveOwnStop create(Ref ref) {
+    return removeOwnStopUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RemoveOwnStop value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RemoveOwnStop>(value),
+    );
+  }
+}
+
+String _$removeOwnStopUseCaseHash() =>
+    r'e50523bf13b4a665bad26f788ee35b59706a850d';
+
+@ProviderFor(markArrivedUseCase)
+final markArrivedUseCaseProvider = MarkArrivedUseCaseProvider._();
+
+final class MarkArrivedUseCaseProvider
+    extends $FunctionalProvider<MarkArrived, MarkArrived, MarkArrived>
+    with $Provider<MarkArrived> {
+  MarkArrivedUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'markArrivedUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$markArrivedUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<MarkArrived> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  MarkArrived create(Ref ref) {
+    return markArrivedUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MarkArrived value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MarkArrived>(value),
+    );
+  }
+}
+
+String _$markArrivedUseCaseHash() =>
+    r'493a84adb5a1c0346d51d42451adfd5c5fff74b2';
+
+@ProviderFor(clearItineraryUseCase)
+final clearItineraryUseCaseProvider = ClearItineraryUseCaseProvider._();
+
+final class ClearItineraryUseCaseProvider
+    extends $FunctionalProvider<ClearItinerary, ClearItinerary, ClearItinerary>
+    with $Provider<ClearItinerary> {
+  ClearItineraryUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'clearItineraryUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$clearItineraryUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<ClearItinerary> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ClearItinerary create(Ref ref) {
+    return clearItineraryUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ClearItinerary value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ClearItinerary>(value),
+    );
+  }
+}
+
+String _$clearItineraryUseCaseHash() =>
+    r'4d90a180b965e77ccf65ddb7b6c88440d3f75ce0';
+
+@ProviderFor(planRouteUseCase)
+final planRouteUseCaseProvider = PlanRouteUseCaseProvider._();
+
+final class PlanRouteUseCaseProvider
+    extends $FunctionalProvider<PlanRoute, PlanRoute, PlanRoute>
+    with $Provider<PlanRoute> {
+  PlanRouteUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'planRouteUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$planRouteUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<PlanRoute> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PlanRoute create(Ref ref) {
+    return planRouteUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PlanRoute value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PlanRoute>(value),
+    );
+  }
+}
+
+String _$planRouteUseCaseHash() => r'2ae51697dac782856981a892f47bf0bf2fb70c27';

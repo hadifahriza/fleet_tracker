@@ -13,6 +13,7 @@ class AppConfig {
     required this.apiBaseUrl,
     required this.wsUrl,
     required this.tileUrl,
+    required this.routingUrl,
     required this.demoEmail,
     required this.demoPassword,
     required this.demoDriverEmail,
@@ -30,6 +31,10 @@ class AppConfig {
     tileUrl: const String.fromEnvironment(
       'TILE_URL',
       defaultValue: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    ),
+    routingUrl: const String.fromEnvironment(
+      'ROUTING_URL',
+      defaultValue: 'https://router.project-osrm.org',
     ),
     demoEmail: const String.fromEnvironment(
       'DEMO_EMAIL',
@@ -68,6 +73,10 @@ class AppConfig {
 
   /// Empty disables the tile layer (used by tests to avoid network calls).
   final String tileUrl;
+
+  /// OSRM server for the driver's route to the next destination. Empty
+  /// means straight lines only, and no position leaves the app for routing.
+  final String routingUrl;
   final String demoEmail;
   final String demoPassword;
   final String demoDriverEmail;
@@ -83,11 +92,13 @@ class AppConfig {
     AppFlavor? flavor,
     String? tileUrl,
     String? apiBaseUrl,
+    String? routingUrl,
   }) => AppConfig(
     flavor: flavor ?? this.flavor,
     apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
     wsUrl: wsUrl,
     tileUrl: tileUrl ?? this.tileUrl,
+    routingUrl: routingUrl ?? this.routingUrl,
     demoEmail: demoEmail,
     demoPassword: demoPassword,
     demoDriverEmail: demoDriverEmail,

@@ -33,9 +33,10 @@ class InMemoryAuthLocalDataSource extends AuthLocalDataSource {
   Future<void> clear() async => stored = null;
 }
 
-/// Config for tests: no tile layer (no network), demo login.
+/// Config for tests: no tile layer or routing server (no network), demo login.
 final testConfig = AppConfig.fromEnvironment().copyWith(
   tileUrl: '',
+  routingUrl: '',
   apiBaseUrl: '',
 );
 

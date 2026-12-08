@@ -92,6 +92,26 @@ class QueuedPositions extends Table {
   ];
 }
 
+/// Driver mode's destinations for the running shift: stops assigned by the
+/// fleet (refreshed from the server) and the driver's own. Cleared when the
+/// shift ends.
+@DataClassName('ItineraryStopRow')
+class ItineraryStops extends Table {
+  /// `a:<server id>` (assigned) or `o:<local id>` (the driver's own).
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  RealColumn get latitude => real()();
+  RealColumn get longitude => real()();
+  BoolColumn get isOwn => boolean()();
+
+  /// Server order for assigned stops; creation order for own stops.
+  IntColumn get sortOrder => integer()();
+  DateTimeColumn get arrivedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// The app's single SQLite database (via Drift). See docs/DECISIONS.md
 /// ADR-003 for why Drift over Hive/Isar/shared_preferences.
 @DriftDatabase(
@@ -101,6 +121,7 @@ class QueuedPositions extends Table {
     Geofences,
     GeofenceEvents,
     QueuedPositions,
+    ItineraryStops,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -111,8 +132,9 @@ class AppDatabase extends _$AppDatabase {
   /// v1: position cache and settings (MVP).
   /// v2: geofences and geofence events (F5).
   /// v3: driver mode's offline upload queue.
+  /// v4: driver mode's destinations.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -124,6 +146,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await m.createTable(queuedPositions);
+      }
+      if (from < 4) {
+        await m.createTable(itineraryStops);
       }
     },
   );

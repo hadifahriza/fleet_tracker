@@ -86,6 +86,7 @@ enum ValidationIssue {
   polygonTooFewVertices,
   polygonSelfIntersecting,
   reportDayInFuture,
+  emptyStopName,
 }
 
 /// Anything we did not anticipate. Logged, then shown as a generic message.
