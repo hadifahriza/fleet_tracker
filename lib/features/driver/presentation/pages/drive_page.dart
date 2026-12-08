@@ -10,8 +10,11 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../tracking/presentation/location_flow.dart';
 import '../../../vehicles/vehicles_providers.dart';
+import '../controllers/driver_itinerary_controller.dart';
 import '../controllers/driver_mode_controller.dart';
 import '../driver_flow.dart';
+import '../widgets/destination_list.dart';
+import '../widgets/itinerary_map.dart';
 
 /// The driver app while on shift: which vehicle this phone reports as, what
 /// it has sent, any problem, and End shift. Settings is the only other
@@ -36,34 +39,55 @@ class DrivePage extends ConsumerWidget {
       ),
       body: driver.shift == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.l),
-              children: [
-                _ShiftCard(driver),
-                _UploadStatus(driver),
-                const _ForegroundOnly(),
-                if (driver.locationFailure case final failure?)
-                  _Problem(
-                    icon: Icons.location_off_outlined,
-                    failure: failure,
-                    onTap: () => showLocationFailure(context, failure),
+          : LayoutBuilder(
+              builder: (context, constraints) => Column(
+                children: [
+                  // Map on top, the list under it scrolls.
+                  SizedBox(
+                    height: constraints.maxHeight * 0.4,
+                    child: const ItineraryMap(),
                   ),
-                if (driver.uploadFailure case final failure?)
-                  _Problem(
-                    icon: Icons.cloud_off_outlined,
-                    failure: failure,
-                    detail: l10n.driverRetrying,
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: () =>
+                          ref.read(driverItineraryProvider.notifier).refresh(),
+                      child: ListView(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.l),
+                        children: [
+                          _ShiftCard(driver),
+                          const NextDestinationCard(),
+                          const DestinationList(),
+                          const Divider(height: AppSpacing.l),
+                          _UploadStatus(driver),
+                          const _ForegroundOnly(),
+                          if (driver.locationFailure case final failure?)
+                            _Problem(
+                              icon: Icons.location_off_outlined,
+                              failure: failure,
+                              onTap: () =>
+                                  showLocationFailure(context, failure),
+                            ),
+                          if (driver.uploadFailure case final failure?)
+                            _Problem(
+                              icon: Icons.cloud_off_outlined,
+                              failure: failure,
+                              detail: l10n.driverRetrying,
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.all(AppSpacing.m),
+                            child: OutlinedButton.icon(
+                              key: const Key('driver-end'),
+                              onPressed: () => _end(context, ref),
+                              icon: const Icon(Icons.stop_rounded),
+                              label: Text(l10n.driverEnd),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.m),
-                  child: OutlinedButton.icon(
-                    key: const Key('driver-end'),
-                    onPressed: () => _end(context, ref),
-                    icon: const Icon(Icons.stop_rounded),
-                    label: Text(l10n.driverEnd),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
     );
   }

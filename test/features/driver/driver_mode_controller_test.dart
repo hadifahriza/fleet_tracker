@@ -29,6 +29,7 @@ void main() {
   late FakeQueue queue;
   late FakeUpload upload;
   late FakeShifts shifts;
+  late FakeItinerary itinerary;
   late FakeDriverLocation gps;
   late DateTime now;
 
@@ -36,6 +37,7 @@ void main() {
     queue = FakeQueue();
     upload = FakeUpload();
     shifts = FakeShifts();
+    itinerary = FakeItinerary();
     gps = FakeDriverLocation();
     now = t0;
   });
@@ -46,6 +48,7 @@ void main() {
         positionQueueRepositoryProvider.overrideWithValue(queue),
         positionUploadRepositoryProvider.overrideWithValue(upload),
         driverShiftRepositoryProvider.overrideWithValue(shifts),
+        itineraryRepositoryProvider.overrideWithValue(itinerary),
         driverLocationRepositoryProvider.overrideWithValue(gps),
         clockProvider.overrideWithValue(() => now),
         uploadBackoffProvider.overrideWithValue(

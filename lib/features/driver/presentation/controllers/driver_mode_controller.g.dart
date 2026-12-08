@@ -80,7 +80,7 @@ final class DriverModeProvider
   }
 }
 
-String _$driverModeHash() => r'94c89c5ee45b89513f18ea5899731fb7227f9471';
+String _$driverModeHash() => r'34984492e2dc508e303a83780d46edb1d8aaa5bc';
 
 /// Runs driver mode: records GPS while on shift and sends the queue.
 ///

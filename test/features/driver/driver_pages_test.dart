@@ -2,6 +2,8 @@ import 'package:fleet_tracker/core/error/failures.dart';
 import 'package:fleet_tracker/core/utils/geo.dart';
 import 'package:fleet_tracker/features/auth/auth_providers.dart';
 import 'package:fleet_tracker/features/auth/domain/entities/user_session.dart';
+import 'package:fleet_tracker/features/driver/domain/entities/destination.dart';
+import 'package:fleet_tracker/features/driver/domain/entities/device_fix.dart';
 import 'package:fleet_tracker/features/driver/domain/entities/driver_shift.dart';
 import 'package:fleet_tracker/features/driver/driver_providers.dart';
 import 'package:fleet_tracker/features/driver/presentation/pages/drive_page.dart';
@@ -41,6 +43,7 @@ void main() {
   late FakeQueue queue;
   late FakeUpload upload;
   late FakeShifts shifts;
+  late FakeItinerary itinerary;
   late FakeDriverLocation gps;
   late FakeDeviceLocation device;
 
@@ -48,6 +51,7 @@ void main() {
     queue = FakeQueue();
     upload = FakeUpload();
     shifts = FakeShifts();
+    itinerary = FakeItinerary();
     gps = FakeDriverLocation();
     device = FakeDeviceLocation();
   });
@@ -68,6 +72,7 @@ void main() {
           positionQueueRepositoryProvider.overrideWithValue(queue),
           positionUploadRepositoryProvider.overrideWithValue(upload),
           driverShiftRepositoryProvider.overrideWithValue(shifts),
+          itineraryRepositoryProvider.overrideWithValue(itinerary),
           driverLocationRepositoryProvider.overrideWithValue(gps),
           deviceLocationRepositoryProvider.overrideWithValue(device),
           vehicleListProvider.overrideWith((ref) async => [truck, van]),
@@ -194,6 +199,118 @@ void main() {
       expect(shifts.stored, isNull);
       await tester.tap(find.text('Open settings'));
       expect(device.openedSettings, isTrue);
+      await unmount(tester);
+    });
+  });
+
+  group('DrivePage destinations', () {
+    const origin = GeoPoint(-6.2, 106.8);
+    final pasar = offsetKm(origin, 1, 0);
+    final gudang = offsetKm(origin, 2, 0);
+
+    setUp(() {
+      shifts.stored = DriverShift(vehicleId: truck.id, startedAt: t0);
+      itinerary.assigned = [
+        AssignedStop(id: 'A', name: 'Pasar Baru', point: pasar),
+        AssignedStop(id: 'B', name: 'Gudang Timur', point: gudang),
+      ];
+    });
+
+    Future<void> fixAt(WidgetTester tester, GeoPoint p) async {
+      gps.controller.add(
+        Right(
+          DeviceFix(
+            point: p,
+            accuracyMeters: 5,
+            recordedAt: DateTime.now(),
+            speedKmh: 0,
+            headingDeg: 0,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('lists every destination with its coordinates', (tester) async {
+      await pump(tester, const DrivePage(), session: driverSession);
+
+      expect(find.text('Next: Pasar Baru'), findsOneWidget);
+      expect(find.text('Destinations · 0 of 2 done'), findsOneWidget);
+      expect(find.text('Gudang Timur'), findsOneWidget);
+      expect(
+        find.textContaining(
+          '${gudang.latitude.toStringAsFixed(6)}, '
+          '${gudang.longitude.toStringAsFixed(6)}',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Waiting for GPS to plan the route.'), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('shows the route to the next stop once there is a fix', (
+      tester,
+    ) async {
+      await pump(tester, const DrivePage(), session: driverSession);
+      await fixAt(tester, origin);
+
+      // No routing server in tests: a straight line with an estimate.
+      expect(find.textContaining('in a straight line'), findsOneWidget);
+      expect(find.byKey(const Key('driver-position')), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('Arrived moves on to the next destination', (tester) async {
+      await pump(tester, const DrivePage(), session: driverSession);
+
+      await tester.tap(find.byKey(const Key('driver-arrived')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Next: Gudang Timur'), findsOneWidget);
+      expect(find.text('Destinations · 1 of 2 done'), findsOneWidget);
+      expect(find.textContaining('Arrived at'), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('the driver adds a stop of their own, then removes it', (
+      tester,
+    ) async {
+      await pump(tester, const DrivePage(), session: driverSession);
+
+      await tester.ensureVisible(find.byKey(const Key('driver-add-stop')));
+      await tester.tap(find.byKey(const Key('driver-add-stop')));
+      await tester.pumpAndSettle();
+      expect(find.text('Add a stop'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('stop-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('Give the stop a name.'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('stop-name')), 'Lunch');
+      await tester.tap(find.byKey(const Key('stop-save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add a stop'), findsNothing);
+      expect(find.text('Lunch'), findsOneWidget);
+      expect(find.textContaining('Your stop'), findsOneWidget);
+      expect(itinerary.stored.last.isOwn, isTrue);
+
+      await tester.ensureVisible(find.byTooltip('Remove stop'));
+      await tester.tap(find.byTooltip('Remove stop'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lunch'), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('says when there is nothing to visit', (tester) async {
+      itinerary.assigned = const [];
+      await pump(tester, const DrivePage(), session: driverSession);
+      expect(
+        find.text(
+          'No destinations for this shift yet. Add your own with Add stop.',
+        ),
+        findsOneWidget,
+      );
       await unmount(tester);
     });
   });

@@ -87,10 +87,12 @@ void main() {
 
   group('appGate', () {
     late FakeShifts shifts;
+    late FakeItinerary itinerary;
     late FakeDriverLocation gps;
 
     setUp(() {
       shifts = FakeShifts();
+      itinerary = FakeItinerary();
       gps = FakeDriverLocation();
     });
 
@@ -100,6 +102,7 @@ void main() {
         positionQueueRepositoryProvider.overrideWithValue(FakeQueue()),
         positionUploadRepositoryProvider.overrideWithValue(FakeUpload()),
         driverShiftRepositoryProvider.overrideWithValue(shifts),
+        itineraryRepositoryProvider.overrideWithValue(itinerary),
         driverLocationRepositoryProvider.overrideWithValue(gps),
       ],
     );
