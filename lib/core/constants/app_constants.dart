@@ -62,6 +62,13 @@ abstract final class AppConstants {
   /// samples are dropped, so a phone offline for weeks cannot fill its disk.
   static const int driverQueueLimit = 7 * 24 * 120;
 
+  /// Wait before the first live-map reconnect; doubles on each failure.
+  /// Short, because an admin is looking at the map right now.
+  static const Duration realtimeReconnectBase = Duration(seconds: 1);
+
+  /// Longest wait between live-map reconnects.
+  static const Duration realtimeReconnectMax = Duration(seconds: 30);
+
   /// Wait before the first upload retry; doubles on each failure.
   static const Duration uploadRetryBase = Duration(seconds: 5);
 
