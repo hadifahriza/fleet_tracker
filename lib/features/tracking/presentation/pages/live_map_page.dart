@@ -155,6 +155,12 @@ class _FleetStateOverlay extends ConsumerWidget {
     }
 
     final Widget? panel = switch (fleet) {
+      // The connection dropped after the map had data: keep the last
+      // positions on screen while the repository reconnects by itself.
+      AsyncValue(error: NetworkFailure(), hasValue: true) => const Align(
+        alignment: Alignment.bottomCenter,
+        child: _ReconnectingBanner(),
+      ),
       AsyncValue(:final Object error) when error is! SessionExpiredFailure =>
         StatusPanel(
           icon: Icons.wifi_off_rounded,
@@ -182,6 +188,34 @@ class _FleetStateOverlay extends ConsumerWidget {
     };
     if (panel == null) return const SizedBox.shrink();
     return Padding(padding: const EdgeInsets.all(AppSpacing.l), child: panel);
+  }
+}
+
+class _ReconnectingBanner extends StatelessWidget {
+  const _ReconnectingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.m,
+          vertical: AppSpacing.s,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: AppSpacing.s),
+            Flexible(child: Text(l10n.mapReconnecting)),
+          ],
+        ),
+      ),
+    );
   }
 }
 

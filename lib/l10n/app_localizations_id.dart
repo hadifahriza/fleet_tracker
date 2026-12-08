@@ -73,6 +73,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get mapConnecting => 'Menghubungkan ke armada…';
 
   @override
+  String get mapReconnecting => 'Koneksi terputus. Menghubungkan ulang…';
+
+  @override
   String get mapEmptyTitle => 'Belum ada kendaraan yang melapor';
 
   @override

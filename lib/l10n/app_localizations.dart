@@ -212,6 +212,12 @@ abstract class AppLocalizations {
   /// **'Connecting to your fleet…'**
   String get mapConnecting;
 
+  /// No description provided for @mapReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost. Reconnecting…'**
+  String get mapReconnecting;
+
   /// No description provided for @mapEmptyTitle.
   ///
   /// In en, this message translates to:

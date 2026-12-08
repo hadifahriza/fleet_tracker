@@ -23,6 +23,7 @@
   "vehicleMarkerLabel": "{name}, {status}",
 
   "mapConnecting": "Menghubungkan ke armada…",
+  "mapReconnecting": "Koneksi terputus. Menghubungkan ulang…",
   "mapEmptyTitle": "Belum ada kendaraan yang melapor",
   "mapEmptyBody": "Kendaraan muncul di peta begitu mengirim posisi pertamanya.",
   "myLocation": "Tampilkan lokasi saya",
