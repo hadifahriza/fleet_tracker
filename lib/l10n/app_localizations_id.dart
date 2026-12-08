@@ -531,6 +531,59 @@ class AppLocalizationsId extends AppLocalizations {
   String get exportCsv => 'Ekspor CSV';
 
   @override
+  String get trackShareMenu => 'Ekspor atau bagikan rute ini';
+
+  @override
+  String get exportGpx => 'Ekspor GPX';
+
+  @override
+  String get exportGeoJson => 'Ekspor GeoJSON';
+
+  @override
+  String get createShareLink => 'Buat tautan berbagi…';
+
+  @override
+  String get shareLinkValidityTitle => 'Tautan berlaku selama';
+
+  @override
+  String get shareLinkOneHour => '1 jam';
+
+  @override
+  String get shareLinkOneDay => '24 jam';
+
+  @override
+  String get shareLinkSevenDays => '7 hari';
+
+  @override
+  String get shareLinkReadyTitle => 'Tautan siap dibagikan';
+
+  @override
+  String shareLinkExpires(String time) {
+    return 'Siapa pun yang punya tautan ini bisa melihat rute ini sampai $time.';
+  }
+
+  @override
+  String shareLinkMessage(String vehicle, String url, String time) {
+    return 'Rute $vehicle: $url (berlaku sampai $time)';
+  }
+
+  @override
+  String get copyLink => 'Salin';
+
+  @override
+  String get linkCopied => 'Tautan disalin';
+
+  @override
+  String get share => 'Bagikan';
+
+  @override
+  String get close => 'Tutup';
+
+  @override
+  String get validationEmptyTrack =>
+      'Tidak ada rute untuk diekspor pada waktu ini.';
+
+  @override
   String durationMinutes(int minutes) {
     return '$minutes mnt';
   }

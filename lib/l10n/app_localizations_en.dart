@@ -559,6 +559,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportCsv => 'Export CSV';
 
   @override
+  String get trackShareMenu => 'Export or share this route';
+
+  @override
+  String get exportGpx => 'Export GPX';
+
+  @override
+  String get exportGeoJson => 'Export GeoJSON';
+
+  @override
+  String get createShareLink => 'Create share link…';
+
+  @override
+  String get shareLinkValidityTitle => 'Link works for';
+
+  @override
+  String get shareLinkOneHour => '1 hour';
+
+  @override
+  String get shareLinkOneDay => '24 hours';
+
+  @override
+  String get shareLinkSevenDays => '7 days';
+
+  @override
+  String get shareLinkReadyTitle => 'Share link ready';
+
+  @override
+  String shareLinkExpires(String time) {
+    return 'Anyone with this link can see this route until $time.';
+  }
+
+  @override
+  String shareLinkMessage(String vehicle, String url, String time) {
+    return '$vehicle route: $url (valid until $time)';
+  }
+
+  @override
+  String get copyLink => 'Copy';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get validationEmptyTrack =>
+      'There is no route to export for this time.';
+
+  @override
   String durationMinutes(int minutes) {
     return '$minutes min';
   }

@@ -240,6 +240,22 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ---
 
+## ADR-018: Track export as GPX and GeoJSON; share links made by the server
+
+**Context.** Admins asked to take a route out of the app: into Google Earth or a GIS tool, or to someone without an account (a customer waiting for a delivery, an insurer after an incident).
+
+**Decision.** Two features on the history screen. *Export* writes the route on screen as GPX 1.1 or GeoJSON and hands it to the share sheet, like the CSV report (ADR-014). *Share links* ask the fleet server (`POST /vehicles/{id}/share-links`) for a read-only link to one vehicle and range that expires after 1 hour, 24 hours or 7 days, and share the URL. Share links are offered only with a fleet server and the simulator off.
+
+**Why not the alternatives?**
+- *KML as well:* Google Earth and most GIS tools open GPX, and GeoJSON covers web maps and scripts. A third format adds tests, not reach.
+- *Links built by the app (for example the track encoded in the URL, or a file on a public bucket):* the app cannot make a link stop working, and a route is location data. Only a server can enforce the expiry and revoke a link.
+- *Any lifetime the admin types:* forgotten links should not live for months. Three fixed choices cover "now", "today" and "this week".
+- *Fake links in the demo:* the simulator has no page to link to. A link that opens nothing is worse than no button.
+
+**Consequences.** Exports are written on the device and never leave it except through the share sheet. Share links need the backend to host the page, enforce `expires_at`, and ideally let admins revoke a link; none of that is in this repository. In the demo, the share link option is hidden.
+
+---
+
 ## Package register
 
 Every dependency and why it is here. Remove a package together with its row.
@@ -257,7 +273,7 @@ Every dependency and why it is here. Remove a package together with its row.
 | `freezed_annotation`, `json_annotation` | data | Immutable DTOs + JSON |
 | `fpdart` | domain | ADR-006 (`Either`, `Unit`). A pure-Dart utility, allowed in the domain |
 | `intl`, `flutter_localizations` | presentation | Localization and number/date formatting |
-| `share_plus` | data | F7 CSV export: the system share sheet (mail, chat, Drive, Save to Files; the Windows share dialog). Wrapped in `ReportFileSharer` |
+| `share_plus` | data | F7 CSV export, GPX/GeoJSON export and share links: the system share sheet (mail, chat, Drive, Save to Files; the Windows share dialog). Wrapped in `FileSharer` |
 | `path_provider` | data | Temporary directory for the exported CSV. Already in the build through `drift_flutter`; listed because we now import it directly |
 | dev: `build_runner`, `riverpod_generator`, `freezed`, `json_serializable`, `drift_dev` | — | Code generation |
 | dev: `mocktail` | — | Mocks without codegen |

@@ -38,6 +38,7 @@ extension FailureMessage on Failure {
       ValidationIssue.reportDayInFuture => l10n.validationReportDayInFuture,
       ValidationIssue.emptyStopName => l10n.validationEmptyStopName,
       ValidationIssue.assignDayInPast => l10n.validationAssignDayInPast,
+      ValidationIssue.emptyTrack => l10n.validationEmptyTrack,
       ValidationIssue.tooManyStops => l10n.validationTooManyStops(
         AppConstants.maxStopsPerRound,
       ),

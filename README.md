@@ -5,7 +5,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.38-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.10-0175C2?logo=dart)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/tests-344%20passing-2DA44E)
+![Tests](https://img.shields.io/badge/tests-394%20passing-2DA44E)
 <!-- After pushing to GitHub, add the live CI badge:
 ![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg) -->
 
@@ -30,6 +30,7 @@ Also included:
 - **Geofencing (F5):** draw circle or polygon zones in the Zones tab. Vehicles entering or leaving a zone trigger one event per crossing, shown on the map and logged under Today. A 25 m buffer at the edge stops GPS jitter from firing repeated events.
 - **Trip and stop detection (F6):** a pure-Dart algorithm with tests. Its output feeds the replay summary and the daily report.
 - **Daily report (F7):** distance, active time, trips, stops and average speed for every vehicle on any of the last 90 days, with fleet totals. Tap a vehicle to replay its day, or export the report as CSV through the share sheet. Opens from the History tab.
+- **Export and share a route:** from the History tab, export the route on screen as **GPX** (Google Earth, OsmAnd, Strava, QGIS) or **GeoJSON** (web maps, GIS, scripts) through the share sheet. With a fleet server, create a **share link** that stops working after 1 hour, 24 hours or 7 days, for someone without an account. (Share links need the server, so the demo hides them.)
 - **Admins and drivers:** two kinds of account, each with its own sign in and its own app. Admins get the map, history, report, zones and fleet settings. Drivers sign in from **Sign in as driver**, choose their vehicle from a searchable list, and see only their shift. The server's role decides which app opens, and an account used on the wrong sign in is turned away.
 - **Driver mode:** turns a phone into a vehicle's tracker for the length of a shift. GPS fixes are thinned on the device, queued in Drift and uploaded in batches, so nothing is lost offline or after a restart, and failed uploads retry with backoff. On Android and iOS it keeps sending in the background (a foreground-service notification on Android, the blue indicator on iOS), only while on shift and only after its own explanation. With the simulator on, the phone takes over that vehicle on the live map.
 - **Destinations and route (driver):** the drive screen shows a map with the driver's position, every destination of the shift (numbered, ticked when reached) and the road route to the next one, with distance and time. Below it, the next stop and the full list with coordinates. Stops come from the fleet (planned by an admin with **Assign stops**, or in the demo a delivery round from the simulator); drivers can add their own on a map. Arrival is detected from GPS within 75 m, and the route is planned again when the driver strays. Routing uses an OSRM server; without one it falls back to a straight line.
@@ -178,15 +179,15 @@ integration_test/    # login → live map flow; screenshot generator
 ## Running tests
 
 ```bash
-flutter test                                   # 344 unit + widget tests
+flutter test                                   # 394 unit + widget tests
 flutter test integration_test -d <device-id>   # end-to-end login → live map
 ```
 
 Coverage of the test suite:
 
-- **Unit:** every use case, the trip-detection algorithm (with sample tracks), replay interpolation, geofence containment and enter/exit detection, the daily report totals, CSV encoding (quoting, formula injection), sign in by role (wrong account type, unknown roles), driver-mode GPS thinning, queue flushing and upload backoff, the driver-mode controller (restore, record, retry), destinations (next stop, arrival radius, when to plan again, straight-line fallback, the itinerary controller), OSRM and stops parsing, the simulator's delivery rounds and assigned rounds, stop assignment (past days, unnamed stops, the daily limit, reordering), live-stream reconnect and backoff, the simulator, DTO parsing, repository error mapping and the Dio API client (auth header, status and timeout mapping).
+- **Unit:** every use case, the trip-detection algorithm (with sample tracks), replay interpolation, geofence containment and enter/exit detection, the daily report totals, CSV encoding (quoting, formula injection), GPX and GeoJSON encoding, share link parsing, sign in by role (wrong account type, unknown roles), driver-mode GPS thinning, queue flushing and upload backoff, the driver-mode controller (restore, record, retry), destinations (next stop, arrival radius, when to plan again, straight-line fallback, the itinerary controller), OSRM and stops parsing, the simulator's delivery rounds and assigned rounds, stop assignment (past days, unnamed stops, the daily limit, reordering), live-stream reconnect and backoff, the simulator, DTO parsing, repository error mapping and the Dio API client (auth header, status and timeout mapping).
 - **Database:** Drift storage for zones, events, the driver's shift, the upload queue and the destinations on in-memory SQLite, including the migrations up to v4.
-- **Widget:** the vehicle detail sheet (contents, swipe to dismiss), the live map (500 markers, tap to open, empty and error states), the admin and driver sign in (wrong account type, vehicle search by plate), the geofence form and Zones tab, the daily report screen (day navigation, error and empty states, export, tap to replay), the stop editor (add on the map, remove, save, day change, unsaved changes, load and save errors), and the drive screen (starting with and without background access, blocked location, upload problems, Send now, End shift, destinations with coordinates, the route, Arrived, adding and removing own stops).
+- **Widget:** the vehicle detail sheet (contents, swipe to dismiss), the live map (500 markers, tap to open, empty and error states), the admin and driver sign in (wrong account type, vehicle search by plate), the geofence form and Zones tab, the daily report screen (day navigation, error and empty states, export, tap to replay), the route export and share link menu, the stop editor (add on the map, remove, save, day change, unsaved changes, load and save errors), and the drive screen (starting with and without background access, blocked location, upload problems, Send now, End shift, destinations with coordinates, the route, Arrived, adding and removing own stops).
 - **Routing:** which screens each role may reach, and both roles end to end through the real router (admin tabs; driver sign in → vehicle → drive screen → end shift → sign out).
 - **Architecture:** the domain layer stays free of Flutter, network and database imports.
 
@@ -201,7 +202,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs format check, `fl
 - [x] **Driver destinations:** assigned and own stops, arrival detection, road route to the next stop (OSRM, [ADR-016](docs/DECISIONS.md#adr-016-driver-routes-from-an-osrm-server))
 - [x] **Live reconnect:** a dropped WebSocket reconnects with exponential backoff while the map keeps the last positions ([ADR-005](docs/DECISIONS.md#adr-005-realtime-transport-websocket-behind-an-interface))
 - [x] **Assign stops:** admin screen to plan a vehicle's stops for a day, which its driver receives ([ADR-017](docs/DECISIONS.md#adr-017-admins-assign-stops-through-the-endpoint-drivers-read))
-- [ ] Optional: GPX/GeoJSON export, time-limited share links
+- [x] **Route export and share links:** GPX and GeoJSON export, and time-limited links made by the fleet server ([ADR-018](docs/DECISIONS.md#adr-018-track-export-as-gpx-and-geojson-share-links-made-by-the-server))
 
 ## Contributing and license
 

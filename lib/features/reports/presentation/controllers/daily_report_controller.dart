@@ -2,8 +2,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/core_providers.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/utils/share_anchor.dart';
 import '../../domain/entities/daily_report.dart';
-import '../../domain/repositories/report_export_repository.dart';
 import '../../reports_providers.dart';
 
 part 'daily_report_controller.g.dart';

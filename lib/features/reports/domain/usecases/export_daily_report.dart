@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/utils/share_anchor.dart';
 import '../entities/daily_report.dart';
 import '../repositories/report_export_repository.dart';
 

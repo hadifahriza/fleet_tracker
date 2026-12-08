@@ -1,9 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/core_providers.dart';
+import '../../core/sharing/file_sharer.dart';
 import '../routes_history/routes_history_providers.dart';
 import '../vehicles/vehicles_providers.dart';
-import 'data/datasources/report_file_sharer.dart';
+
 import 'data/repositories/report_export_repository_impl.dart';
 import 'domain/repositories/report_export_repository.dart';
 import 'domain/usecases/build_daily_report.dart';
@@ -24,7 +25,7 @@ BuildDailyReport buildDailyReportUseCase(Ref ref) => BuildDailyReport(
 
 @Riverpod(keepAlive: true)
 ReportExportRepository reportExportRepository(Ref ref) =>
-    ReportExportRepositoryImpl(ReportFileSharer());
+    ReportExportRepositoryImpl(FileSharer());
 
 @Riverpod(keepAlive: true)
 ExportDailyReport exportDailyReportUseCase(Ref ref) =>

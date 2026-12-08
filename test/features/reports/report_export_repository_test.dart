@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:fleet_tracker/core/error/failures.dart';
-import 'package:fleet_tracker/features/reports/data/datasources/report_file_sharer.dart';
+import 'package:fleet_tracker/core/sharing/file_sharer.dart';
 import 'package:fleet_tracker/features/reports/data/repositories/report_export_repository_impl.dart';
 import 'package:fleet_tracker/features/reports/domain/entities/daily_report.dart';
 import 'package:fleet_tracker/features/routes_history/domain/entities/trip.dart';
@@ -41,7 +41,7 @@ void main() {
     temp = await Directory.systemTemp.createTemp('report_export_test');
     share = MockSharePlus();
     repo = ReportExportRepositoryImpl(
-      ReportFileSharer(tempDirectory: () async => temp, share: share),
+      FileSharer(tempDirectory: () async => temp, share: share),
     );
   });
   tearDown(() => temp.delete(recursive: true));

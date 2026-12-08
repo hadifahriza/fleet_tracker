@@ -246,3 +246,245 @@ final class ApplyRetentionPolicyUseCaseProvider
 
 String _$applyRetentionPolicyUseCaseHash() =>
     r'9ba94ca69da2457898adbd5df9a53c6a76bfc8fd';
+
+@ProviderFor(fileSharer)
+final fileSharerProvider = FileSharerProvider._();
+
+final class FileSharerProvider
+    extends $FunctionalProvider<FileSharer, FileSharer, FileSharer>
+    with $Provider<FileSharer> {
+  FileSharerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'fileSharerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$fileSharerHash();
+
+  @$internal
+  @override
+  $ProviderElement<FileSharer> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  FileSharer create(Ref ref) {
+    return fileSharer(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FileSharer value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FileSharer>(value),
+    );
+  }
+}
+
+String _$fileSharerHash() => r'4649b25085a6441a9d1fa56510982d823c840034';
+
+@ProviderFor(exportTrackUseCase)
+final exportTrackUseCaseProvider = ExportTrackUseCaseProvider._();
+
+final class ExportTrackUseCaseProvider
+    extends $FunctionalProvider<ExportTrack, ExportTrack, ExportTrack>
+    with $Provider<ExportTrack> {
+  ExportTrackUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'exportTrackUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$exportTrackUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<ExportTrack> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ExportTrack create(Ref ref) {
+    return exportTrackUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ExportTrack value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ExportTrack>(value),
+    );
+  }
+}
+
+String _$exportTrackUseCaseHash() =>
+    r'a4fa6587d2f7c01045c2393588b74385c1576796';
+
+/// Share links need the fleet server, which hosts the page a link opens.
+/// Null with the simulator on (the server would show different data from
+/// the simulated history on screen) or without an API.
+
+@ProviderFor(shareLinkRepository)
+final shareLinkRepositoryProvider = ShareLinkRepositoryProvider._();
+
+/// Share links need the fleet server, which hosts the page a link opens.
+/// Null with the simulator on (the server would show different data from
+/// the simulated history on screen) or without an API.
+
+final class ShareLinkRepositoryProvider
+    extends
+        $FunctionalProvider<
+          ShareLinkRepository?,
+          ShareLinkRepository?,
+          ShareLinkRepository?
+        >
+    with $Provider<ShareLinkRepository?> {
+  /// Share links need the fleet server, which hosts the page a link opens.
+  /// Null with the simulator on (the server would show different data from
+  /// the simulated history on screen) or without an API.
+  ShareLinkRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shareLinkRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$shareLinkRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<ShareLinkRepository?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ShareLinkRepository? create(Ref ref) {
+    return shareLinkRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ShareLinkRepository? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ShareLinkRepository?>(value),
+    );
+  }
+}
+
+String _$shareLinkRepositoryHash() =>
+    r'58d9361558541c9f384086a482d3652d08c0d0b0';
+
+/// Null when share links are unavailable (see [shareLinkRepository]).
+
+@ProviderFor(createShareLinkUseCase)
+final createShareLinkUseCaseProvider = CreateShareLinkUseCaseProvider._();
+
+/// Null when share links are unavailable (see [shareLinkRepository]).
+
+final class CreateShareLinkUseCaseProvider
+    extends
+        $FunctionalProvider<
+          CreateShareLink?,
+          CreateShareLink?,
+          CreateShareLink?
+        >
+    with $Provider<CreateShareLink?> {
+  /// Null when share links are unavailable (see [shareLinkRepository]).
+  CreateShareLinkUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'createShareLinkUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$createShareLinkUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<CreateShareLink?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CreateShareLink? create(Ref ref) {
+    return createShareLinkUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CreateShareLink? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CreateShareLink?>(value),
+    );
+  }
+}
+
+String _$createShareLinkUseCaseHash() =>
+    r'499f5e7befae34529dc56610d27cce58f8ae4c8a';
+
+@ProviderFor(shareLinkMessageUseCase)
+final shareLinkMessageUseCaseProvider = ShareLinkMessageUseCaseProvider._();
+
+final class ShareLinkMessageUseCaseProvider
+    extends
+        $FunctionalProvider<
+          ShareLinkMessage?,
+          ShareLinkMessage?,
+          ShareLinkMessage?
+        >
+    with $Provider<ShareLinkMessage?> {
+  ShareLinkMessageUseCaseProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'shareLinkMessageUseCaseProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$shareLinkMessageUseCaseHash();
+
+  @$internal
+  @override
+  $ProviderElement<ShareLinkMessage?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ShareLinkMessage? create(Ref ref) {
+    return shareLinkMessageUseCase(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ShareLinkMessage? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ShareLinkMessage?>(value),
+    );
+  }
+}
+
+String _$shareLinkMessageUseCaseHash() =>
+    r'ddf4edf18f63f1269dd110c2b7858daf7051e041';

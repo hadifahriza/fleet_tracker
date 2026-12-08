@@ -1004,6 +1004,102 @@ abstract class AppLocalizations {
   /// **'Export CSV'**
   String get exportCsv;
 
+  /// No description provided for @trackShareMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export or share this route'**
+  String get trackShareMenu;
+
+  /// No description provided for @exportGpx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GPX'**
+  String get exportGpx;
+
+  /// No description provided for @exportGeoJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GeoJSON'**
+  String get exportGeoJson;
+
+  /// No description provided for @createShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create share link…'**
+  String get createShareLink;
+
+  /// No description provided for @shareLinkValidityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link works for'**
+  String get shareLinkValidityTitle;
+
+  /// No description provided for @shareLinkOneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get shareLinkOneHour;
+
+  /// No description provided for @shareLinkOneDay.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get shareLinkOneDay;
+
+  /// No description provided for @shareLinkSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get shareLinkSevenDays;
+
+  /// No description provided for @shareLinkReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link ready'**
+  String get shareLinkReadyTitle;
+
+  /// No description provided for @shareLinkExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this link can see this route until {time}.'**
+  String shareLinkExpires(String time);
+
+  /// No description provided for @shareLinkMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{vehicle} route: {url} (valid until {time})'**
+  String shareLinkMessage(String vehicle, String url, String time);
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @validationEmptyTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no route to export for this time.'**
+  String get validationEmptyTrack;
+
   /// No description provided for @durationMinutes.
   ///
   /// In en, this message translates to:
