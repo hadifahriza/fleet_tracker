@@ -39,8 +39,22 @@ AuthRemoteDataSource authRemoteDataSource(Ref ref) {
   final api = ref.watch(apiClientProvider);
   if (api != null) return AuthRemoteDataSourceImpl(api);
   return DemoAuthRemoteDataSource(
-    email: config.demoEmail,
-    password: config.demoPassword,
+    accounts: [
+      DemoAccount(
+        email: config.demoEmail,
+        password: config.demoPassword,
+        role: 'admin',
+        userId: 'demo-admin',
+        displayName: 'Fleet Admin',
+      ),
+      DemoAccount(
+        email: config.demoDriverEmail,
+        password: config.demoDriverPassword,
+        role: 'driver',
+        userId: 'demo-driver',
+        displayName: 'Demo Driver',
+      ),
+    ],
     clock: ref.watch(clockProvider),
   );
 }

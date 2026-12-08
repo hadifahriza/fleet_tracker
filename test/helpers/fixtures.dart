@@ -1,4 +1,5 @@
 import 'package:fleet_tracker/core/utils/geo.dart';
+import 'package:fleet_tracker/features/auth/domain/entities/user_session.dart';
 import 'package:fleet_tracker/features/tracking/domain/entities/vehicle_position.dart';
 import 'package:fleet_tracker/features/vehicles/domain/entities/vehicle.dart';
 
@@ -67,3 +68,19 @@ List<VehiclePosition> journey(
   }
   return samples;
 }
+
+final adminSession = UserSession(
+  userId: 'demo-admin',
+  email: 'admin@fleet.test',
+  displayName: 'Fleet Admin',
+  role: UserRole.admin,
+  expiresAt: DateTime(2100),
+);
+
+final driverSession = UserSession(
+  userId: 'demo-driver',
+  email: 'driver@fleet.test',
+  displayName: 'Demo Driver',
+  role: UserRole.driver,
+  expiresAt: DateTime(2100),
+);

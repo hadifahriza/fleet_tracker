@@ -193,8 +193,6 @@
 
   "driverNotificationTitle": "Driver mode is on",
   "driverNotificationText": "Sending this vehicle's location to the fleet.",
-  "sectionDriver": "Driver mode",
-  "driverIntro": "Send this phone's location as one of the fleet's vehicles.",
   "driverStart": "Start shift",
   "driverEnd": "End shift",
   "driverOnShift": "On shift as {vehicle}",
@@ -212,5 +210,20 @@
   "driverForegroundOnlyBody": "Allow location \"All the time\" to keep sending in the background.",
   "driverBackgroundTitle": "Keep sending in the background?",
   "driverBackgroundBody": "While you're on shift, Fleet Tracker sends this vehicle's location even when the app is closed or the screen is off, so the fleet map stays up to date. It stops when you end your shift. On Android, choose \"Allow all the time\" on the next screen.",
-  "driverOnlyWhileOpen": "Only while open"
+  "driverOnlyWhileOpen": "Only while open",
+  "errorDriverAccount": "This is a driver account. Use Sign in as driver below.",
+  "errorAdminAccount": "This is an admin account. Go back to the admin sign in.",
+  "loginDriverPrompt": "Driving a vehicle today?",
+  "loginAsDriver": "Sign in as driver",
+  "loginAsAdmin": "Fleet admin? Sign in here",
+  "driverLoginTitle": "Driver sign in",
+  "driverLoginSubtitle": "Sign in, then choose the vehicle you are driving.",
+  "driverGreeting": "Hi, {name}",
+  "@driverGreeting": {"placeholders": {"name": {"type": "String"}}},
+  "driverChooseVehicle": "Which vehicle are you driving? This phone sends its location until you end the shift.",
+  "driverSearchVehicle": "Search by name or plate",
+  "driveTitle": "On shift",
+  "driverEndConfirmTitle": "End shift?",
+  "driverEndConfirmBody": "The vehicle stops showing your location. Anything not sent yet is sent now.",
+  "signOutEndsShift": "Also ends your shift"
 }

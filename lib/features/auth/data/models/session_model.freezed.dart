@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SessionModel {
 
- String get token; String get userId; String get email; String get displayName; DateTime get expiresAt;
+ String get token; String get userId; String get email; String get displayName; DateTime get expiresAt;/// `admin` or `driver`. Sessions stored before roles existed have none
+/// and were admins.
+ String get role;
 /// Create a copy of SessionModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +30,16 @@ $SessionModelCopyWith<SessionModel> get copyWith => _$SessionModelCopyWithImpl<S
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionModel&&(identical(other.token, token) || other.token == token)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionModel&&(identical(other.token, token) || other.token == token)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.role, role) || other.role == role));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,token,userId,email,displayName,expiresAt);
+int get hashCode => Object.hash(runtimeType,token,userId,email,displayName,expiresAt,role);
 
 @override
 String toString() {
-  return 'SessionModel(token: $token, userId: $userId, email: $email, displayName: $displayName, expiresAt: $expiresAt)';
+  return 'SessionModel(token: $token, userId: $userId, email: $email, displayName: $displayName, expiresAt: $expiresAt, role: $role)';
 }
 
 
@@ -48,7 +50,7 @@ abstract mixin class $SessionModelCopyWith<$Res>  {
   factory $SessionModelCopyWith(SessionModel value, $Res Function(SessionModel) _then) = _$SessionModelCopyWithImpl;
 @useResult
 $Res call({
- String token, String userId, String email, String displayName, DateTime expiresAt
+ String token, String userId, String email, String displayName, DateTime expiresAt, String role
 });
 
 
@@ -65,14 +67,15 @@ class _$SessionModelCopyWithImpl<$Res>
 
 /// Create a copy of SessionModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? token = null,Object? userId = null,Object? email = null,Object? displayName = null,Object? expiresAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? token = null,Object? userId = null,Object? email = null,Object? displayName = null,Object? expiresAt = null,Object? role = null,}) {
   return _then(_self.copyWith(
 token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -157,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String token,  String userId,  String email,  String displayName,  DateTime expiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String token,  String userId,  String email,  String displayName,  DateTime expiresAt,  String role)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SessionModel() when $default != null:
-return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.expiresAt);case _:
+return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.expiresAt,_that.role);case _:
   return orElse();
 
 }
@@ -178,10 +181,10 @@ return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.exp
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String token,  String userId,  String email,  String displayName,  DateTime expiresAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String token,  String userId,  String email,  String displayName,  DateTime expiresAt,  String role)  $default,) {final _that = this;
 switch (_that) {
 case _SessionModel():
-return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.expiresAt);case _:
+return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.expiresAt,_that.role);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +201,10 @@ return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.exp
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String token,  String userId,  String email,  String displayName,  DateTime expiresAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String token,  String userId,  String email,  String displayName,  DateTime expiresAt,  String role)?  $default,) {final _that = this;
 switch (_that) {
 case _SessionModel() when $default != null:
-return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.expiresAt);case _:
+return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.expiresAt,_that.role);case _:
   return null;
 
 }
@@ -213,7 +216,7 @@ return $default(_that.token,_that.userId,_that.email,_that.displayName,_that.exp
 @JsonSerializable()
 
 class _SessionModel extends SessionModel {
-  const _SessionModel({required this.token, required this.userId, required this.email, required this.displayName, required this.expiresAt}): super._();
+  const _SessionModel({required this.token, required this.userId, required this.email, required this.displayName, required this.expiresAt, this.role = 'admin'}): super._();
   factory _SessionModel.fromJson(Map<String, dynamic> json) => _$SessionModelFromJson(json);
 
 @override final  String token;
@@ -221,6 +224,9 @@ class _SessionModel extends SessionModel {
 @override final  String email;
 @override final  String displayName;
 @override final  DateTime expiresAt;
+/// `admin` or `driver`. Sessions stored before roles existed have none
+/// and were admins.
+@override@JsonKey() final  String role;
 
 /// Create a copy of SessionModel
 /// with the given fields replaced by the non-null parameter values.
@@ -235,16 +241,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionModel&&(identical(other.token, token) || other.token == token)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SessionModel&&(identical(other.token, token) || other.token == token)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.email, email) || other.email == email)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.role, role) || other.role == role));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,token,userId,email,displayName,expiresAt);
+int get hashCode => Object.hash(runtimeType,token,userId,email,displayName,expiresAt,role);
 
 @override
 String toString() {
-  return 'SessionModel(token: $token, userId: $userId, email: $email, displayName: $displayName, expiresAt: $expiresAt)';
+  return 'SessionModel(token: $token, userId: $userId, email: $email, displayName: $displayName, expiresAt: $expiresAt, role: $role)';
 }
 
 
@@ -255,7 +261,7 @@ abstract mixin class _$SessionModelCopyWith<$Res> implements $SessionModelCopyWi
   factory _$SessionModelCopyWith(_SessionModel value, $Res Function(_SessionModel) _then) = __$SessionModelCopyWithImpl;
 @override @useResult
 $Res call({
- String token, String userId, String email, String displayName, DateTime expiresAt
+ String token, String userId, String email, String displayName, DateTime expiresAt, String role
 });
 
 
@@ -272,14 +278,15 @@ class __$SessionModelCopyWithImpl<$Res>
 
 /// Create a copy of SessionModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? token = null,Object? userId = null,Object? email = null,Object? displayName = null,Object? expiresAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? token = null,Object? userId = null,Object? email = null,Object? displayName = null,Object? expiresAt = null,Object? role = null,}) {
   return _then(_SessionModel(
 token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

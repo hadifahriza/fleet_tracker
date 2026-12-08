@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/error/failure_message.dart';
 import '../../../core/error/failures.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../tracking/domain/entities/location_access.dart';
 import '../../tracking/presentation/controllers/device_location_controller.dart';
 import '../../tracking/presentation/location_flow.dart';
@@ -116,4 +117,14 @@ Future<bool?> _showBackgroundRationale(BuildContext context) {
       ],
     ),
   );
+}
+
+/// A driver's sign out ends the shift first and sends what is left, so the
+/// next person to sign in on this phone does not inherit it.
+Future<void> signOutDriver(WidgetRef ref) async {
+  final auth = ref.read(authControllerProvider.notifier);
+  if (ref.read(driverModeProvider).onShift) {
+    await ref.read(driverModeProvider.notifier).end();
+  }
+  await auth.signOut();
 }

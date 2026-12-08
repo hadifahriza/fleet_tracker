@@ -545,13 +545,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Mengirim lokasi kendaraan ini ke armada.';
 
   @override
-  String get sectionDriver => 'Mode pengemudi';
-
-  @override
-  String get driverIntro =>
-      'Kirim lokasi ponsel ini sebagai salah satu kendaraan armada.';
-
-  @override
   String get driverStart => 'Mulai shift';
 
   @override
@@ -608,4 +601,53 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get driverOnlyWhileOpen => 'Hanya saat terbuka';
+
+  @override
+  String get errorDriverAccount =>
+      'Ini akun pengemudi. Gunakan Masuk sebagai pengemudi di bawah.';
+
+  @override
+  String get errorAdminAccount =>
+      'Ini akun admin. Kembali ke halaman masuk admin.';
+
+  @override
+  String get loginDriverPrompt => 'Mengemudikan kendaraan hari ini?';
+
+  @override
+  String get loginAsDriver => 'Masuk sebagai pengemudi';
+
+  @override
+  String get loginAsAdmin => 'Admin armada? Masuk di sini';
+
+  @override
+  String get driverLoginTitle => 'Masuk pengemudi';
+
+  @override
+  String get driverLoginSubtitle =>
+      'Masuk, lalu pilih kendaraan yang Anda kemudikan.';
+
+  @override
+  String driverGreeting(String name) {
+    return 'Halo, $name';
+  }
+
+  @override
+  String get driverChooseVehicle =>
+      'Kendaraan mana yang Anda kemudikan? Ponsel ini mengirim lokasinya sampai Anda mengakhiri shift.';
+
+  @override
+  String get driverSearchVehicle => 'Cari nama atau pelat';
+
+  @override
+  String get driveTitle => 'Sedang shift';
+
+  @override
+  String get driverEndConfirmTitle => 'Akhiri shift?';
+
+  @override
+  String get driverEndConfirmBody =>
+      'Kendaraan berhenti menampilkan lokasi Anda. Data yang belum terkirim dikirim sekarang.';
+
+  @override
+  String get signOutEndsShift => 'Sekaligus mengakhiri shift Anda';
 }

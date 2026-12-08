@@ -15,6 +15,8 @@ class AppConfig {
     required this.tileUrl,
     required this.demoEmail,
     required this.demoPassword,
+    required this.demoDriverEmail,
+    required this.demoDriverPassword,
     required this.simulatorEnabledByDefault,
     required this.simulatorVehicleCount,
     required this.locationRetentionDays,
@@ -36,6 +38,14 @@ class AppConfig {
     demoPassword: const String.fromEnvironment(
       'DEMO_PASSWORD',
       defaultValue: 'fleet123',
+    ),
+    demoDriverEmail: const String.fromEnvironment(
+      'DEMO_DRIVER_EMAIL',
+      defaultValue: 'driver@fleet.test',
+    ),
+    demoDriverPassword: const String.fromEnvironment(
+      'DEMO_DRIVER_PASSWORD',
+      defaultValue: 'driver123',
     ),
     simulatorEnabledByDefault: const bool.fromEnvironment(
       'SIMULATOR_ENABLED',
@@ -60,6 +70,8 @@ class AppConfig {
   final String tileUrl;
   final String demoEmail;
   final String demoPassword;
+  final String demoDriverEmail;
+  final String demoDriverPassword;
   final bool simulatorEnabledByDefault;
   final int simulatorVehicleCount;
   final int locationRetentionDays;
@@ -78,6 +90,8 @@ class AppConfig {
     tileUrl: tileUrl ?? this.tileUrl,
     demoEmail: demoEmail,
     demoPassword: demoPassword,
+    demoDriverEmail: demoDriverEmail,
+    demoDriverPassword: demoDriverPassword,
     simulatorEnabledByDefault: simulatorEnabledByDefault,
     simulatorVehicleCount: simulatorVehicleCount,
     locationRetentionDays: locationRetentionDays,

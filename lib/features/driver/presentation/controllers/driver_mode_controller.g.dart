@@ -10,10 +10,12 @@ part of 'driver_mode_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// Runs driver mode: records GPS while on shift and sends the queue.
 ///
-/// Watched by the signed-in shell, so it runs exactly while someone is
-/// signed in, whichever tab is open. Signing out disposes it: GPS and
-/// uploads stop, but the shift stays saved and resumes at the next sign-in
-/// (ADR-004: "send only while signed in and on shift").
+/// Watched by `appGateProvider` only while a driver is signed in, so it
+/// runs exactly then, whichever screen is open, and never for an admin.
+/// Signing out disposes it: GPS and uploads stop (ADR-004: "send only while
+/// signed in and on shift"). A driver's sign out ends the shift first
+/// (`signOutDriver`); if the session expires instead, the shift stays saved
+/// and resumes at the next driver sign in.
 ///
 /// - Fixes are recorded one at a time, in arrival order.
 /// - Every [AppConstants.driverFlushInterval] the queue is sent if it has
@@ -25,10 +27,12 @@ final driverModeProvider = DriverModeProvider._();
 
 /// Runs driver mode: records GPS while on shift and sends the queue.
 ///
-/// Watched by the signed-in shell, so it runs exactly while someone is
-/// signed in, whichever tab is open. Signing out disposes it: GPS and
-/// uploads stop, but the shift stays saved and resumes at the next sign-in
-/// (ADR-004: "send only while signed in and on shift").
+/// Watched by `appGateProvider` only while a driver is signed in, so it
+/// runs exactly then, whichever screen is open, and never for an admin.
+/// Signing out disposes it: GPS and uploads stop (ADR-004: "send only while
+/// signed in and on shift"). A driver's sign out ends the shift first
+/// (`signOutDriver`); if the session expires instead, the shift stays saved
+/// and resumes at the next driver sign in.
 ///
 /// - Fixes are recorded one at a time, in arrival order.
 /// - Every [AppConstants.driverFlushInterval] the queue is sent if it has
@@ -38,10 +42,12 @@ final class DriverModeProvider
     extends $NotifierProvider<DriverMode, DriverModeState> {
   /// Runs driver mode: records GPS while on shift and sends the queue.
   ///
-  /// Watched by the signed-in shell, so it runs exactly while someone is
-  /// signed in, whichever tab is open. Signing out disposes it: GPS and
-  /// uploads stop, but the shift stays saved and resumes at the next sign-in
-  /// (ADR-004: "send only while signed in and on shift").
+  /// Watched by `appGateProvider` only while a driver is signed in, so it
+  /// runs exactly then, whichever screen is open, and never for an admin.
+  /// Signing out disposes it: GPS and uploads stop (ADR-004: "send only while
+  /// signed in and on shift"). A driver's sign out ends the shift first
+  /// (`signOutDriver`); if the session expires instead, the shift stays saved
+  /// and resumes at the next driver sign in.
   ///
   /// - Fixes are recorded one at a time, in arrival order.
   /// - Every [AppConstants.driverFlushInterval] the queue is sent if it has
@@ -78,10 +84,12 @@ String _$driverModeHash() => r'94c89c5ee45b89513f18ea5899731fb7227f9471';
 
 /// Runs driver mode: records GPS while on shift and sends the queue.
 ///
-/// Watched by the signed-in shell, so it runs exactly while someone is
-/// signed in, whichever tab is open. Signing out disposes it: GPS and
-/// uploads stop, but the shift stays saved and resumes at the next sign-in
-/// (ADR-004: "send only while signed in and on shift").
+/// Watched by `appGateProvider` only while a driver is signed in, so it
+/// runs exactly then, whichever screen is open, and never for an admin.
+/// Signing out disposes it: GPS and uploads stop (ADR-004: "send only while
+/// signed in and on shift"). A driver's sign out ends the shift first
+/// (`signOutDriver`); if the session expires instead, the shift stays saved
+/// and resumes at the next driver sign in.
 ///
 /// - Fixes are recorded one at a time, in arrival order.
 /// - Every [AppConstants.driverFlushInterval] the queue is sent if it has

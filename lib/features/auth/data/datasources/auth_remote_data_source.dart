@@ -9,7 +9,8 @@ abstract interface class AuthRemoteDataSource {
   Future<SessionModel> signIn(String email, String password);
 }
 
-/// `POST /auth/login {"email","password"}` -> [SessionModel].
+/// `POST /auth/login {"email","password"}` -> [SessionModel], whose `role`
+/// says whether the account is an admin or a driver.
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   const AuthRemoteDataSourceImpl(this._client);
   final ApiClient _client;
@@ -25,19 +26,37 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 }
 
-/// Offline login used when `API_BASE_URL` is empty, so the project runs with
-/// zero backend setup. Accepts exactly one account from `env/<flavor>.env`.
-class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
-  DemoAuthRemoteDataSource({
+/// One account accepted by [DemoAuthRemoteDataSource].
+class DemoAccount {
+  const DemoAccount({
     required this.email,
     required this.password,
+    required this.role,
+    required this.userId,
+    required this.displayName,
+  });
+
+  final String email;
+  final String password;
+
+  /// `admin` or `driver`, as the real server would send it.
+  final String role;
+  final String userId;
+  final String displayName;
+}
+
+/// Offline login used when `API_BASE_URL` is empty, so the project runs with
+/// zero backend setup. Accepts the demo accounts from `env/<flavor>.env`:
+/// one admin and one driver.
+class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
+  DemoAuthRemoteDataSource({
+    required this.accounts,
     DateTime Function() clock = DateTime.now,
     Random? random,
   }) : _clock = clock,
        _random = random ?? Random.secure();
 
-  final String email;
-  final String password;
+  final List<DemoAccount> accounts;
   final DateTime Function() _clock;
   final Random _random;
 
@@ -45,19 +64,24 @@ class DemoAuthRemoteDataSource implements AuthRemoteDataSource {
   Future<SessionModel> signIn(String email, String password) async {
     // Simulate a short network round trip so loading states are visible.
     await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (email.toLowerCase() != this.email.toLowerCase() ||
-        password != this.password) {
-      throw const UnauthorizedException();
-    }
+    final account = accounts
+        .where(
+          (a) =>
+              a.email.toLowerCase() == email.toLowerCase() &&
+              a.password == password,
+        )
+        .firstOrNull;
+    if (account == null) throw const UnauthorizedException();
     final token = List.generate(
       32,
       (_) => _random.nextInt(16).toRadixString(16),
     ).join();
     return SessionModel(
       token: 'demo-$token',
-      userId: 'demo-admin',
-      email: this.email,
-      displayName: 'Fleet Admin',
+      userId: account.userId,
+      email: account.email,
+      displayName: account.displayName,
+      role: account.role,
       expiresAt: _clock().add(const Duration(hours: 12)),
     );
   }

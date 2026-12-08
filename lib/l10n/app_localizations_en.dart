@@ -573,13 +573,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sending this vehicle\'s location to the fleet.';
 
   @override
-  String get sectionDriver => 'Driver mode';
-
-  @override
-  String get driverIntro =>
-      'Send this phone\'s location as one of the fleet\'s vehicles.';
-
-  @override
   String get driverStart => 'Start shift';
 
   @override
@@ -637,4 +630,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driverOnlyWhileOpen => 'Only while open';
+
+  @override
+  String get errorDriverAccount =>
+      'This is a driver account. Use Sign in as driver below.';
+
+  @override
+  String get errorAdminAccount =>
+      'This is an admin account. Go back to the admin sign in.';
+
+  @override
+  String get loginDriverPrompt => 'Driving a vehicle today?';
+
+  @override
+  String get loginAsDriver => 'Sign in as driver';
+
+  @override
+  String get loginAsAdmin => 'Fleet admin? Sign in here';
+
+  @override
+  String get driverLoginTitle => 'Driver sign in';
+
+  @override
+  String get driverLoginSubtitle =>
+      'Sign in, then choose the vehicle you are driving.';
+
+  @override
+  String driverGreeting(String name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get driverChooseVehicle =>
+      'Which vehicle are you driving? This phone sends its location until you end the shift.';
+
+  @override
+  String get driverSearchVehicle => 'Search by name or plate';
+
+  @override
+  String get driveTitle => 'On shift';
+
+  @override
+  String get driverEndConfirmTitle => 'End shift?';
+
+  @override
+  String get driverEndConfirmBody =>
+      'The vehicle stops showing your location. Anything not sent yet is sent now.';
+
+  @override
+  String get signOutEndsShift => 'Also ends your shift';
 }

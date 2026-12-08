@@ -1022,18 +1022,6 @@ abstract class AppLocalizations {
   /// **'Sending this vehicle\'s location to the fleet.'**
   String get driverNotificationText;
 
-  /// No description provided for @sectionDriver.
-  ///
-  /// In en, this message translates to:
-  /// **'Driver mode'**
-  String get sectionDriver;
-
-  /// No description provided for @driverIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Send this phone\'s location as one of the fleet\'s vehicles.'**
-  String get driverIntro;
-
   /// No description provided for @driverStart.
   ///
   /// In en, this message translates to:
@@ -1117,6 +1105,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only while open'**
   String get driverOnlyWhileOpen;
+
+  /// No description provided for @errorDriverAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a driver account. Use Sign in as driver below.'**
+  String get errorDriverAccount;
+
+  /// No description provided for @errorAdminAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an admin account. Go back to the admin sign in.'**
+  String get errorAdminAccount;
+
+  /// No description provided for @loginDriverPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving a vehicle today?'**
+  String get loginDriverPrompt;
+
+  /// No description provided for @loginAsDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as driver'**
+  String get loginAsDriver;
+
+  /// No description provided for @loginAsAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Fleet admin? Sign in here'**
+  String get loginAsAdmin;
+
+  /// No description provided for @driverLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver sign in'**
+  String get driverLoginTitle;
+
+  /// No description provided for @driverLoginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, then choose the vehicle you are driving.'**
+  String get driverLoginSubtitle;
+
+  /// No description provided for @driverGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}'**
+  String driverGreeting(String name);
+
+  /// No description provided for @driverChooseVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which vehicle are you driving? This phone sends its location until you end the shift.'**
+  String get driverChooseVehicle;
+
+  /// No description provided for @driverSearchVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or plate'**
+  String get driverSearchVehicle;
+
+  /// No description provided for @driveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On shift'**
+  String get driveTitle;
+
+  /// No description provided for @driverEndConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End shift?'**
+  String get driverEndConfirmTitle;
+
+  /// No description provided for @driverEndConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The vehicle stops showing your location. Anything not sent yet is sent now.'**
+  String get driverEndConfirmBody;
+
+  /// No description provided for @signOutEndsShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Also ends your shift'**
+  String get signOutEndsShift;
 }
 
 class _AppLocalizationsDelegate

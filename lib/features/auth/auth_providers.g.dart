@@ -152,7 +152,7 @@ final class AuthRemoteDataSourceProvider
 }
 
 String _$authRemoteDataSourceHash() =>
-    r'43fb6937c5b00e3008931593f24f56628dc027ab';
+    r'e7419ec9f13fa4ce20a677a5e4f45c3f56ec0216';
 
 @ProviderFor(authRepository)
 final authRepositoryProvider = AuthRepositoryProvider._();

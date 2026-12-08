@@ -1,12 +1,20 @@
 /// Route paths in one place so links cannot drift from the router.
 abstract final class AppRoutes {
+  // Signed out.
   static const login = '/login';
+  static const driverLogin = '/login/driver';
+
+  // Admin.
   static const map = '/map';
   static const history = '/history';
   static const settings = '/settings';
   static const zones = '/zones';
   static const newZone = '/zones/new';
   static const dailyReport = '/history/report';
+
+  // Driver.
+  static const drive = '/drive';
+  static const driveSettings = '/drive/settings';
 
   static String historyFor(String vehicleId) =>
       Uri(path: history, queryParameters: {'vehicle': vehicleId}).toString();
