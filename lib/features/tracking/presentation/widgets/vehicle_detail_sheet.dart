@@ -97,13 +97,32 @@ class VehicleDetailSheet extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.l),
-          FilledButton.icon(
-            onPressed: () {
-              Navigator.of(context).pop();
-              context.go(AppRoutes.historyFor(vehicleId));
-            },
-            icon: const Icon(Icons.route_rounded),
-            label: Text(l10n.viewRouteHistory),
+          // Side by side, so the sheet stays short enough to swipe away.
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    context.go(AppRoutes.historyFor(vehicleId));
+                  },
+                  icon: const Icon(Icons.route_rounded),
+                  label: Text(l10n.viewRouteHistory),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('assign-stops'),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    context.push(AppRoutes.assignStops(vehicleId));
+                  },
+                  icon: const Icon(Icons.pin_drop_outlined),
+                  label: Text(l10n.assignStops),
+                ),
+              ),
+            ],
           ),
         ],
       ),

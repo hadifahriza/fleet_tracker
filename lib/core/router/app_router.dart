@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../features/auth/domain/entities/user_session.dart';
 import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/dispatch/presentation/pages/assign_stops_page.dart';
 import '../../features/driver/presentation/pages/drive_page.dart';
 import '../../features/driver/presentation/pages/driver_login_page.dart';
 import '../../features/geofence/presentation/pages/geofence_editor_page.dart';
@@ -69,6 +70,16 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.map,
                 builder: (context, state) => const LiveMapPage(),
+                routes: [
+                  // Full screen: the stop list needs the height.
+                  GoRoute(
+                    path: 'stops/:vehicleId',
+                    parentNavigatorKey: rootNavigator,
+                    builder: (context, state) => AssignStopsPage(
+                      vehicleId: state.pathParameters['vehicleId']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

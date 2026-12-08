@@ -39,6 +39,7 @@ void main() {
         AppRoutes.dailyReport,
         AppRoutes.zones,
         AppRoutes.newZone,
+        AppRoutes.assignStops('V001'),
         AppRoutes.settings,
       ]) {
         expect(go(AppGate.admin, allowed), isNull, reason: allowed);
@@ -70,6 +71,7 @@ void main() {
         AppRoutes.map,
         AppRoutes.history,
         AppRoutes.dailyReport,
+        AppRoutes.assignStops('V001'),
         AppRoutes.zones,
         AppRoutes.settings,
       ]) {

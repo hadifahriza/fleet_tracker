@@ -20,4 +20,8 @@ abstract final class AppRoutes {
       Uri(path: history, queryParameters: {'vehicle': vehicleId}).toString();
 
   static String zone(String id) => '$zones/${Uri.encodeComponent(id)}';
+
+  /// The admin's stop editor for one vehicle, over the map.
+  static String assignStops(String vehicleId) =>
+      '$map/stops/${Uri.encodeComponent(vehicleId)}';
 }
