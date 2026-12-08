@@ -36,4 +36,35 @@ abstract final class AppConstants {
   /// Vehicles whose routes are fetched at the same time for a daily report.
   /// Enough to load 500 vehicles in seconds, few enough not to flood the API.
   static const int reportFetchConcurrency = 6;
+
+  /// Driver mode: fixes less accurate than this are dropped. Indoors and
+  /// under flyovers phones report 100 m+, which would draw zig-zags.
+  static const double driverMaxFixAccuracyMeters = 50;
+
+  /// Driver mode: never keep two fixes closer together than this.
+  static const Duration driverMinFixInterval = Duration(seconds: 5);
+
+  /// Driver mode: keep a fix once the vehicle has moved this far...
+  static const double driverMinFixDistanceMeters = 25;
+
+  /// ...or turned this much, so corners stay sharp on the map.
+  static const double driverMinHeadingChangeDeg = 30;
+
+  /// Driver mode: keep at least one fix this often, even when parked, so a
+  /// parked vehicle is not shown as offline (which happens after 5 min).
+  /// Matches the 30 s spacing of route history.
+  static const Duration driverHeartbeat = Duration(seconds: 30);
+
+  /// Samples sent per upload request.
+  static const int driverUploadBatchSize = 100;
+
+  /// Offline queue limit: 7 days of 30 s heartbeats. Beyond it the oldest
+  /// samples are dropped, so a phone offline for weeks cannot fill its disk.
+  static const int driverQueueLimit = 7 * 24 * 120;
+
+  /// Wait before the first upload retry; doubles on each failure.
+  static const Duration uploadRetryBase = Duration(seconds: 5);
+
+  /// Longest wait between upload retries.
+  static const Duration uploadRetryMax = Duration(minutes: 5);
 }
