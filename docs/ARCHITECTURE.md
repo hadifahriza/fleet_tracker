@@ -86,6 +86,7 @@ sequenceDiagram
 | `GET /vehicles/{id}/stops?date=YYYY-MM-DD` (driver mode) | `[{id, name, lat, lng}]`: the vehicle's assigned stops for the day, in visiting order |
 | `PUT /vehicles/{id}/stops?date=YYYY-MM-DD` (admin) | Body `[{id?, name, lat, lng}]` in visiting order; replaces the day and returns the saved list with ids. Stops sent with their id are the same stop (a driver keeps its arrival); stops without one are new |
 | `ROUTING_URL/route/v1/driving/{lng},{lat};{lng},{lat}` | OSRM, not the fleet backend: `?overview=full&geometries=geojson`, no auth header |
+| `POST /vehicles/{id}/share-links` (admin) | Body `{"from": ISO, "to": ISO, "expires_in_seconds": n}` → `{"url": "https://…", "expires_at": ISO}`. The server hosts the read-only page and must stop serving it after `expires_at` |
 | `WS_URL?token=…` | text frames `{"positions":[VehiclePosition, …]}` |
 
 `VehiclePosition` = `{vehicle_id, lat, lng, heading_deg, speed_kmh, battery_percent?, recorded_at}`. Malformed WebSocket frames are skipped rather than killing the stream. A dropped socket is reconnected with backoff (ADR-005); to reject a token, close with code 1008, 4001 or 4401 so the client signs out instead of retrying.
@@ -116,6 +117,13 @@ For REST calls, `ApiClient` (Dio) turns a `DioException` into the exceptions abo
 5. `InterpolateReplayFrame` uses a binary search (O(log n)) to find the two samples around the replay time and interpolates position, speed and heading (heading takes the shortest arc, so 350° → 10° passes through 0°).
 
 **Why it stays smooth for 24 h:** the polyline layer watches only the route, and the replay marker layer watches only the replay clock. A 2,880-point polyline is built once, while each frame rebuilds a single marker.
+
+### Export and share links
+
+`TrackShareMenu` (next to the daily report button), `ExportTrack` and `CreateShareLink` (domain), `TrackFormats` (data), ADR-018.
+
+- **GPX / GeoJSON** export exactly the route on screen: same vehicle, range and points. GPX 1.1 is one `<trk>` with one `<trkseg>` (lat, lon, UTC time per point; GPX 1.1 has no speed or heading). GeoJSON (RFC 7946) is a FeatureCollection with one LineString in `[lng, lat]` order (a Point for a single sample); per-point times, speeds and headings are in `properties.coordinateProperties`, the convention mapping tools read. Coordinates are rounded to 6 decimals. JSON files are written without a BOM. An empty route cannot be exported.
+- **Share links** are made by the fleet server, which hosts the page they open; the app only asks for one and shares the URL. The lifetime is one of 1 hour, 24 hours or 7 days. The app refuses an answer whose URL is not http(s) or that has no expiry. Share links are offered only with `API_BASE_URL` set and the simulator off: the simulator has no page to link to, and a server link would show different data from the simulated history on screen.
 
 ## Trip and stop detection (F6)
 
@@ -196,7 +204,7 @@ flowchart LR
 | Average speed = distance ÷ active (trip) time | A truck that drove 1 h at 60 km/h should not show 2.5 km/h for the day. The fleet average weighs vehicles by their active time |
 | No samples = "no data", not "parked" | A silent tracker and a parked vehicle mean different things to an admin |
 
-**CSV export** (ADR-014). `DailyReportCsv` writes RFC 4180 with locale-independent values: English headers, ISO dates, `.` decimals, whole minutes, and an empty average speed for vehicles that never moved. Names that a spreadsheet would run as a formula (`=`, `+`, `-`, `@`) get a leading `'`. `ReportFileSharer` writes the file with a UTF-8 BOM (for Excel) to the temporary directory and opens the share sheet. Closing the sheet is not an error; any write or share error becomes `ExportFailure`.
+**CSV export** (ADR-014). `DailyReportCsv` writes RFC 4180 with locale-independent values: English headers, ISO dates, `.` decimals, whole minutes, and an empty average speed for vehicles that never moved. Names that a spreadsheet would run as a formula (`=`, `+`, `-`, `@`) get a leading `'`. `FileSharer` (`lib/core/sharing/`) writes the file with a UTF-8 BOM (for Excel) to the temporary directory and opens the share sheet. Closing the sheet is not an error; any write or share error becomes `ExportFailure`.
 
 Example (`fleet-report-2026-03-02.csv`):
 
@@ -331,6 +339,7 @@ The admin opens **Assign stops** from a vehicle's detail sheet. The editor works
 | Explanation before the permission prompt | `location_flow.dart` → `LocationRationaleDialog`, then the OS prompt |
 | Background location only while on shift | `driver_flow.dart` explains background use, then asks, only when a driver starts a shift. Android shows a foreground-service notification, iOS the blue indicator. See ADR-004 |
 | Driver locations sent only while a driver is signed in and on shift | `appGateProvider` runs `DriverMode` for drivers only; a driver's sign out ends the shift |
+| Share links expire | The app offers only 1 h, 24 h or 7 days, and shares only http(s) links with an expiry from the server, which must stop serving them after it (ADR-018) |
 | Each role sees only its own screens | The role comes from the server; `SignIn` refuses the other role's accounts and `redirectFor` keeps admins and drivers on their own routes |
 | Routing sends as little as possible | Only the start and end coordinates of a route go to `ROUTING_URL`, without a token or vehicle id. Empty `ROUTING_URL` sends nothing (straight lines). Production should self-host OSRM (ADR-016) |
 | Configurable retention | `LOCATION_RETENTION_DAYS` → `ApplyRetentionPolicy` at startup |
