@@ -165,5 +165,21 @@
   "durationHoursMinutes": "{hours} j {minutes} mnt",
 
   "driverNotificationTitle": "Mode pengemudi aktif",
-  "driverNotificationText": "Mengirim lokasi kendaraan ini ke armada."
+  "driverNotificationText": "Mengirim lokasi kendaraan ini ke armada.",
+  "sectionDriver": "Mode pengemudi",
+  "driverIntro": "Kirim lokasi ponsel ini sebagai salah satu kendaraan armada.",
+  "driverStart": "Mulai shift",
+  "driverEnd": "Akhiri shift",
+  "driverOnShift": "Shift sebagai {vehicle}",
+  "driverSince": "Sejak {time}",
+  "driverQueued": "{count, plural, =0{Semua sudah terkirim} other{{count} lokasi menunggu dikirim}}",
+  "driverLastSent": "Terakhir dikirim {time}",
+  "driverNothingSent": "Belum ada yang dikirim",
+  "driverSendNow": "Kirim sekarang",
+  "driverRetrying": "Akan dicoba lagi secara otomatis.",
+  "driverForegroundOnly": "Hanya mengirim saat aplikasi terbuka",
+  "driverForegroundOnlyBody": "Izinkan lokasi \"Sepanjang waktu\" agar tetap mengirim di latar belakang.",
+  "driverBackgroundTitle": "Tetap mengirim di latar belakang?",
+  "driverBackgroundBody": "Selama shift, Fleet Tracker mengirim lokasi kendaraan ini meskipun aplikasi ditutup atau layar mati, agar peta armada tetap terbaru. Pengiriman berhenti saat Anda mengakhiri shift. Di Android, pilih \"Izinkan sepanjang waktu\" di layar berikutnya.",
+  "driverOnlyWhileOpen": "Hanya saat terbuka"
 }

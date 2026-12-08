@@ -571,4 +571,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get driverNotificationText =>
       'Sending this vehicle\'s location to the fleet.';
+
+  @override
+  String get sectionDriver => 'Driver mode';
+
+  @override
+  String get driverIntro =>
+      'Send this phone\'s location as one of the fleet\'s vehicles.';
+
+  @override
+  String get driverStart => 'Start shift';
+
+  @override
+  String get driverEnd => 'End shift';
+
+  @override
+  String driverOnShift(String vehicle) {
+    return 'On shift as $vehicle';
+  }
+
+  @override
+  String driverSince(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String driverQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count locations waiting to upload',
+      one: '1 location waiting to upload',
+      zero: 'Everything sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driverLastSent(String time) {
+    return 'Last sent at $time';
+  }
+
+  @override
+  String get driverNothingSent => 'Nothing sent yet';
+
+  @override
+  String get driverSendNow => 'Send now';
+
+  @override
+  String get driverRetrying => 'Will try again automatically.';
+
+  @override
+  String get driverForegroundOnly => 'Sending only while the app is open';
+
+  @override
+  String get driverForegroundOnlyBody =>
+      'Allow location \"All the time\" to keep sending in the background.';
+
+  @override
+  String get driverBackgroundTitle => 'Keep sending in the background?';
+
+  @override
+  String get driverBackgroundBody =>
+      'While you\'re on shift, Fleet Tracker sends this vehicle\'s location even when the app is closed or the screen is off, so the fleet map stays up to date. It stops when you end your shift. On Android, choose \"Allow all the time\" on the next screen.';
+
+  @override
+  String get driverOnlyWhileOpen => 'Only while open';
 }

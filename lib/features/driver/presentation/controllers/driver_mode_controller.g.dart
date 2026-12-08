@@ -105,3 +105,45 @@ abstract class _$DriverMode extends $Notifier<DriverModeState> {
     element.handleCreate(ref, build);
   }
 }
+
+/// Whether this phone may send location in the background. False means
+/// driver mode only sends while the app is open. Re-read after asking.
+
+@ProviderFor(driverBackgroundAccess)
+final driverBackgroundAccessProvider = DriverBackgroundAccessProvider._();
+
+/// Whether this phone may send location in the background. False means
+/// driver mode only sends while the app is open. Re-read after asking.
+
+final class DriverBackgroundAccessProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether this phone may send location in the background. False means
+  /// driver mode only sends while the app is open. Re-read after asking.
+  DriverBackgroundAccessProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'driverBackgroundAccessProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$driverBackgroundAccessHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return driverBackgroundAccess(ref);
+  }
+}
+
+String _$driverBackgroundAccessHash() =>
+    r'39cb5834e504e08079a1ae144b3bcd1515846983';

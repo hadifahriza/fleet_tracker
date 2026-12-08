@@ -222,3 +222,9 @@ class DriverMode extends _$DriverMode {
     }
   }
 }
+
+/// Whether this phone may send location in the background. False means
+/// driver mode only sends while the app is open. Re-read after asking.
+@riverpod
+Future<bool> driverBackgroundAccess(Ref ref) =>
+    ref.watch(driverLocationRepositoryProvider).hasBackgroundAccess();

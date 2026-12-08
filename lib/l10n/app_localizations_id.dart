@@ -543,4 +543,69 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get driverNotificationText =>
       'Mengirim lokasi kendaraan ini ke armada.';
+
+  @override
+  String get sectionDriver => 'Mode pengemudi';
+
+  @override
+  String get driverIntro =>
+      'Kirim lokasi ponsel ini sebagai salah satu kendaraan armada.';
+
+  @override
+  String get driverStart => 'Mulai shift';
+
+  @override
+  String get driverEnd => 'Akhiri shift';
+
+  @override
+  String driverOnShift(String vehicle) {
+    return 'Shift sebagai $vehicle';
+  }
+
+  @override
+  String driverSince(String time) {
+    return 'Sejak $time';
+  }
+
+  @override
+  String driverQueued(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lokasi menunggu dikirim',
+      zero: 'Semua sudah terkirim',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String driverLastSent(String time) {
+    return 'Terakhir dikirim $time';
+  }
+
+  @override
+  String get driverNothingSent => 'Belum ada yang dikirim';
+
+  @override
+  String get driverSendNow => 'Kirim sekarang';
+
+  @override
+  String get driverRetrying => 'Akan dicoba lagi secara otomatis.';
+
+  @override
+  String get driverForegroundOnly => 'Hanya mengirim saat aplikasi terbuka';
+
+  @override
+  String get driverForegroundOnlyBody =>
+      'Izinkan lokasi \"Sepanjang waktu\" agar tetap mengirim di latar belakang.';
+
+  @override
+  String get driverBackgroundTitle => 'Tetap mengirim di latar belakang?';
+
+  @override
+  String get driverBackgroundBody =>
+      'Selama shift, Fleet Tracker mengirim lokasi kendaraan ini meskipun aplikasi ditutup atau layar mati, agar peta armada tetap terbaru. Pengiriman berhenti saat Anda mengakhiri shift. Di Android, pilih \"Izinkan sepanjang waktu\" di layar berikutnya.';
+
+  @override
+  String get driverOnlyWhileOpen => 'Hanya saat terbuka';
 }

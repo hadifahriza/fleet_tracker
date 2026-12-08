@@ -1021,6 +1021,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending this vehicle\'s location to the fleet.'**
   String get driverNotificationText;
+
+  /// No description provided for @sectionDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver mode'**
+  String get sectionDriver;
+
+  /// No description provided for @driverIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this phone\'s location as one of the fleet\'s vehicles.'**
+  String get driverIntro;
+
+  /// No description provided for @driverStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start shift'**
+  String get driverStart;
+
+  /// No description provided for @driverEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End shift'**
+  String get driverEnd;
+
+  /// No description provided for @driverOnShift.
+  ///
+  /// In en, this message translates to:
+  /// **'On shift as {vehicle}'**
+  String driverOnShift(String vehicle);
+
+  /// No description provided for @driverSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String driverSince(String time);
+
+  /// No description provided for @driverQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Everything sent} =1{1 location waiting to upload} other{{count} locations waiting to upload}}'**
+  String driverQueued(int count);
+
+  /// No description provided for @driverLastSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sent at {time}'**
+  String driverLastSent(String time);
+
+  /// No description provided for @driverNothingSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet'**
+  String get driverNothingSent;
+
+  /// No description provided for @driverSendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get driverSendNow;
+
+  /// No description provided for @driverRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Will try again automatically.'**
+  String get driverRetrying;
+
+  /// No description provided for @driverForegroundOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending only while the app is open'**
+  String get driverForegroundOnly;
+
+  /// No description provided for @driverForegroundOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location \"All the time\" to keep sending in the background.'**
+  String get driverForegroundOnlyBody;
+
+  /// No description provided for @driverBackgroundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep sending in the background?'**
+  String get driverBackgroundTitle;
+
+  /// No description provided for @driverBackgroundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'While you\'re on shift, Fleet Tracker sends this vehicle\'s location even when the app is closed or the screen is off, so the fleet map stays up to date. It stops when you end your shift. On Android, choose \"Allow all the time\" on the next screen.'**
+  String get driverBackgroundBody;
+
+  /// No description provided for @driverOnlyWhileOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while open'**
+  String get driverOnlyWhileOpen;
 }
 
 class _AppLocalizationsDelegate
