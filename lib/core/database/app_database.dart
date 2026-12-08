@@ -69,10 +69,39 @@ class GeofenceEvents extends Table {
   Set<Column<Object>> get primaryKey => {geofenceId, vehicleId, recordedAt};
 }
 
+/// Driver mode's offline queue: samples recorded on this device that the
+/// server has not accepted yet. Separate from [PositionSamples], which is a
+/// disposable cache of other vehicles' history; this table must never be
+/// trimmed by the retention policy.
+@DataClassName('QueuedPositionRow')
+class QueuedPositions extends Table {
+  /// Insertion order, so the oldest samples are sent first.
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get vehicleId => text()();
+  RealColumn get latitude => real()();
+  RealColumn get longitude => real()();
+  RealColumn get headingDeg => real()();
+  RealColumn get speedKmh => real()();
+  IntColumn get batteryPercent => integer().nullable()();
+  DateTimeColumn get recordedAt => dateTime()();
+
+  /// The same fix is never queued twice (insert-or-ignore).
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {vehicleId, recordedAt},
+  ];
+}
+
 /// The app's single SQLite database (via Drift). See docs/DECISIONS.md
 /// ADR-003 for why Drift over Hive/Isar/shared_preferences.
 @DriftDatabase(
-  tables: [PositionSamples, SettingEntries, Geofences, GeofenceEvents],
+  tables: [
+    PositionSamples,
+    SettingEntries,
+    Geofences,
+    GeofenceEvents,
+    QueuedPositions,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Pass an in-memory executor in tests.
@@ -81,8 +110,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// v1: position cache and settings (MVP).
   /// v2: geofences and geofence events (F5).
+  /// v3: driver mode's offline upload queue.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +121,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(geofences);
         await m.createTable(geofenceEvents);
         await m.createIndex(geofenceEventsRecordedAt);
+      }
+      if (from < 3) {
+        await m.createTable(queuedPositions);
       }
     },
   );

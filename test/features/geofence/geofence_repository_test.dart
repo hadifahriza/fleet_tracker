@@ -186,6 +186,6 @@ void main() {
     final settings = await v1.select(v1.settingEntries).get();
     expect(settings.single.value, 'dark');
     final version = await v1.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.single, 2);
+    expect(version.data.values.single, v1.schemaVersion);
   });
 }
