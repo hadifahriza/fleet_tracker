@@ -1,4 +1,5 @@
 import '../../../../core/error/failures.dart';
+import '../../../driver/data/datasources/position_upload_remote_data_source.dart';
 import '../../../routes_history/data/datasources/route_history_remote_data_source.dart';
 import '../../../vehicles/data/datasources/vehicle_remote_data_source.dart';
 import '../../../vehicles/data/models/vehicle_model.dart';
@@ -12,7 +13,8 @@ class NotConfiguredDataSource
     implements
         TrackingRemoteDataSource,
         VehicleRemoteDataSource,
-        RouteHistoryRemoteDataSource {
+        RouteHistoryRemoteDataSource,
+        PositionUploadRemoteDataSource {
   const NotConfiguredDataSource();
 
   @override
@@ -28,5 +30,11 @@ class NotConfiguredDataSource
     String vehicleId,
     DateTime from,
     DateTime to,
+  ) => Future.error(const RealtimeNotConfiguredFailure());
+
+  @override
+  Future<void> uploadPositions(
+    String vehicleId,
+    List<VehiclePositionModel> positions,
   ) => Future.error(const RealtimeNotConfiguredFailure());
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import '../features/driver/data/datasources/position_upload_remote_data_source.dart';
 import '../features/routes_history/data/datasources/route_history_remote_data_source.dart';
 import '../features/tracking/data/datasources/tracking_remote_data_source.dart';
 import '../features/tracking/data/models/vehicle_position_model.dart';
@@ -16,11 +17,17 @@ import 'simulated_vehicle.dart';
 /// knows the difference. Production code never imports this file; only the
 /// provider wiring in `tracking_providers.dart` selects it when the
 /// Settings toggle is on.
+///
+/// It also accepts driver-mode uploads: a phone reporting as one of the
+/// simulated vehicles takes that vehicle over on the live map and in its
+/// history from the first upload on, so driver mode can be demoed without
+/// a backend.
 class FleetSimulator
     implements
         TrackingRemoteDataSource,
         VehicleRemoteDataSource,
-        RouteHistoryRemoteDataSource {
+        RouteHistoryRemoteDataSource,
+        PositionUploadRemoteDataSource {
   FleetSimulator({
     required this.vehicleCount,
     this.seed = 42,
@@ -58,6 +65,10 @@ class FleetSimulator
   late DateTime _lastTick;
   Timer? _timer;
 
+  /// Driver-mode uploads per vehicle, sorted by time. A vehicle in here is
+  /// driven by a real device and no longer simulated live.
+  final _uploaded = <String, List<VehiclePositionModel>>{};
+
   late final StreamController<List<VehiclePositionModel>> _ticks =
       StreamController.broadcast(onListen: _start, onCancel: _stop);
 
@@ -75,17 +86,45 @@ class FleetSimulator
   /// that reported.
   @override
   Stream<List<VehiclePositionModel>> watchPositions() async* {
-    yield [for (final v in _vehicles) v.snapshot(v.lastReportAt)];
+    yield [
+      for (final v in _vehicles)
+        _uploaded[v.id]?.last ?? v.snapshot(v.lastReportAt),
+    ];
     yield* _ticks.stream;
   }
 
   /// Advances every vehicle to "now" and returns their reports. Public so
-  /// tests can drive the simulation without timers.
+  /// tests can drive the simulation without timers. Vehicles driven by a
+  /// device are skipped; their positions arrive through [uploadPositions].
   List<VehiclePositionModel> advance() {
     final now = _clock();
     final dt = now.difference(_lastTick);
     _lastTick = now;
-    return [for (final v in _vehicles) ?v.step(now, dt)];
+    return [
+      for (final v in _vehicles)
+        if (!_uploaded.containsKey(v.id)) ?v.step(now, dt),
+    ];
+  }
+
+  /// Stores a driver-mode batch and shows it on the live map right away.
+  /// Duplicates (same vehicle and time) are ignored, like a real server.
+  @override
+  Future<void> uploadPositions(
+    String vehicleId,
+    List<VehiclePositionModel> positions,
+  ) async {
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    final stored = _uploaded[vehicleId] ??= [];
+    final known = {for (final p in stored) p.recordedAt};
+    final fresh = [
+      for (final p in positions)
+        if (known.add(p.recordedAt)) p.copyWith(vehicleId: vehicleId),
+    ];
+    if (fresh.isEmpty) return;
+    stored
+      ..addAll(fresh)
+      ..sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+    if (!_ticks.isClosed) _ticks.add(fresh);
   }
 
   /// Replays deterministic working days for [vehicleId]. Each calendar day
@@ -105,7 +144,17 @@ class FleetSimulator
     ) {
       _replayDay(vehicleId, day, from, to, samples);
     }
-    return samples;
+    // From the first upload on, the device's real track replaces the
+    // simulated one.
+    final uploaded = _uploaded[vehicleId];
+    if (uploaded == null) return samples;
+    final takeover = uploaded.first.recordedAt;
+    return [
+      for (final s in samples)
+        if (s.recordedAt.isBefore(takeover)) s,
+      for (final u in uploaded)
+        if (!u.recordedAt.isBefore(from) && !u.recordedAt.isAfter(to)) u,
+    ];
   }
 
   /// Physics step for history; the vehicle sub-steps further internally.
