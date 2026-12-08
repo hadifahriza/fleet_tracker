@@ -687,6 +687,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationEmptyStopName => 'Give the stop a name.';
 
   @override
+  String get validationAssignDayInPast =>
+      'That day has passed. Pick today or a later day.';
+
+  @override
+  String validationTooManyStops(int max) {
+    return 'A vehicle can have at most $max stops in a day.';
+  }
+
+  @override
+  String get assignStops => 'Assign stops';
+
+  @override
+  String assignStopsTitle(String vehicle) {
+    return 'Stops for $vehicle';
+  }
+
+  @override
+  String get assignStopsEmpty =>
+      'No stops for this day yet. Add the first with Add stop.';
+
+  @override
+  String get assignStopsHint =>
+      'Drag to change the order. The driver visits them from top to bottom.';
+
+  @override
+  String get assignStopsSaved =>
+      'Stops saved. The driver gets them when their list refreshes.';
+
+  @override
+  String assignStopsRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get assignStopsDiscardTitle => 'Discard changes?';
+
+  @override
+  String get assignStopsDiscardBody =>
+      'Your changes to these stops are not saved yet.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
   String get driverDestinations => 'Destinations';
 
   @override

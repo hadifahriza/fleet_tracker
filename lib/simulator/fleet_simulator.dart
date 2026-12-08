@@ -74,6 +74,14 @@ class FleetSimulator
   /// driven by a real device and no longer simulated live.
   final _uploaded = <String, List<VehiclePositionModel>>{};
 
+  /// Rounds an admin assigned, by `vehicleId|yyyy-m-d`. They replace the
+  /// generated delivery round for that vehicle and day.
+  final _assigned = <String, List<StopModel>>{};
+  var _nextStopId = 0;
+
+  static String _roundKey(String vehicleId, DateTime day) =>
+      '$vehicleId|${day.year}-${day.month}-${day.day}';
+
   late final StreamController<List<VehiclePositionModel>> _ticks =
       StreamController.broadcast(onListen: _start, onCancel: _stop);
 
@@ -134,10 +142,12 @@ class FleetSimulator
 
   /// A delivery round for [vehicleId] on [day]: 5–8 stops clustered around
   /// one area, visited nearest-first from the vehicle's home depot, then
-  /// back to the depot. The same vehicle and day always get the same round.
+  /// back to the depot. The same vehicle and day always get the same round,
+  /// unless an admin assigned one with [saveStops].
   @override
   Future<List<StopModel>> fetchStops(String vehicleId, DateTime day) async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
+    if (_assigned[_roundKey(vehicleId, day)] case final round?) return round;
     final random = Random(
       Object.hash(seed, vehicleId, day.year, day.month, day.day, 'stops'),
     );
@@ -172,6 +182,27 @@ class FleetSimulator
           lng: p.point.longitude,
         ),
     ];
+  }
+
+  /// Keeps an admin's round in memory: ids are kept, new stops get one.
+  @override
+  Future<List<StopModel>> saveStops(
+    String vehicleId,
+    DateTime day,
+    List<StopDraftModel> stops,
+  ) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final saved = [
+      for (final s in stops)
+        StopModel(
+          id: s.id ?? 'admin-${++_nextStopId}',
+          name: s.name,
+          lat: s.lat,
+          lng: s.lng,
+        ),
+    ];
+    _assigned[_roundKey(vehicleId, day)] = saved;
+    return saved;
   }
 
   /// Replays deterministic working days for [vehicleId]. Each calendar day

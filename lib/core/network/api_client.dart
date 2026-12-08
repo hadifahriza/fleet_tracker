@@ -51,6 +51,16 @@ class ApiClient {
     ),
   );
 
+  /// Replaces the resource at [path] with [body].
+  Future<Object?> put(
+    String path, {
+    Object? body,
+    Map<String, String>? query,
+  }) => _send(
+    () =>
+        _dio.put<Object?>(_relative(path), data: body, queryParameters: query),
+  );
+
   void close() => _dio.close(force: true);
 
   Future<Object?> _send(Future<Response<Object?>> Function() call) async {

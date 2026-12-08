@@ -44,4 +44,11 @@ class NotConfiguredDataSource
   @override
   Future<List<StopModel>> fetchStops(String vehicleId, DateTime day) =>
       Future.error(const RealtimeNotConfiguredFailure());
+
+  @override
+  Future<List<StopModel>> saveStops(
+    String vehicleId,
+    DateTime day,
+    List<StopDraftModel> stops,
+  ) => Future.error(const RealtimeNotConfiguredFailure());
 }

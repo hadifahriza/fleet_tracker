@@ -84,6 +84,7 @@ sequenceDiagram
 | `GET /vehicles/{id}/positions?from=ISO&to=ISO` | `[VehiclePosition]` |
 | `POST /vehicles/{id}/positions` (driver mode) | `{"positions":[VehiclePosition, …]}`, times in UTC. Must be idempotent per vehicle and `recorded_at`, because a batch whose response was lost is sent again |
 | `GET /vehicles/{id}/stops?date=YYYY-MM-DD` (driver mode) | `[{id, name, lat, lng}]`: the vehicle's assigned stops for the day, in visiting order |
+| `PUT /vehicles/{id}/stops?date=YYYY-MM-DD` (admin) | Body `[{id?, name, lat, lng}]` in visiting order; replaces the day and returns the saved list with ids. Stops sent with their id are the same stop (a driver keeps its arrival); stops without one are new |
 | `ROUTING_URL/route/v1/driving/{lng},{lat};{lng},{lat}` | OSRM, not the fleet backend: `?overview=full&geometries=geojson`, no auth header |
 | `WS_URL?token=…` | text frames `{"positions":[VehiclePosition, …]}` |
 
@@ -299,6 +300,20 @@ flowchart LR
 | Plan again when the next stop changes, or the driver is 250 m from where the route started, at most every 30 s | Follows detours without asking the server on every fix |
 | No routing server, or it fails: a dashed straight line, time at 25 km/h, retried on the next plan | The driver always gets a direction and a distance |
 | Ending the shift clears the list | Destinations belong to one shift |
+
+### Stop assignment (admin)
+
+`lib/features/dispatch/`: `StopAssignment` (controller), `GetAssignedStops` and `SaveAssignedStops` (domain), ADR-017.
+
+The admin opens **Assign stops** from a vehicle's detail sheet. The editor works on one vehicle and one day: the round loads, the admin adds stops on a map, drags them into visiting order and removes them, and nothing is sent until **Save**. It reads and writes through the same `StopsRemoteDataSource` the driver app reads, so the saved list is exactly what the driver receives on their next refresh.
+
+| Rule | Why |
+|---|---|
+| Today or a later day only | A past day can no longer be driven, and history should show what was really planned |
+| Every stop has a name; at most 50 per day | The driver never sees an unnamed pin; 50 is a sanity limit for one vehicle |
+| Saving replaces the whole day; existing stops keep their id | Order is part of the plan, and a driver already on the round keeps the ticks for stops that stay |
+| An empty round can be saved | That is how a day's stops are cleared |
+| Unsaved edits are confirmed before leaving or changing day | Reordering a long round should not be lost to a stray tap |
 
 ## Performance notes (F1: 500 markers)
 

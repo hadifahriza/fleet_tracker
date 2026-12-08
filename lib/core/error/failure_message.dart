@@ -1,4 +1,5 @@
 import '../../l10n/app_localizations.dart';
+import '../constants/app_constants.dart';
 import 'failures.dart';
 
 /// Maps a domain [Failure] to text a fleet admin can act on. Never shows a
@@ -36,6 +37,10 @@ extension FailureMessage on Failure {
         l10n.validationPolygonSelfIntersecting,
       ValidationIssue.reportDayInFuture => l10n.validationReportDayInFuture,
       ValidationIssue.emptyStopName => l10n.validationEmptyStopName,
+      ValidationIssue.assignDayInPast => l10n.validationAssignDayInPast,
+      ValidationIssue.tooManyStops => l10n.validationTooManyStops(
+        AppConstants.maxStopsPerRound,
+      ),
     },
     UnexpectedFailure() => l10n.errorUnexpected,
   };

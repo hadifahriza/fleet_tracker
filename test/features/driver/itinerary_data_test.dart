@@ -26,6 +26,13 @@ class _FakeStops implements StopsRemoteDataSource {
     if (error case final e?) throw e;
     return stops;
   }
+
+  @override
+  Future<List<StopModel>> saveStops(
+    String vehicleId,
+    DateTime day,
+    List<StopDraftModel> stops,
+  ) => throw UnimplementedError();
 }
 
 void main() {
@@ -156,6 +163,40 @@ void main() {
     ).called(1);
   });
 
+  test('REST stops: PUT replaces the day with {id?, name, lat, lng}', () async {
+    final api = _MockApi();
+    when(
+      () => api.put(
+        any(),
+        body: any(named: 'body'),
+        query: any(named: 'query'),
+      ),
+    ).thenAnswer(
+      (_) async => [
+        {'id': '1', 'name': 'Pasar', 'lat': -6.2, 'lng': 106.8},
+        {'id': '9', 'name': 'Gudang', 'lat': -6.3, 'lng': 106.9},
+      ],
+    );
+
+    final saved = await StopsRemoteDataSourceImpl(api)
+        .saveStops('V 1', DateTime(2026, 3, 2), const [
+          StopDraftModel(id: '1', name: 'Pasar', lat: -6.2, lng: 106.8),
+          StopDraftModel(name: 'Gudang', lat: -6.3, lng: 106.9),
+        ]);
+
+    expect(saved.last.id, '9');
+    verify(
+      () => api.put(
+        '/vehicles/V%201/stops',
+        query: {'date': '2026-03-02'},
+        body: [
+          {'id': '1', 'name': 'Pasar', 'lat': -6.2, 'lng': 106.8},
+          {'name': 'Gudang', 'lat': -6.3, 'lng': 106.9},
+        ],
+      ),
+    ).called(1);
+  });
+
   group('OSRM', () {
     test('parses the route geometry, distance and duration', () {
       final plan = OsrmRoutingDataSource.parse({
@@ -245,6 +286,27 @@ void main() {
       expect([
         for (final s in other) s.id,
       ], isNot([for (final s in first) s.id]));
+    });
+
+    test('an assigned round replaces the generated one for that day', () async {
+      final day = DateTime(2026, 3, 4);
+      final generated = await sim.fetchStops('V002', day);
+      final saved = await sim.saveStops('V002', day, [
+        StopDraftModel(
+          id: generated.first.id,
+          name: 'Kept',
+          lat: generated.first.lat,
+          lng: generated.first.lng,
+        ),
+        const StopDraftModel(name: 'New', lat: -6.2, lng: 106.8),
+      ]);
+
+      expect(saved.first.id, generated.first.id);
+      expect(saved.last.id, startsWith('admin-'));
+      final fetched = await sim.fetchStops('V002', DateTime(2026, 3, 4, 9));
+      expect([for (final s in fetched) s.name], ['Kept', 'New']);
+      final otherDay = await sim.fetchStops('V002', DateTime(2026, 3, 5));
+      expect(otherDay.length, greaterThan(2));
     });
   });
 }
