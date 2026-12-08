@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fleet_tracker/core/error/failures.dart';
 import 'package:fleet_tracker/features/tracking/domain/entities/live_vehicle.dart';
 import 'package:fleet_tracker/features/tracking/presentation/controllers/live_fleet_controller.dart';
@@ -58,6 +60,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(VehicleDetailSheet), findsOneWidget);
     expect(find.text('Vehicle 0'), findsOneWidget);
+  });
+
+  testWidgets('keeps the markers while reconnecting after a drop', (
+    tester,
+  ) async {
+    final controller = StreamController<List<LiveVehicle>>();
+    addTearDown(controller.close);
+    await tester.pumpWidget(
+      testApp(
+        const LiveMapPage(),
+        overrides: [liveFleetProvider.overrideWith((ref) => controller.stream)],
+      ),
+    );
+    controller.add(fleet(3));
+    await tester.pump();
+    await tester.pump();
+    controller.addError(const NetworkFailure());
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(VehicleMarker), findsNWidgets(3));
+    expect(find.text('Connection lost. Reconnecting…'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+
+    controller.add(fleet(3));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Connection lost. Reconnecting…'), findsNothing);
   });
 
   testWidgets('offers to turn on the simulator when nothing is configured', (

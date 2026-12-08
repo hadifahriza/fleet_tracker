@@ -72,6 +72,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapConnecting => 'Connecting to your fleet…';
 
   @override
+  String get mapReconnecting => 'Connection lost. Reconnecting…';
+
+  @override
   String get mapEmptyTitle => 'No vehicles reporting';
 
   @override

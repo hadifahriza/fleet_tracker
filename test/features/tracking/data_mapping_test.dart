@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:fleet_tracker/core/error/exceptions.dart';
 import 'package:fleet_tracker/core/error/failures.dart';
+import 'package:fleet_tracker/core/utils/backoff.dart';
 import 'package:fleet_tracker/core/utils/time_range.dart';
 import 'package:fleet_tracker/features/routes_history/data/datasources/route_history_local_data_source.dart';
 import 'package:fleet_tracker/features/routes_history/data/datasources/route_history_remote_data_source.dart';
@@ -9,12 +13,35 @@ import 'package:fleet_tracker/features/tracking/data/models/vehicle_position_mod
 import 'package:fleet_tracker/features/tracking/data/repositories/tracking_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 class MockRemote extends Mock implements RouteHistoryRemoteDataSource {}
 
 class MockLocal extends Mock implements RouteHistoryLocalDataSource {}
 
 class MockTrackingRemote extends Mock implements TrackingRemoteDataSource {}
+
+class MockChannel extends Mock implements WebSocketChannel {}
+
+class MockSink extends Mock implements WebSocketSink {}
+
+/// Jitter factor of exactly 1, so backoff delays are predictable.
+class _NoJitter implements math.Random {
+  @override
+  double nextDouble() => 0.5;
+  @override
+  bool nextBool() => false;
+  @override
+  int nextInt(int max) => 0;
+}
+
+/// One batch, then the connection drops.
+Stream<List<VehiclePositionModel>> _thenDrop(
+  List<VehiclePositionModel> batch,
+) async* {
+  yield batch;
+  throw const NetworkException();
+}
 
 void main() {
   final at = DateTime.utc(2026, 1, 1, 8);
@@ -72,15 +99,151 @@ void main() {
   });
 
   group('TrackingRepositoryImpl', () {
-    test('maps network errors to NetworkFailure', () async {
-      final remote = MockTrackingRemote();
-      when(
-        remote.watchPositions,
-      ).thenAnswer((_) => Stream.error(const NetworkException()));
-      final events = await TrackingRepositoryImpl(
+    late MockTrackingRemote remote;
+    late List<Duration> waits;
+
+    /// Answers each connection attempt with the next stream in [streams].
+    TrackingRepositoryImpl repoWith(
+      List<Stream<List<VehiclePositionModel>>> streams,
+    ) {
+      var attempt = 0;
+      when(remote.watchPositions).thenAnswer((_) => streams[attempt++]);
+      return TrackingRepositoryImpl(
         remote,
-      ).watchPositions().toList();
-      expect(events.single.getLeft().toNullable(), isA<NetworkFailure>());
+        backoff: ExponentialBackoff(
+          base: const Duration(seconds: 1),
+          max: const Duration(seconds: 4),
+          random: _NoJitter(),
+        ),
+        sleep: (d) async => waits.add(d),
+      );
+    }
+
+    setUp(() {
+      remote = MockTrackingRemote();
+      waits = [];
+    });
+
+    test('reports a lost connection, then reconnects and resumes', () async {
+      final repo = repoWith([
+        Stream.error(const NetworkException()),
+        Stream.value([model]),
+      ]);
+      final events = await repo.watchPositions().toList();
+      expect(events, hasLength(2));
+      expect(events[0].getLeft().toNullable(), isA<NetworkFailure>());
+      expect(events[1].getRight().toNullable(), hasLength(1));
+      verify(remote.watchPositions).called(2);
+    });
+
+    test('backs off longer on each failure, up to the cap', () async {
+      final repo = repoWith([
+        for (var i = 0; i < 4; i++) Stream.error(const NetworkException()),
+        const Stream.empty(),
+      ]);
+      await repo.watchPositions().toList();
+      expect(waits, const [
+        Duration(seconds: 1),
+        Duration(seconds: 2),
+        Duration(seconds: 4),
+        Duration(seconds: 4),
+      ]);
+    });
+
+    test('resets the backoff once a connection delivers data', () async {
+      final repo = repoWith([
+        Stream.error(const NetworkException()),
+        Stream.error(const NetworkException()),
+        _thenDrop([model]),
+        const Stream.empty(),
+      ]);
+      await repo.watchPositions().toList();
+      expect(waits, const [
+        Duration(seconds: 1),
+        Duration(seconds: 2),
+        Duration(seconds: 1),
+      ]);
+    });
+
+    test('a rejected token ends the stream as an expired session', () async {
+      final repo = repoWith([Stream.error(const UnauthorizedException())]);
+      final events = await repo.watchPositions().toList();
+      expect(
+        events.single.getLeft().toNullable(),
+        isA<SessionExpiredFailure>(),
+      );
+      expect(waits, isEmpty);
+    });
+
+    test('does not retry a source that is not configured', () async {
+      final repo = repoWith([
+        Stream.error(const RealtimeNotConfiguredFailure()),
+      ]);
+      final events = await repo.watchPositions().toList();
+      expect(
+        events.single.getLeft().toNullable(),
+        isA<RealtimeNotConfiguredFailure>(),
+      );
+      verify(remote.watchPositions).called(1);
+    });
+  });
+
+  group('WebSocketTrackingDataSource', () {
+    late MockChannel channel;
+    late StreamController<Object?> frames;
+    late List<Uri> connected;
+
+    setUp(() {
+      channel = MockChannel();
+      frames = StreamController<Object?>();
+      connected = [];
+      final sink = MockSink();
+      when(sink.close).thenAnswer((_) async {});
+      when(() => channel.ready).thenAnswer((_) async {});
+      when(() => channel.stream).thenAnswer((_) => frames.stream);
+      when(() => channel.sink).thenReturn(sink);
+    });
+
+    WebSocketTrackingDataSource source() => WebSocketTrackingDataSource(
+      url: 'wss://fleet.test/live',
+      readToken: () async => 'abc',
+      connect: (uri) {
+        connected.add(uri);
+        return channel;
+      },
+    );
+
+    test('sends the token and decodes frames', () async {
+      final batches = source().watchPositions();
+      frames.add('{"positions":[]}');
+      expect(await batches.first, isEmpty);
+      expect(connected.single.queryParameters['token'], 'abc');
+    });
+
+    test('a closed socket is a lost connection', () async {
+      when(() => channel.closeCode).thenReturn(1006);
+      unawaited(frames.close());
+      await expectLater(
+        source().watchPositions(),
+        emitsError(isA<NetworkException>()),
+      );
+    });
+
+    test('a token rejected on close is unauthorized', () async {
+      when(() => channel.closeCode).thenReturn(4401);
+      unawaited(frames.close());
+      await expectLater(
+        source().watchPositions(),
+        emitsError(isA<UnauthorizedException>()),
+      );
+    });
+
+    test('a failed handshake is a lost connection', () async {
+      when(() => channel.ready).thenAnswer((_) => Future.error('refused'));
+      await expectLater(
+        source().watchPositions(),
+        emitsError(isA<NetworkException>()),
+      );
     });
   });
 

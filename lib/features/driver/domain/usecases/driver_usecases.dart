@@ -4,6 +4,7 @@ import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/utils/backoff.dart';
 import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/geo.dart';
 import '../../../tracking/domain/entities/vehicle_position.dart';
@@ -222,30 +223,13 @@ class FlushPositionQueue {
   };
 }
 
-/// How long to wait before the next upload attempt after [failures]
-/// failures in a row: 5 s, 10 s, 20 s ... capped at 5 min.
-///
-/// ±20% random jitter keeps a fleet of phones that lost the network at the
-/// same moment from all retrying at the same second.
-class UploadBackoff {
+/// How long to wait before the next upload attempt after a number of
+/// failures in a row: 5 s, 10 s, 20 s ... capped at 5 min, with jitter so a
+/// fleet of phones that lost the network together does not retry together.
+class UploadBackoff extends ExponentialBackoff {
   UploadBackoff({
-    this.base = AppConstants.uploadRetryBase,
-    this.max = AppConstants.uploadRetryMax,
-    math.Random? random,
-  }) : _random = random ?? math.Random();
-
-  final Duration base;
-  final Duration max;
-  final math.Random _random;
-
-  Duration delayFor(int failures) {
-    if (failures <= 0) return Duration.zero;
-    final exponent = math.min(failures - 1, 20);
-    final raw = math.min(
-      base.inMilliseconds * math.pow(2, exponent),
-      max.inMilliseconds.toDouble(),
-    );
-    final jitter = 0.8 + _random.nextDouble() * 0.4;
-    return Duration(milliseconds: (raw * jitter).round());
-  }
+    super.base = AppConstants.uploadRetryBase,
+    super.max = AppConstants.uploadRetryMax,
+    super.random,
+  });
 }

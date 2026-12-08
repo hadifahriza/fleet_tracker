@@ -26,6 +26,7 @@
   "@vehicleMarkerLabel": {"placeholders": {"name": {"type": "String"}, "status": {"type": "String"}}},
 
   "mapConnecting": "Connecting to your fleet…",
+  "mapReconnecting": "Connection lost. Reconnecting…",
   "mapEmptyTitle": "No vehicles reporting",
   "mapEmptyBody": "Vehicles appear on the map as soon as they send their first position.",
   "myLocation": "Show my location",

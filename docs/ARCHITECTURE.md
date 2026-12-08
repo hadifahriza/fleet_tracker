@@ -87,7 +87,7 @@ sequenceDiagram
 | `ROUTING_URL/route/v1/driving/{lng},{lat};{lng},{lat}` | OSRM, not the fleet backend: `?overview=full&geometries=geojson`, no auth header |
 | `WS_URL?token=…` | text frames `{"positions":[VehiclePosition, …]}` |
 
-`VehiclePosition` = `{vehicle_id, lat, lng, heading_deg, speed_kmh, battery_percent?, recorded_at}`. Malformed WebSocket frames are skipped rather than killing the stream.
+`VehiclePosition` = `{vehicle_id, lat, lng, heading_deg, speed_kmh, battery_percent?, recorded_at}`. Malformed WebSocket frames are skipped rather than killing the stream. A dropped socket is reconnected with backoff (ADR-005); to reject a token, close with code 1008, 4001 or 4401 so the client signs out instead of retrying.
 
 ## Error handling
 
