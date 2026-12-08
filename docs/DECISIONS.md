@@ -57,6 +57,14 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 **Consequences.** No store-review risk in the MVP. Driver mode is a separate, explicit milestone.
 
+**Update: driver mode built.** The plan above is now implemented, and background location is used **only while a driver is on shift**:
+- Android declares `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` and `WAKE_LOCK`. geolocator asks for background access only once *while in use* is already granted, which matches steps 1–2; on Android 11+ that second request opens the system screen where the driver picks "Allow all the time".
+- iOS declares `NSLocationAlwaysAndWhenInUseUsageDescription` and the `location` background mode, and shows the blue status-bar indicator while on shift.
+- Admins who never start a shift are never asked for background access.
+- `POST_NOTIFICATIONS` is not requested, to avoid another permission package. On Android 13+ the shift keeps running either way; its notification appears in the drawer only if the user allows notifications for the app.
+- Store review now needs a background-location justification (Play's declaration form, App Review notes): "drivers report their vehicle's position during a shift they start and end themselves".
+- Windows and other desktops have no background mode; driver mode there works while the app is open.
+
 ---
 
 ## ADR-005: Realtime transport: WebSocket behind an interface
