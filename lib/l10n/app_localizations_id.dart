@@ -658,6 +658,52 @@ class AppLocalizationsId extends AppLocalizations {
   String get validationEmptyStopName => 'Beri nama tujuan ini.';
 
   @override
+  String get validationAssignDayInPast =>
+      'Hari itu sudah lewat. Pilih hari ini atau sesudahnya.';
+
+  @override
+  String validationTooManyStops(int max) {
+    return 'Satu kendaraan paling banyak $max tujuan dalam sehari.';
+  }
+
+  @override
+  String get assignStops => 'Atur tujuan';
+
+  @override
+  String assignStopsTitle(String vehicle) {
+    return 'Tujuan $vehicle';
+  }
+
+  @override
+  String get assignStopsEmpty =>
+      'Belum ada tujuan untuk hari ini. Tambahkan yang pertama dengan Tambah tujuan.';
+
+  @override
+  String get assignStopsHint =>
+      'Seret untuk mengubah urutan. Pengemudi mendatanginya dari atas ke bawah.';
+
+  @override
+  String get assignStopsSaved =>
+      'Tujuan disimpan. Pengemudi menerimanya saat daftarnya dimuat ulang.';
+
+  @override
+  String assignStopsRemove(String name) {
+    return 'Hapus $name';
+  }
+
+  @override
+  String get assignStopsDiscardTitle => 'Buang perubahan?';
+
+  @override
+  String get assignStopsDiscardBody => 'Perubahan tujuan ini belum disimpan.';
+
+  @override
+  String get discard => 'Buang';
+
+  @override
+  String get keepEditing => 'Lanjut mengedit';
+
+  @override
   String get driverDestinations => 'Tujuan';
 
   @override

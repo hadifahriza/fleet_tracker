@@ -1202,6 +1202,78 @@ abstract class AppLocalizations {
   /// **'Give the stop a name.'**
   String get validationEmptyStopName;
 
+  /// No description provided for @validationAssignDayInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'That day has passed. Pick today or a later day.'**
+  String get validationAssignDayInPast;
+
+  /// No description provided for @validationTooManyStops.
+  ///
+  /// In en, this message translates to:
+  /// **'A vehicle can have at most {max} stops in a day.'**
+  String validationTooManyStops(int max);
+
+  /// No description provided for @assignStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign stops'**
+  String get assignStops;
+
+  /// No description provided for @assignStopsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops for {vehicle}'**
+  String assignStopsTitle(String vehicle);
+
+  /// No description provided for @assignStopsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No stops for this day yet. Add the first with Add stop.'**
+  String get assignStopsEmpty;
+
+  /// No description provided for @assignStopsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to change the order. The driver visits them from top to bottom.'**
+  String get assignStopsHint;
+
+  /// No description provided for @assignStopsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops saved. The driver gets them when their list refreshes.'**
+  String get assignStopsSaved;
+
+  /// No description provided for @assignStopsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String assignStopsRemove(String name);
+
+  /// No description provided for @assignStopsDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get assignStopsDiscardTitle;
+
+  /// No description provided for @assignStopsDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to these stops are not saved yet.'**
+  String get assignStopsDiscardBody;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
   /// No description provided for @driverDestinations.
   ///
   /// In en, this message translates to:

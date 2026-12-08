@@ -91,6 +91,9 @@ abstract final class AppConstants {
   /// ...but not more often than this, to spare the routing server.
   static const Duration driverRerouteMinInterval = Duration(seconds: 30);
 
+  /// Most stops an admin can assign to one vehicle for one day.
+  static const int maxStopsPerRound = 50;
+
   /// Speed used to estimate the time of a straight-line route when road
   /// routing is unavailable: a typical Jakarta average including traffic.
   static const double straightLineSpeedKmh = 25;
