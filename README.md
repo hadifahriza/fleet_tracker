@@ -5,7 +5,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.38-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.10-0175C2?logo=dart)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
-![Tests](https://img.shields.io/badge/tests-284%20passing-2DA44E)
+![Tests](https://img.shields.io/badge/tests-304%20passing-2DA44E)
 <!-- After pushing to GitHub, add the live CI badge:
 ![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg) -->
 
@@ -30,7 +30,8 @@ Also included:
 - **Geofencing (F5):** draw circle or polygon zones in the Zones tab. Vehicles entering or leaving a zone trigger one event per crossing, shown on the map and logged under Today. A 25 m buffer at the edge stops GPS jitter from firing repeated events.
 - **Trip and stop detection (F6):** a pure-Dart algorithm with tests. Its output feeds the replay summary and the daily report.
 - **Daily report (F7):** distance, active time, trips, stops and average speed for every vehicle on any of the last 90 days, with fleet totals. Tap a vehicle to replay its day, or export the report as CSV through the share sheet. Opens from the History tab.
-- **Driver mode:** turns a phone into a vehicle's tracker. In Settings, pick a vehicle and start a shift. GPS fixes are thinned on the device, queued in Drift and uploaded in batches, so nothing is lost offline or after a restart, and failed uploads retry with backoff. On Android and iOS it keeps sending in the background (a foreground-service notification on Android, the blue indicator on iOS), only while on shift and only after its own explanation. With the simulator on, the phone takes over that vehicle on the live map.
+- **Admins and drivers:** two kinds of account, each with its own sign in and its own app. Admins get the map, history, report, zones and fleet settings. Drivers sign in from **Sign in as driver**, choose their vehicle from a searchable list, and see only their shift. The server's role decides which app opens, and an account used on the wrong sign in is turned away.
+- **Driver mode:** turns a phone into a vehicle's tracker for the length of a shift. GPS fixes are thinned on the device, queued in Drift and uploaded in batches, so nothing is lost offline or after a restart, and failed uploads retry with backoff. On Android and iOS it keeps sending in the background (a foreground-service notification on Android, the blue indicator on iOS), only while on shift and only after its own explanation. With the simulator on, the phone takes over that vehicle on the live map.
 - **Privacy:** location permission is requested only after an in-app explanation, and background location only when a driver starts a shift. Cached history is deleted after a configurable retention window (30 days by default).
 - **Localization:** English and Bahasa Indonesia, following the device language.
 
@@ -43,7 +44,12 @@ flutter pub get
 flutter run            # any emulator, device or desktop
 ```
 
-Sign in with **Use demo account** (`admin@fleet.test` / `fleet123`). The simulator is on by default. See [docs/SIMULATOR.md](docs/SIMULATOR.md) to change the number of vehicles or run a 500-vehicle stress test.
+Sign in with **Use demo account**:
+
+- **Admin** (the main sign in): `admin@fleet.test` / `fleet123`.
+- **Driver** (tap **Sign in as driver**): `driver@fleet.test` / `driver123`, then pick a vehicle and **Start shift**. That simulated vehicle then follows your phone on the admin's map.
+
+The simulator is on by default. See [docs/SIMULATOR.md](docs/SIMULATOR.md) to change the number of vehicles or run a 500-vehicle stress test.
 
 ## Architecture
 
@@ -129,7 +135,8 @@ Keys in `env/<flavor>.env` (all optional; defaults shown):
 | `API_BASE_URL` | *(empty)* | REST backend. Empty means demo login, so no server is needed. |
 | `WS_URL` | *(empty)* | WebSocket for live positions. Used when the simulator is off. |
 | `TILE_URL` | OSM standard tiles | Map tile template. |
-| `DEMO_EMAIL` / `DEMO_PASSWORD` | `admin@fleet.test` / `fleet123` | Demo account. |
+| `DEMO_EMAIL` / `DEMO_PASSWORD` | `admin@fleet.test` / `fleet123` | Demo admin account. |
+| `DEMO_DRIVER_EMAIL` / `DEMO_DRIVER_PASSWORD` | `driver@fleet.test` / `driver123` | Demo driver account. |
 | `SIMULATOR_ENABLED` | `true` | Simulator state on first launch. |
 | `SIMULATOR_VEHICLE_COUNT` | `50` | Simulated vehicles on first launch. |
 | `LOCATION_RETENTION_DAYS` | `30` | Cached history older than this is deleted on startup. |
@@ -167,15 +174,16 @@ integration_test/    # login → live map flow; screenshot generator
 ## Running tests
 
 ```bash
-flutter test                                   # 284 unit + widget tests
+flutter test                                   # 304 unit + widget tests
 flutter test integration_test -d <device-id>   # end-to-end login → live map
 ```
 
 Coverage of the test suite:
 
-- **Unit:** every use case, the trip-detection algorithm (with sample tracks), replay interpolation, geofence containment and enter/exit detection, the daily report totals, CSV encoding (quoting, formula injection), driver-mode GPS thinning, queue flushing and upload backoff, the driver-mode controller (restore, record, retry), the simulator, DTO parsing, repository error mapping and the Dio API client (auth header, status and timeout mapping).
+- **Unit:** every use case, the trip-detection algorithm (with sample tracks), replay interpolation, geofence containment and enter/exit detection, the daily report totals, CSV encoding (quoting, formula injection), sign in by role (wrong account type, unknown roles), driver-mode GPS thinning, queue flushing and upload backoff, the driver-mode controller (restore, record, retry), the simulator, DTO parsing, repository error mapping and the Dio API client (auth header, status and timeout mapping).
 - **Database:** Drift storage for zones, events, the driver's shift and the upload queue on in-memory SQLite, including the v1 → v2 and v2 → v3 migrations.
-- **Widget:** the vehicle detail sheet (contents, swipe to dismiss), the live map (500 markers, tap to open, empty and error states), the login form, the geofence form and Zones tab, the daily report screen (day navigation, error and empty states, export, tap to replay), and the driver mode section (starting with and without background access, blocked location, upload problems, Send now, End shift).
+- **Widget:** the vehicle detail sheet (contents, swipe to dismiss), the live map (500 markers, tap to open, empty and error states), the admin and driver sign in (wrong account type, vehicle search by plate), the geofence form and Zones tab, the daily report screen (day navigation, error and empty states, export, tap to replay), and the drive screen (starting with and without background access, blocked location, upload problems, Send now, End shift).
+- **Routing:** which screens each role may reach, and both roles end to end through the real router (admin tabs; driver sign in → vehicle → drive screen → end shift → sign out).
 - **Architecture:** the domain layer stays free of Flutter, network and database imports.
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs format check, `flutter analyze`, tests and a release APK build on every pull request.

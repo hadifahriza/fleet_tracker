@@ -79,7 +79,7 @@ sequenceDiagram
 
 | Endpoint | Shape |
 |---|---|
-| `POST /auth/login` | `{email, password}` → `{token, user_id, email, display_name, expires_at}` |
+| `POST /auth/login` | `{email, password}` → `{token, user_id, email, display_name, expires_at, role}`, where `role` is `admin` or `driver` |
 | `GET /vehicles` | `[{id, name, plate_number}]` |
 | `GET /vehicles/{id}/positions?from=ISO&to=ISO` | `[VehiclePosition]` |
 | `POST /vehicles/{id}/positions` (driver mode) | `{"positions":[VehiclePosition, …]}`, times in UTC. Must be idempotent per vehicle and `recorded_at`, because a batch whose response was lost is sent again |
@@ -203,11 +203,41 @@ date,vehicle_id,vehicle_name,plate_number,distance_km,active_minutes,trips,stops
 2026-03-02,V002,Van 002,B 5678 DEF,0.00,0,0,0,0,,0
 ```
 
+## Admins and drivers
+
+`lib/core/router/app_gate.dart`, `lib/features/auth/`, `lib/features/driver/presentation/pages/` (ADR-015)
+
+Every session has a role from the server: `admin` or `driver`. Each role has its own sign in and its own app, and the router keeps them apart.
+
+```mermaid
+flowchart LR
+  S((signed out)) -->|admin sign in| A[Admin app<br/>Map · History · Zones · Settings]
+  S -->|Sign in as driver| D1[Driver sign in<br/>step 1: credentials]
+  D1 --> D2[step 2: searchable vehicle list]
+  D2 -->|Start shift| DR[Drive screen<br/>+ driver settings]
+  DR -->|End shift| D2
+  D2 -->|Sign out| S
+  DR -->|Sign out ends the shift| S
+  A -->|Sign out| S
+```
+
+- **The role comes from the server**, not from the page. `SignIn` is told which sign in it runs on; an account of the other role is signed out again and gets `WrongAccountTypeFailure`, whose message points to the right sign in. An unknown role is an error rather than a guess, and a session stored before roles existed reads as an admin.
+- **`appGateProvider`** turns the session (and, for drivers, the shift) into one of `signedOut`, `admin`, `driverRestoring`, `driverChoosingVehicle` or `driverOnShift`. The router redirects on it through the pure `redirectFor`, which `app_gate_test.dart` checks route by route.
+- **The vehicle list loads only after the driver's credentials are accepted**, because it belongs to the fleet and the API serves it to signed-in users. Hence two steps on one page. Ending a shift returns to step 2, so a driver can switch vehicles without signing in again.
+- **Admins** never start driver mode: the gate watches `driverModeProvider` only for a driver. **Drivers** see the drive screen and a reduced Settings (theme, location permission, account): no simulator, history retention or fleet screens.
+
+| | Admin | Driver |
+|---|---|---|
+| Live map, vehicle detail, route history, daily report, zones | ✓ | — |
+| Simulator settings, history retention | ✓ | — |
+| Start and end a shift, send location | — | ✓ |
+| Theme, location permission, sign out | ✓ | ✓ (sign out also ends the shift) |
+
 ## Driver mode
 
 `lib/features/driver/`
 
-Driver mode turns a phone into a vehicle's tracker. The driver picks a vehicle in Settings and starts a shift; until they end it, the phone records its GPS and uploads it as that vehicle's positions.
+Driver mode turns a phone into a vehicle's tracker. The driver signs in, picks a vehicle and starts a shift; until they end it, the phone records its GPS and uploads it as that vehicle's positions.
 
 ```mermaid
 flowchart LR
@@ -219,7 +249,7 @@ flowchart LR
   U --> Sim[FleetSimulator<br/>takes over the vehicle]
 ```
 
-**Lifecycle.** `DriverMode` (a Riverpod notifier) is watched by the signed-in shell, so it runs exactly while someone is signed in, whichever tab is open. At startup it restores the saved shift (stored in `setting_entries`) and the queue size, resumes GPS if a shift is running, and starts a 15 s upload timer. Signing out disposes it: GPS and uploads stop, but the shift and queue stay saved and resume at the next sign-in. Ending a shift stops GPS and sends what is left right away; anything still queued keeps uploading afterwards.
+**Lifecycle.** `DriverMode` (a Riverpod notifier) is watched by `appGateProvider` only while a driver is signed in, so it runs exactly then, whichever screen is open. At startup it restores the saved shift (stored in `setting_entries`) and the queue size, resumes GPS if a shift is running, and starts a 15 s upload timer. A driver's sign out ends the shift and sends what is left first. If the session expires instead, GPS and uploads stop, and the saved shift and queue resume at the next driver sign in. Ending a shift stops GPS and sends what is left right away; anything still queued keeps uploading while the driver stays signed in.
 
 **Recording.** Fixes are handled one at a time, in arrival order, so a slow database write cannot reorder samples. `ThinDeviceFixes` keeps a fix only when:
 
@@ -258,7 +288,8 @@ Fixes recorded before the shift started are skipped. Unknown speed becomes 0 and
 | Location data only after login | router redirect guard, so tracking providers are only created behind it |
 | Explanation before the permission prompt | `location_flow.dart` → `LocationRationaleDialog`, then the OS prompt |
 | Background location only while on shift | `driver_flow.dart` explains background use, then asks, only when a driver starts a shift. Android shows a foreground-service notification, iOS the blue indicator. See ADR-004 |
-| Driver locations sent only while signed in and on shift | `DriverMode` lives under the signed-in shell; signing out stops GPS and uploads |
+| Driver locations sent only while a driver is signed in and on shift | `appGateProvider` runs `DriverMode` for drivers only; a driver's sign out ends the shift |
+| Each role sees only its own screens | The role comes from the server; `SignIn` refuses the other role's accounts and `redirectFor` keeps admins and drivers on their own routes |
 | Configurable retention | `LOCATION_RETENTION_DAYS` → `ApplyRetentionPolicy` at startup |
 
 > Outside driver mode, this device's location is never sent anywhere; it only centres the map. In driver mode it is sent as the chosen vehicle's position, from the start of the shift until its end.
