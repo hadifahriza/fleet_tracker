@@ -1009,6 +1009,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h {minutes} min'**
   String durationHoursMinutes(int hours, String minutes);
+
+  /// No description provided for @driverNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver mode is on'**
+  String get driverNotificationTitle;
+
+  /// No description provided for @driverNotificationText.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending this vehicle\'s location to the fleet.'**
+  String get driverNotificationText;
 }
 
 class _AppLocalizationsDelegate

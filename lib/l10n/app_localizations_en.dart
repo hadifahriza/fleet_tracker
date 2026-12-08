@@ -564,4 +564,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String durationHoursMinutes(int hours, String minutes) {
     return '$hours h $minutes min';
   }
+
+  @override
+  String get driverNotificationTitle => 'Driver mode is on';
+
+  @override
+  String get driverNotificationText =>
+      'Sending this vehicle\'s location to the fleet.';
 }

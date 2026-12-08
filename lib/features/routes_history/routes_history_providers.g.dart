@@ -56,7 +56,7 @@ final class RouteHistoryRemoteDataSourceProvider
 }
 
 String _$routeHistoryRemoteDataSourceHash() =>
-    r'ea82ae1588ec9e2016c65f532a5bee2b65598f77';
+    r'575d1fae5a99c40000f3594c15ea86ed039ac624';
 
 @ProviderFor(routeHistoryRepository)
 final routeHistoryRepositoryProvider = RouteHistoryRepositoryProvider._();

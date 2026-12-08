@@ -189,5 +189,8 @@
   "durationMinutes": "{minutes} min",
   "@durationMinutes": {"placeholders": {"minutes": {"type": "int"}}},
   "durationHoursMinutes": "{hours} h {minutes} min",
-  "@durationHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "String"}}}
+  "@durationHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "String"}}},
+
+  "driverNotificationTitle": "Driver mode is on",
+  "driverNotificationText": "Sending this vehicle's location to the fleet."
 }

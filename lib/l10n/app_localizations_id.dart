@@ -536,4 +536,11 @@ class AppLocalizationsId extends AppLocalizations {
   String durationHoursMinutes(int hours, String minutes) {
     return '$hours j $minutes mnt';
   }
+
+  @override
+  String get driverNotificationTitle => 'Mode pengemudi aktif';
+
+  @override
+  String get driverNotificationText =>
+      'Mengirim lokasi kendaraan ini ke armada.';
 }

@@ -162,5 +162,8 @@
   "reportStops": "{count} kali berhenti",
   "exportCsv": "Ekspor CSV",
   "durationMinutes": "{minutes} mnt",
-  "durationHoursMinutes": "{hours} j {minutes} mnt"
+  "durationHoursMinutes": "{hours} j {minutes} mnt",
+
+  "driverNotificationTitle": "Mode pengemudi aktif",
+  "driverNotificationText": "Mengirim lokasi kendaraan ini ke armada."
 }
