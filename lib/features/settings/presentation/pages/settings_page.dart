@@ -7,6 +7,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../driver/presentation/widgets/driver_mode_section.dart';
 import '../../../tracking/domain/entities/location_access.dart';
 import '../../../tracking/presentation/controllers/device_location_controller.dart';
 import '../../../tracking/presentation/location_flow.dart';
@@ -76,6 +77,8 @@ class SettingsPage extends ConsumerWidget {
               ],
             ),
           ),
+          _SectionHeader(l10n.sectionDriver),
+          const DriverModeSection(),
           _SectionHeader(l10n.sectionAppearance),
           Padding(
             padding: const EdgeInsets.symmetric(

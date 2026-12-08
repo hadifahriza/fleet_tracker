@@ -82,6 +82,7 @@ sequenceDiagram
 | `POST /auth/login` | `{email, password}` → `{token, user_id, email, display_name, expires_at}` |
 | `GET /vehicles` | `[{id, name, plate_number}]` |
 | `GET /vehicles/{id}/positions?from=ISO&to=ISO` | `[VehiclePosition]` |
+| `POST /vehicles/{id}/positions` (driver mode) | `{"positions":[VehiclePosition, …]}`, times in UTC. Must be idempotent per vehicle and `recorded_at`, because a batch whose response was lost is sent again |
 | `WS_URL?token=…` | text frames `{"positions":[VehiclePosition, …]}` |
 
 `VehiclePosition` = `{vehicle_id, lat, lng, heading_deg, speed_kmh, battery_percent?, recorded_at}`. Malformed WebSocket frames are skipped rather than killing the stream.
@@ -202,6 +203,46 @@ date,vehicle_id,vehicle_name,plate_number,distance_km,active_minutes,trips,stops
 2026-03-02,V002,Van 002,B 5678 DEF,0.00,0,0,0,0,,0
 ```
 
+## Driver mode
+
+`lib/features/driver/`
+
+Driver mode turns a phone into a vehicle's tracker. The driver picks a vehicle in Settings and starts a shift; until they end it, the phone records its GPS and uploads it as that vehicle's positions.
+
+```mermaid
+flowchart LR
+  G[geolocator stream<br/>foreground service / background] --> T[ThinDeviceFixes]
+  T -->|kept| Q[(Drift queue<br/>queued_positions)]
+  Q -->|every 15 s, 100 at a time| F[FlushPositionQueue]
+  F --> U[PositionUploadRepository]
+  U --> API[POST /vehicles/id/positions]
+  U --> Sim[FleetSimulator<br/>takes over the vehicle]
+```
+
+**Lifecycle.** `DriverMode` (a Riverpod notifier) is watched by the signed-in shell, so it runs exactly while someone is signed in, whichever tab is open. At startup it restores the saved shift (stored in `setting_entries`) and the queue size, resumes GPS if a shift is running, and starts a 15 s upload timer. Signing out disposes it: GPS and uploads stop, but the shift and queue stay saved and resume at the next sign-in. Ending a shift stops GPS and sends what is left right away; anything still queued keeps uploading afterwards.
+
+**Recording.** Fixes are handled one at a time, in arrival order, so a slow database write cannot reorder samples. `ThinDeviceFixes` keeps a fix only when:
+
+| Rule | Why |
+|---|---|
+| Accuracy is 50 m or better | A cell-tower fix would make the vehicle jump around the map |
+| At least 5 s since the last kept fix | Caps the rate when the platform delivers every second |
+| Then: 30 s since the last kept fix (heartbeat), **or** moved 25 m, **or** turned 30° while moving at 3 km/h or more | A parked vehicle still shows as online; a moving one keeps its corners, like the simulator's history |
+
+Fixes recorded before the shift started are skipped. Unknown speed becomes 0 and unknown heading keeps the last one. The queue is capped at a week of heartbeats (`driverQueueLimit`); beyond that the oldest samples are dropped.
+
+**Uploading.** `FlushPositionQueue` sends the queue oldest first, 100 at a time, grouped by vehicle, and removes samples only after the server accepts them.
+
+| Result | What happens |
+|---|---|
+| Accepted | Removed from the queue; "Last sent" updates |
+| 4xx other than 408 and 429 | The batch is dropped, since sending it again would fail the same way |
+| Network error, 5xx, 408, 429, session expired | The samples stay; the next attempt waits `UploadBackoff` (5 s doubling to 5 min, ±20% jitter). **Send now** skips the wait |
+
+**Platform.** `GeolocatorLocationSource.positionStream` starts an Android foreground service with a persistent notification and asks iOS for background updates with the blue status-bar indicator (ADR-004). Background access is requested only when a shift starts, after its own explanation; if the driver refuses, the shift still runs while the app is open, and Settings says so. Windows and other desktops have no background mode.
+
+**Simulator.** `FleetSimulator` also implements `PositionUploadRemoteDataSource`. Once a vehicle receives uploads, the simulator stops moving it: the live map shows the last uploaded sample, and route history shows the simulated track until the takeover, then the uploaded one. Driver mode can therefore be demonstrated without a backend. With neither the simulator nor an API configured, uploads fail with `RealtimeNotConfiguredFailure` and the samples stay queued.
+
 ## Performance notes (F1: 500 markers)
 
 - Markers are a `GestureDetector` → `Container` → `Icon`, with no shadows or images.
@@ -216,7 +257,8 @@ date,vehicle_id,vehicle_name,plate_number,distance_km,active_minutes,trips,stops
 | Token never in SharedPreferences | `AuthLocalDataSource` → `flutter_secure_storage` |
 | Location data only after login | router redirect guard, so tracking providers are only created behind it |
 | Explanation before the permission prompt | `location_flow.dart` → `LocationRationaleDialog`, then the OS prompt |
-| No background location in the MVP | Android requests only `ACCESS_FINE/COARSE_LOCATION`; iOS declares only `WhenInUse`. See ADR-004 |
+| Background location only while on shift | `driver_flow.dart` explains background use, then asks, only when a driver starts a shift. Android shows a foreground-service notification, iOS the blue indicator. See ADR-004 |
+| Driver locations sent only while signed in and on shift | `DriverMode` lives under the signed-in shell; signing out stops GPS and uploads |
 | Configurable retention | `LOCATION_RETENTION_DAYS` → `ApplyRetentionPolicy` at startup |
 
-> This device's location is never sent anywhere. It only centres the map. Sending driver locations is planned (roadmap), and the same rules will apply to it.
+> Outside driver mode, this device's location is never sent anywhere; it only centres the map. In driver mode it is sent as the chosen vehicle's position, from the start of the shift until its end.

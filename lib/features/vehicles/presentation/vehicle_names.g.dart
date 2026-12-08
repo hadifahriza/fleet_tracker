@@ -64,4 +64,4 @@ final class VehicleNamesProvider
   }
 }
 
-String _$vehicleNamesHash() => r'0db446b0ee4d6659e851343a32bd9b39a9d839b2';
+String _$vehicleNamesHash() => r'8d5523879539eb68e3c3d261bb5ec34b99253409';

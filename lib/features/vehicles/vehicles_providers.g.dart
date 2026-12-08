@@ -55,7 +55,7 @@ final class VehicleRemoteDataSourceProvider
 }
 
 String _$vehicleRemoteDataSourceHash() =>
-    r'2f7dd09647de5bedd97a1bf6c95cfc9efd54f6ca';
+    r'72f0d2f3422ac0fb0e49e60f9a7100699b4c49b4';
 
 @ProviderFor(vehicleRepository)
 final vehicleRepositoryProvider = VehicleRepositoryProvider._();

@@ -1615,6 +1615,526 @@ class GeofenceEventsCompanion extends UpdateCompanion<GeofenceEventRow> {
   }
 }
 
+class $QueuedPositionsTable extends QueuedPositions
+    with TableInfo<$QueuedPositionsTable, QueuedPositionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QueuedPositionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _vehicleIdMeta = const VerificationMeta(
+    'vehicleId',
+  );
+  @override
+  late final GeneratedColumn<String> vehicleId = GeneratedColumn<String>(
+    'vehicle_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _headingDegMeta = const VerificationMeta(
+    'headingDeg',
+  );
+  @override
+  late final GeneratedColumn<double> headingDeg = GeneratedColumn<double>(
+    'heading_deg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _speedKmhMeta = const VerificationMeta(
+    'speedKmh',
+  );
+  @override
+  late final GeneratedColumn<double> speedKmh = GeneratedColumn<double>(
+    'speed_kmh',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _batteryPercentMeta = const VerificationMeta(
+    'batteryPercent',
+  );
+  @override
+  late final GeneratedColumn<int> batteryPercent = GeneratedColumn<int>(
+    'battery_percent',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recordedAtMeta = const VerificationMeta(
+    'recordedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recordedAt = GeneratedColumn<DateTime>(
+    'recorded_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    vehicleId,
+    latitude,
+    longitude,
+    headingDeg,
+    speedKmh,
+    batteryPercent,
+    recordedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'queued_positions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QueuedPositionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('vehicle_id')) {
+      context.handle(
+        _vehicleIdMeta,
+        vehicleId.isAcceptableOrUnknown(data['vehicle_id']!, _vehicleIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vehicleIdMeta);
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latitudeMeta);
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_longitudeMeta);
+    }
+    if (data.containsKey('heading_deg')) {
+      context.handle(
+        _headingDegMeta,
+        headingDeg.isAcceptableOrUnknown(data['heading_deg']!, _headingDegMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_headingDegMeta);
+    }
+    if (data.containsKey('speed_kmh')) {
+      context.handle(
+        _speedKmhMeta,
+        speedKmh.isAcceptableOrUnknown(data['speed_kmh']!, _speedKmhMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_speedKmhMeta);
+    }
+    if (data.containsKey('battery_percent')) {
+      context.handle(
+        _batteryPercentMeta,
+        batteryPercent.isAcceptableOrUnknown(
+          data['battery_percent']!,
+          _batteryPercentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('recorded_at')) {
+      context.handle(
+        _recordedAtMeta,
+        recordedAt.isAcceptableOrUnknown(data['recorded_at']!, _recordedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {vehicleId, recordedAt},
+  ];
+  @override
+  QueuedPositionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QueuedPositionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      vehicleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vehicle_id'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      )!,
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      )!,
+      headingDeg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}heading_deg'],
+      )!,
+      speedKmh: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}speed_kmh'],
+      )!,
+      batteryPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}battery_percent'],
+      ),
+      recordedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recorded_at'],
+      )!,
+    );
+  }
+
+  @override
+  $QueuedPositionsTable createAlias(String alias) {
+    return $QueuedPositionsTable(attachedDatabase, alias);
+  }
+}
+
+class QueuedPositionRow extends DataClass
+    implements Insertable<QueuedPositionRow> {
+  /// Insertion order, so the oldest samples are sent first.
+  final int id;
+  final String vehicleId;
+  final double latitude;
+  final double longitude;
+  final double headingDeg;
+  final double speedKmh;
+  final int? batteryPercent;
+  final DateTime recordedAt;
+  const QueuedPositionRow({
+    required this.id,
+    required this.vehicleId,
+    required this.latitude,
+    required this.longitude,
+    required this.headingDeg,
+    required this.speedKmh,
+    this.batteryPercent,
+    required this.recordedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['vehicle_id'] = Variable<String>(vehicleId);
+    map['latitude'] = Variable<double>(latitude);
+    map['longitude'] = Variable<double>(longitude);
+    map['heading_deg'] = Variable<double>(headingDeg);
+    map['speed_kmh'] = Variable<double>(speedKmh);
+    if (!nullToAbsent || batteryPercent != null) {
+      map['battery_percent'] = Variable<int>(batteryPercent);
+    }
+    map['recorded_at'] = Variable<DateTime>(recordedAt);
+    return map;
+  }
+
+  QueuedPositionsCompanion toCompanion(bool nullToAbsent) {
+    return QueuedPositionsCompanion(
+      id: Value(id),
+      vehicleId: Value(vehicleId),
+      latitude: Value(latitude),
+      longitude: Value(longitude),
+      headingDeg: Value(headingDeg),
+      speedKmh: Value(speedKmh),
+      batteryPercent: batteryPercent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(batteryPercent),
+      recordedAt: Value(recordedAt),
+    );
+  }
+
+  factory QueuedPositionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QueuedPositionRow(
+      id: serializer.fromJson<int>(json['id']),
+      vehicleId: serializer.fromJson<String>(json['vehicleId']),
+      latitude: serializer.fromJson<double>(json['latitude']),
+      longitude: serializer.fromJson<double>(json['longitude']),
+      headingDeg: serializer.fromJson<double>(json['headingDeg']),
+      speedKmh: serializer.fromJson<double>(json['speedKmh']),
+      batteryPercent: serializer.fromJson<int?>(json['batteryPercent']),
+      recordedAt: serializer.fromJson<DateTime>(json['recordedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'vehicleId': serializer.toJson<String>(vehicleId),
+      'latitude': serializer.toJson<double>(latitude),
+      'longitude': serializer.toJson<double>(longitude),
+      'headingDeg': serializer.toJson<double>(headingDeg),
+      'speedKmh': serializer.toJson<double>(speedKmh),
+      'batteryPercent': serializer.toJson<int?>(batteryPercent),
+      'recordedAt': serializer.toJson<DateTime>(recordedAt),
+    };
+  }
+
+  QueuedPositionRow copyWith({
+    int? id,
+    String? vehicleId,
+    double? latitude,
+    double? longitude,
+    double? headingDeg,
+    double? speedKmh,
+    Value<int?> batteryPercent = const Value.absent(),
+    DateTime? recordedAt,
+  }) => QueuedPositionRow(
+    id: id ?? this.id,
+    vehicleId: vehicleId ?? this.vehicleId,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+    headingDeg: headingDeg ?? this.headingDeg,
+    speedKmh: speedKmh ?? this.speedKmh,
+    batteryPercent: batteryPercent.present
+        ? batteryPercent.value
+        : this.batteryPercent,
+    recordedAt: recordedAt ?? this.recordedAt,
+  );
+  QueuedPositionRow copyWithCompanion(QueuedPositionsCompanion data) {
+    return QueuedPositionRow(
+      id: data.id.present ? data.id.value : this.id,
+      vehicleId: data.vehicleId.present ? data.vehicleId.value : this.vehicleId,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      headingDeg: data.headingDeg.present
+          ? data.headingDeg.value
+          : this.headingDeg,
+      speedKmh: data.speedKmh.present ? data.speedKmh.value : this.speedKmh,
+      batteryPercent: data.batteryPercent.present
+          ? data.batteryPercent.value
+          : this.batteryPercent,
+      recordedAt: data.recordedAt.present
+          ? data.recordedAt.value
+          : this.recordedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QueuedPositionRow(')
+          ..write('id: $id, ')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('headingDeg: $headingDeg, ')
+          ..write('speedKmh: $speedKmh, ')
+          ..write('batteryPercent: $batteryPercent, ')
+          ..write('recordedAt: $recordedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    vehicleId,
+    latitude,
+    longitude,
+    headingDeg,
+    speedKmh,
+    batteryPercent,
+    recordedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QueuedPositionRow &&
+          other.id == this.id &&
+          other.vehicleId == this.vehicleId &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
+          other.headingDeg == this.headingDeg &&
+          other.speedKmh == this.speedKmh &&
+          other.batteryPercent == this.batteryPercent &&
+          other.recordedAt == this.recordedAt);
+}
+
+class QueuedPositionsCompanion extends UpdateCompanion<QueuedPositionRow> {
+  final Value<int> id;
+  final Value<String> vehicleId;
+  final Value<double> latitude;
+  final Value<double> longitude;
+  final Value<double> headingDeg;
+  final Value<double> speedKmh;
+  final Value<int?> batteryPercent;
+  final Value<DateTime> recordedAt;
+  const QueuedPositionsCompanion({
+    this.id = const Value.absent(),
+    this.vehicleId = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.headingDeg = const Value.absent(),
+    this.speedKmh = const Value.absent(),
+    this.batteryPercent = const Value.absent(),
+    this.recordedAt = const Value.absent(),
+  });
+  QueuedPositionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String vehicleId,
+    required double latitude,
+    required double longitude,
+    required double headingDeg,
+    required double speedKmh,
+    this.batteryPercent = const Value.absent(),
+    required DateTime recordedAt,
+  }) : vehicleId = Value(vehicleId),
+       latitude = Value(latitude),
+       longitude = Value(longitude),
+       headingDeg = Value(headingDeg),
+       speedKmh = Value(speedKmh),
+       recordedAt = Value(recordedAt);
+  static Insertable<QueuedPositionRow> custom({
+    Expression<int>? id,
+    Expression<String>? vehicleId,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<double>? headingDeg,
+    Expression<double>? speedKmh,
+    Expression<int>? batteryPercent,
+    Expression<DateTime>? recordedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (vehicleId != null) 'vehicle_id': vehicleId,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (headingDeg != null) 'heading_deg': headingDeg,
+      if (speedKmh != null) 'speed_kmh': speedKmh,
+      if (batteryPercent != null) 'battery_percent': batteryPercent,
+      if (recordedAt != null) 'recorded_at': recordedAt,
+    });
+  }
+
+  QueuedPositionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? vehicleId,
+    Value<double>? latitude,
+    Value<double>? longitude,
+    Value<double>? headingDeg,
+    Value<double>? speedKmh,
+    Value<int?>? batteryPercent,
+    Value<DateTime>? recordedAt,
+  }) {
+    return QueuedPositionsCompanion(
+      id: id ?? this.id,
+      vehicleId: vehicleId ?? this.vehicleId,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      headingDeg: headingDeg ?? this.headingDeg,
+      speedKmh: speedKmh ?? this.speedKmh,
+      batteryPercent: batteryPercent ?? this.batteryPercent,
+      recordedAt: recordedAt ?? this.recordedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (vehicleId.present) {
+      map['vehicle_id'] = Variable<String>(vehicleId.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (headingDeg.present) {
+      map['heading_deg'] = Variable<double>(headingDeg.value);
+    }
+    if (speedKmh.present) {
+      map['speed_kmh'] = Variable<double>(speedKmh.value);
+    }
+    if (batteryPercent.present) {
+      map['battery_percent'] = Variable<int>(batteryPercent.value);
+    }
+    if (recordedAt.present) {
+      map['recorded_at'] = Variable<DateTime>(recordedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QueuedPositionsCompanion(')
+          ..write('id: $id, ')
+          ..write('vehicleId: $vehicleId, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('headingDeg: $headingDeg, ')
+          ..write('speedKmh: $speedKmh, ')
+          ..write('batteryPercent: $batteryPercent, ')
+          ..write('recordedAt: $recordedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1624,6 +2144,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SettingEntriesTable settingEntries = $SettingEntriesTable(this);
   late final $GeofencesTable geofences = $GeofencesTable(this);
   late final $GeofenceEventsTable geofenceEvents = $GeofenceEventsTable(this);
+  late final $QueuedPositionsTable queuedPositions = $QueuedPositionsTable(
+    this,
+  );
   late final Index positionSamplesRecordedAt = Index(
     'position_samples_recorded_at',
     'CREATE INDEX position_samples_recorded_at ON position_samples (recorded_at)',
@@ -1641,6 +2164,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     settingEntries,
     geofences,
     geofenceEvents,
+    queuedPositions,
     positionSamplesRecordedAt,
     geofenceEventsRecordedAt,
   ];
@@ -2515,6 +3039,269 @@ typedef $$GeofenceEventsTableProcessedTableManager =
       GeofenceEventRow,
       PrefetchHooks Function()
     >;
+typedef $$QueuedPositionsTableCreateCompanionBuilder =
+    QueuedPositionsCompanion Function({
+      Value<int> id,
+      required String vehicleId,
+      required double latitude,
+      required double longitude,
+      required double headingDeg,
+      required double speedKmh,
+      Value<int?> batteryPercent,
+      required DateTime recordedAt,
+    });
+typedef $$QueuedPositionsTableUpdateCompanionBuilder =
+    QueuedPositionsCompanion Function({
+      Value<int> id,
+      Value<String> vehicleId,
+      Value<double> latitude,
+      Value<double> longitude,
+      Value<double> headingDeg,
+      Value<double> speedKmh,
+      Value<int?> batteryPercent,
+      Value<DateTime> recordedAt,
+    });
+
+class $$QueuedPositionsTableFilterComposer
+    extends Composer<_$AppDatabase, $QueuedPositionsTable> {
+  $$QueuedPositionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vehicleId => $composableBuilder(
+    column: $table.vehicleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get headingDeg => $composableBuilder(
+    column: $table.headingDeg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get speedKmh => $composableBuilder(
+    column: $table.speedKmh,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get batteryPercent => $composableBuilder(
+    column: $table.batteryPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QueuedPositionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $QueuedPositionsTable> {
+  $$QueuedPositionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vehicleId => $composableBuilder(
+    column: $table.vehicleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get headingDeg => $composableBuilder(
+    column: $table.headingDeg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get speedKmh => $composableBuilder(
+    column: $table.speedKmh,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get batteryPercent => $composableBuilder(
+    column: $table.batteryPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QueuedPositionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QueuedPositionsTable> {
+  $$QueuedPositionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get vehicleId =>
+      $composableBuilder(column: $table.vehicleId, builder: (column) => column);
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<double> get headingDeg => $composableBuilder(
+    column: $table.headingDeg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get speedKmh =>
+      $composableBuilder(column: $table.speedKmh, builder: (column) => column);
+
+  GeneratedColumn<int> get batteryPercent => $composableBuilder(
+    column: $table.batteryPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$QueuedPositionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QueuedPositionsTable,
+          QueuedPositionRow,
+          $$QueuedPositionsTableFilterComposer,
+          $$QueuedPositionsTableOrderingComposer,
+          $$QueuedPositionsTableAnnotationComposer,
+          $$QueuedPositionsTableCreateCompanionBuilder,
+          $$QueuedPositionsTableUpdateCompanionBuilder,
+          (
+            QueuedPositionRow,
+            BaseReferences<
+              _$AppDatabase,
+              $QueuedPositionsTable,
+              QueuedPositionRow
+            >,
+          ),
+          QueuedPositionRow,
+          PrefetchHooks Function()
+        > {
+  $$QueuedPositionsTableTableManager(
+    _$AppDatabase db,
+    $QueuedPositionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QueuedPositionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QueuedPositionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QueuedPositionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> vehicleId = const Value.absent(),
+                Value<double> latitude = const Value.absent(),
+                Value<double> longitude = const Value.absent(),
+                Value<double> headingDeg = const Value.absent(),
+                Value<double> speedKmh = const Value.absent(),
+                Value<int?> batteryPercent = const Value.absent(),
+                Value<DateTime> recordedAt = const Value.absent(),
+              }) => QueuedPositionsCompanion(
+                id: id,
+                vehicleId: vehicleId,
+                latitude: latitude,
+                longitude: longitude,
+                headingDeg: headingDeg,
+                speedKmh: speedKmh,
+                batteryPercent: batteryPercent,
+                recordedAt: recordedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String vehicleId,
+                required double latitude,
+                required double longitude,
+                required double headingDeg,
+                required double speedKmh,
+                Value<int?> batteryPercent = const Value.absent(),
+                required DateTime recordedAt,
+              }) => QueuedPositionsCompanion.insert(
+                id: id,
+                vehicleId: vehicleId,
+                latitude: latitude,
+                longitude: longitude,
+                headingDeg: headingDeg,
+                speedKmh: speedKmh,
+                batteryPercent: batteryPercent,
+                recordedAt: recordedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QueuedPositionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QueuedPositionsTable,
+      QueuedPositionRow,
+      $$QueuedPositionsTableFilterComposer,
+      $$QueuedPositionsTableOrderingComposer,
+      $$QueuedPositionsTableAnnotationComposer,
+      $$QueuedPositionsTableCreateCompanionBuilder,
+      $$QueuedPositionsTableUpdateCompanionBuilder,
+      (
+        QueuedPositionRow,
+        BaseReferences<_$AppDatabase, $QueuedPositionsTable, QueuedPositionRow>,
+      ),
+      QueuedPositionRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2527,4 +3314,6 @@ class $AppDatabaseManager {
       $$GeofencesTableTableManager(_db, _db.geofences);
   $$GeofenceEventsTableTableManager get geofenceEvents =>
       $$GeofenceEventsTableTableManager(_db, _db.geofenceEvents);
+  $$QueuedPositionsTableTableManager get queuedPositions =>
+      $$QueuedPositionsTableTableManager(_db, _db.queuedPositions);
 }

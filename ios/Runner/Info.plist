@@ -3,7 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Fleet Tracker uses your location only to centre the map on where you are.</string>
+	<string>Fleet Tracker uses your location to centre the map on where you are, and in driver mode to report your vehicle's position.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>In driver mode, Fleet Tracker keeps reporting your vehicle's position while the app is in the background, until you end your shift.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

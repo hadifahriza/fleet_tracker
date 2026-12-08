@@ -57,6 +57,14 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 **Consequences.** No store-review risk in the MVP. Driver mode is a separate, explicit milestone.
 
+**Update: driver mode built.** The plan above is now implemented, and background location is used **only while a driver is on shift**:
+- Android declares `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION` and `WAKE_LOCK`. geolocator asks for background access only once *while in use* is already granted, which matches steps 1–2; on Android 11+ that second request opens the system screen where the driver picks "Allow all the time".
+- iOS declares `NSLocationAlwaysAndWhenInUseUsageDescription` and the `location` background mode, and shows the blue status-bar indicator while on shift.
+- Admins who never start a shift are never asked for background access.
+- `POST_NOTIFICATIONS` is not requested, to avoid another permission package. On Android 13+ the shift keeps running either way; its notification appears in the drawer only if the user allows notifications for the app.
+- Store review now needs a background-location justification (Play's declaration form, App Review notes): "drivers report their vehicle's position during a shift they start and end themselves".
+- Windows and other desktops have no background mode; driver mode there works while the app is open.
+
 ---
 
 ## ADR-005: Realtime transport: WebSocket behind an interface
@@ -195,7 +203,7 @@ Every dependency and why it is here. Remove a package together with its row.
 | `flutter_riverpod`, `riverpod_annotation` | all | ADR-001 |
 | `go_router` | presentation | Declarative routing, redirect-based auth guard, tabs that keep state |
 | `flutter_map`, `latlong2` | presentation | ADR-002 |
-| `geolocator` | data | Permission states and current position, wrapped in `GeolocatorLocationSource` |
+| `geolocator` | data | Permission states, current position, and driver mode's background position stream (Android foreground service, iOS background updates), wrapped in `GeolocatorLocationSource` |
 | `web_socket_channel` | data | ADR-005 |
 | `dio` | data | ADR-010. REST: login, vehicles, history. Wrapped in `ApiClient` |
 | `drift`, `drift_flutter` | data | ADR-003. `drift_flutter` opens the DB on every platform |
@@ -218,7 +226,7 @@ Where the brief was unclear, these choices were made and the work continued:
 1. **Flutter version.** The brief says ≥ 3.22. The code uses Dart 3.8+ features (null-aware collection elements, wildcard `_` parameters) and current package versions, so the real minimum is **Flutter 3.38 / Dart 3.10**.
 2. **Scope.** All Priority 1 features (F1–F4) are built. From Priority 2, **F6 (trip/stop detection)** was built first, because the history summary uses it, then **F5 (geofence)**, including the geofence-form widget test from the test minimum, then **F7 (daily report)**, which builds on F6 (ADR-014).
 3. **Navigation.** Four tabs (Map, History, Zones, Settings), the four-tab limit. The daily report (F7) opens full screen from a button on the History tab rather than adding a fifth tab.
-4. **The admin is the primary user** of the MVP. Driver mode (sending GPS) is a separate milestone (ADR-004).
+4. **The admin is the primary user.** Driver mode (sending GPS) was built afterwards as a separate milestone (ADR-004) inside the same app: any signed-in user can start a shift from Settings, with no separate driver role or login. The backend is assumed to accept `POST /vehicles/{id}/positions` idempotently per vehicle and time; with the simulator on, the phone takes over the chosen simulated vehicle instead.
 5. **Vehicle status** is computed on the client with fixed thresholds (3 km/h, 5 min) in `AppConstants`.
 6. **Simulated history** is generated on demand and is deterministic per vehicle and day. It is *not* a recording of what the live simulator showed earlier. It parks vehicles from 22:00 to 05:00 so a 24-hour replay looks like a working day. Vehicles follow real Jakarta roads (ADR-012).
 7. **Languages.** UI in English and Bahasa Indonesia (follows the device). Docs are in English for a wider portfolio audience.
