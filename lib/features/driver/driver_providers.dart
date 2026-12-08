@@ -88,3 +88,7 @@ FlushPositionQueue flushPositionQueueUseCase(Ref ref) => FlushPositionQueue(
   ref.watch(positionQueueRepositoryProvider),
   ref.watch(positionUploadRepositoryProvider),
 );
+
+/// Upload retry timing. Overridden in tests for deterministic jitter.
+@Riverpod(keepAlive: true)
+UploadBackoff uploadBackoff(Ref ref) => UploadBackoff();

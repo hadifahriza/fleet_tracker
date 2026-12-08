@@ -564,3 +564,49 @@ final class FlushPositionQueueUseCaseProvider
 
 String _$flushPositionQueueUseCaseHash() =>
     r'1bc614cf56bc440677472576adf9bbf76139058a';
+
+/// Upload retry timing. Overridden in tests for deterministic jitter.
+
+@ProviderFor(uploadBackoff)
+final uploadBackoffProvider = UploadBackoffProvider._();
+
+/// Upload retry timing. Overridden in tests for deterministic jitter.
+
+final class UploadBackoffProvider
+    extends $FunctionalProvider<UploadBackoff, UploadBackoff, UploadBackoff>
+    with $Provider<UploadBackoff> {
+  /// Upload retry timing. Overridden in tests for deterministic jitter.
+  UploadBackoffProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'uploadBackoffProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$uploadBackoffHash();
+
+  @$internal
+  @override
+  $ProviderElement<UploadBackoff> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  UploadBackoff create(Ref ref) {
+    return uploadBackoff(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UploadBackoff value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UploadBackoff>(value),
+    );
+  }
+}
+
+String _$uploadBackoffHash() => r'2499e8bebe1a3f4ba450f4edda57b09b29987b05';

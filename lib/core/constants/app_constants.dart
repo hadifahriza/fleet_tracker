@@ -67,4 +67,9 @@ abstract final class AppConstants {
 
   /// Longest wait between upload retries.
   static const Duration uploadRetryMax = Duration(minutes: 5);
+
+  /// How often driver mode tries to send its queue. Uploading every fix
+  /// would keep the radio awake; 15 s keeps the live map fresh (a vehicle
+  /// shows as offline only after 5 min) at a fraction of the battery.
+  static const Duration driverFlushInterval = Duration(seconds: 15);
 }
