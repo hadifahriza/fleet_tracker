@@ -56,7 +56,7 @@ StopsRemoteDataSource         ← StopsRemoteDataSourceImpl | FleetSimulator
 
 **Driver mode takeover.** When a phone in driver mode uploads positions for a vehicle, the simulator stops moving that vehicle. The live map shows its last uploaded sample, and route history shows the simulated track until the first upload, then the uploaded samples.
 
-**Driver stops.** `fetchStops` gives each vehicle a delivery round for the day: 5–8 stops clustered around one area, visited nearest-first from its home depot, then back to the depot. Like history, it is seeded by vehicle and day, so the same driver sees the same round all day.
+**Driver stops.** `fetchStops` gives each vehicle a delivery round for the day: 5–8 stops clustered around one area, visited nearest-first from its home depot, then back to the depot. Like history, it is seeded by vehicle and day, so the same driver sees the same round all day. A round an admin saves with **Assign stops** (`saveStops`) replaces the generated one for that vehicle and day. It is kept in memory, so it lasts until the app restarts or the simulator settings change.
 
 The choice is made only in the DI files (`*_providers.dart`) through `fleetSimulatorProvider`, which returns `null` when the toggle is off. Code in `lib/features/` never imports `lib/simulator/`, except the DI files.
 

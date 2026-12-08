@@ -225,6 +225,21 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 ---
 
+## ADR-017: Admins assign stops through the endpoint drivers read
+
+**Context.** Drivers received their stops from the fleet API or the simulator, but nobody in the app could set them: the roadmap left an admin screen open. The admin needs to plan a vehicle's day; the driver needs to receive exactly that plan.
+
+**Decision.** A `dispatch` feature with one editor per vehicle and day, opened from the vehicle detail sheet. It saves with `PUT /vehicles/{id}/stops?date=…`, the same resource the driver reads with `GET`, through the same `StopsRemoteDataSource`. A save replaces the whole day in order; stops that keep their id are the same stop. Edits stay on the screen until **Save**. In the demo, the simulator keeps assigned rounds in memory in place of its generated round.
+
+**Why not the alternatives?**
+- *Add, move and delete endpoints per stop:* finer-grained, but a reorder becomes many calls that can half-fail, and the driver could fetch a half-edited round. One `PUT` per day is atomic and easy to make idempotent.
+- *Push the new round to the driver's phone:* needs a push channel the app does not have. Drivers already refresh on shift start and with pull to refresh, which is enough for a round planned ahead.
+- *A separate dispatch tab:* a fifth tab breaks the four-tab limit (Assumptions, 3), and planning always starts from a vehicle.
+
+**Consequences.** The backend must accept the `PUT` and return the saved list with ids. A driver on shift sees a changed round only after their list refreshes. Past days are read-only by rule. Simulator assignments are lost when the app restarts or the simulator settings change.
+
+---
+
 ## Package register
 
 Every dependency and why it is here. Remove a package together with its row.
