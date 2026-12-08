@@ -1,9 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../utils/geo.dart';
 
-/// The only file in the app that talks to `geolocator`. Kept in core so the
-/// tracking data layer (and later the driver mode) can share one wrapper.
+/// The only file in the app that calls `geolocator`. Kept in core so the
+/// tracking and driver data layers share one wrapper.
 class GeolocatorLocationSource {
   const GeolocatorLocationSource();
 
@@ -28,5 +29,36 @@ class GeolocatorLocationSource {
       ),
     );
     return GeoPoint(p.latitude, p.longitude);
+  }
+
+  /// Continuous fixes for driver mode, configured to keep running in the
+  /// background (ADR-004): an Android foreground service with a persistent
+  /// notification ([notificationTitle]/[notificationText]), and background
+  /// updates with the blue status-bar indicator on iOS. Thinning happens in
+  /// the domain (`ThinDeviceFixes`), so the platform delivers every fix.
+  Stream<Position> positionStream({
+    required String notificationTitle,
+    required String notificationText,
+  }) {
+    final LocationSettings settings = switch (defaultTargetPlatform) {
+      TargetPlatform.android => AndroidSettings(
+        intervalDuration: const Duration(seconds: 1),
+        foregroundNotificationConfig: ForegroundNotificationConfig(
+          notificationTitle: notificationTitle,
+          notificationText: notificationText,
+          notificationChannelName: notificationTitle,
+          enableWakeLock: true,
+          setOngoing: true,
+        ),
+      ),
+      TargetPlatform.iOS || TargetPlatform.macOS => AppleSettings(
+        activityType: ActivityType.automotiveNavigation,
+        pauseLocationUpdatesAutomatically: false,
+        showBackgroundLocationIndicator: true,
+        allowBackgroundLocationUpdates: true,
+      ),
+      _ => const LocationSettings(),
+    };
+    return Geolocator.getPositionStream(locationSettings: settings);
   }
 }

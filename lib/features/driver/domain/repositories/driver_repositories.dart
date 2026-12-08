@@ -42,6 +42,16 @@ abstract interface class PositionUploadRepository {
 
 /// Continuous GPS from this device while on shift.
 abstract interface class DriverLocationRepository {
+  /// Whether location may be read while the app is in the background
+  /// ("Allow all the time" / "Always"). Without it, driver mode still works
+  /// but only while the app is open.
+  Future<bool> hasBackgroundAccess();
+
+  /// Asks for background access. Call only after the app explained why
+  /// (ADR-004). Returns false when the OS needs the user to choose "Allow
+  /// all the time" in system settings (Android 11+) or refused.
+  Future<bool> requestBackgroundAccess();
+
   /// Fixes as the platform delivers them. Keeps running in the background
   /// where the platform allows it (ADR-004). Errors are delivered as
   /// `Left`, and the stream stays open.
