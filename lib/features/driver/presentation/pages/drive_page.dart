@@ -46,7 +46,7 @@ class DrivePage extends ConsumerWidget {
                   _Problem(
                     icon: Icons.location_off_outlined,
                     failure: failure,
-                    onTap: () => showLocationFailure(context, ref, failure),
+                    onTap: () => showLocationFailure(context, failure),
                   ),
                 if (driver.uploadFailure case final failure?)
                   _Problem(
@@ -207,7 +207,9 @@ class _ForegroundOnly extends ConsumerWidget {
       leading: const Icon(Icons.phone_android_rounded),
       title: Text(l10n.driverForegroundOnly),
       subtitle: Text(l10n.driverForegroundOnlyBody),
-      onTap: () => openDriverLocationSettings(ref),
+      onTap: () => openDriverLocationSettings(
+        ProviderScope.containerOf(context, listen: false),
+      ),
     );
   }
 }

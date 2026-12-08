@@ -20,8 +20,14 @@ import '../../helpers/test_app.dart';
 /// The whole app with its real router: each role reaches only its screens.
 void main() {
   late FakeShifts shifts;
+  late FakeDriverLocation gps;
+  late FakeDeviceLocation device;
 
-  setUp(() => shifts = FakeShifts());
+  setUp(() {
+    shifts = FakeShifts();
+    gps = FakeDriverLocation();
+    device = FakeDeviceLocation();
+  });
 
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1200);
@@ -46,12 +52,8 @@ void main() {
           positionQueueRepositoryProvider.overrideWithValue(FakeQueue()),
           positionUploadRepositoryProvider.overrideWithValue(FakeUpload()),
           driverShiftRepositoryProvider.overrideWithValue(shifts),
-          driverLocationRepositoryProvider.overrideWithValue(
-            FakeDriverLocation(),
-          ),
-          deviceLocationRepositoryProvider.overrideWithValue(
-            FakeDeviceLocation(),
-          ),
+          driverLocationRepositoryProvider.overrideWithValue(gps),
+          deviceLocationRepositoryProvider.overrideWithValue(device),
         ],
         retry: (_, _) => null,
         child: const FleetTrackerApp(),
@@ -132,4 +134,37 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  // Regression: the "Open settings" snack bar is shown by the vehicle step,
+  // which is gone once the shift starts. Its action used that page's ref
+  // and threw "Cannot use ref after the widget was disposed".
+  testWidgets('Open settings still works after the shift moved to the drive '
+      'screen', (tester) async {
+    gps.background = false;
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('login-as-driver')));
+    await tester.pumpAndSettle();
+    await signInWithDemo(tester);
+
+    await tester.tap(find.byKey(const Key('driver-vehicle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Truk 001').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('driver-start')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // The drive screen replaced the vehicle step; the snack bar stays.
+    expect(find.text('On shift as Truk 001'), findsOneWidget);
+    expect(find.byKey(const Key('driver-vehicle')), findsNothing);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Open settings'));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(device.openedSettings, isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

@@ -45,7 +45,7 @@ Future<bool> startDriverShift(
   };
   if (!context.mounted) return false;
   if (blocked != null) {
-    showLocationFailure(context, ref, blocked);
+    showLocationFailure(context, blocked);
     return false;
   }
 
@@ -55,7 +55,7 @@ Future<bool> startDriverShift(
     final ask = await _showBackgroundRationale(context);
     if (ask == null) return false; // dismissed: do not start
     if (ask && !await location.requestBackgroundAccess() && context.mounted) {
-      _showForegroundOnlyNotice(context, ref);
+      _showForegroundOnlyNotice(context);
     }
     ref.invalidate(driverBackgroundAccessProvider);
   }
@@ -72,8 +72,11 @@ Future<bool> startDriverShift(
 
 /// Tells the driver the shift only sends while the app is open, with a
 /// shortcut to the app's permission settings.
-void _showForegroundOnlyNotice(BuildContext context, WidgetRef ref) {
+void _showForegroundOnlyNotice(BuildContext context) {
   final l10n = AppLocalizations.of(context);
+  // The snack bar outlives the vehicle step once the shift starts, so its
+  // action must not hold that page's ref.
+  final container = ProviderScope.containerOf(context, listen: false);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -81,18 +84,18 @@ void _showForegroundOnlyNotice(BuildContext context, WidgetRef ref) {
         content: Text(l10n.driverForegroundOnlyBody),
         action: SnackBarAction(
           label: l10n.openSettings,
-          onPressed: () => openDriverLocationSettings(ref),
+          onPressed: () => openDriverLocationSettings(container),
         ),
       ),
     );
 }
 
 /// Opens the app's permission screen, where "Allow all the time" lives.
-Future<void> openDriverLocationSettings(WidgetRef ref) async {
-  await ref
+Future<void> openDriverLocationSettings(ProviderContainer container) async {
+  await container
       .read(deviceLocationControllerProvider.notifier)
       .openSettingsFor(const LocationPermissionFailure(permanent: true));
-  ref.invalidate(driverBackgroundAccessProvider);
+  container.invalidate(driverBackgroundAccessProvider);
 }
 
 /// true: ask for background access; false: start without it;
