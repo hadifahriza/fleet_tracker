@@ -38,7 +38,7 @@ Short records of the choices that shape the codebase. Each one gives the context
 
 **Why not Hive / Isar / shared_preferences?** Range queries and bulk deletes are what SQL is for. Drift gives type-safe queries and migrations. Isar's maintenance status is uncertain.
 
-**Consequences.** The schema is versioned (`schemaVersion = 1`). Re-caching the same range is idempotent (insert-or-update on the primary key). A web build needs Drift's WASM assets (not set up yet; see Roadmap).
+**Consequences.** The schema is versioned (`schemaVersion = 1`). Re-caching the same range is idempotent (insert-or-update on the primary key). Web is not a target: it would need Drift's WASM assets.
 
 ---
 

@@ -200,7 +200,6 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs format check, `fl
 - [x] **Live reconnect:** a dropped WebSocket reconnects with exponential backoff while the map keeps the last positions ([ADR-005](docs/DECISIONS.md#adr-005-realtime-transport-websocket-behind-an-interface))
 - [ ] Admin screen to assign stops to vehicles (drivers read them today; the fleet API or the simulator supplies them)
 - [ ] Optional: GPX/GeoJSON export, time-limited share links
-- [ ] Web build (needs Drift's WASM assets)
 
 ## Contributing and license
 
